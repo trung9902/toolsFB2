@@ -119,14 +119,14 @@ public class fQuanLyNoiDung : Form
 		// bunifuCards1 & Header
 		bunifuCards1.BackColor = Color.White;
 		bunifuCards1.BorderRadius = 0;
-		bunifuCards1.BottomSahddow = true;
-		bunifuCards1.color = Color.SaddleBrown;
+		bunifuCards1.BottomSahddow = false;
+		bunifuCards1.color = Color.FromArgb(53, 120, 229);
 		bunifuCards1.Controls.Add(pnlHeader);
 		bunifuCards1.Dock = DockStyle.Top;
 		bunifuCards1.LeftSahddow = false;
 		bunifuCards1.Location = new Point(0, 0);
 		bunifuCards1.Name = "bunifuCards1";
-		bunifuCards1.RightSahddow = true;
+		bunifuCards1.RightSahddow = false;
 		bunifuCards1.ShadowDepth = 20;
 		bunifuCards1.Size = new Size(1000, 38);
 		bunifuCards1.TabIndex = 0;
@@ -142,23 +142,27 @@ public class fQuanLyNoiDung : Form
 		pnlHeader.TabIndex = 9;
 
 		lblTitle.AutoSize = true;
-		lblTitle.Font = new Font("Tahoma", 10f, FontStyle.Bold, GraphicsUnit.Point, 0);
-		lblTitle.ForeColor = Color.Black;
-		lblTitle.Location = new Point(12, 7);
+		lblTitle.Font = new Font("Segoe UI", 10f, FontStyle.Bold, GraphicsUnit.Point, 0);
+		lblTitle.ForeColor = Color.FromArgb(30, 41, 59);
+		lblTitle.Location = new Point(14, 7);
 		lblTitle.Name = "lblTitle";
-		lblTitle.Size = new Size(350, 17);
+		lblTitle.Size = new Size(350, 19);
 		lblTitle.Text = "QUẢN LÝ NỘI DUNG BÀI VIẾT";
 
 		btnClose.Anchor = AnchorStyles.Top | AnchorStyles.Right;
 		btnClose.Cursor = Cursors.Hand;
 		btnClose.FlatAppearance.BorderSize = 0;
 		btnClose.FlatStyle = FlatStyle.Flat;
-		btnClose.Font = fontBold;
-		btnClose.ForeColor = Color.Gray;
+		btnClose.Font = new Font("Segoe UI", 11f, FontStyle.Regular, GraphicsUnit.Point, 0);
+		btnClose.ForeColor = Color.FromArgb(100, 116, 139);
 		btnClose.Location = new Point(965, 1);
 		btnClose.Name = "btnClose";
-		btnClose.Size = new Size(30, 30);
+		btnClose.Size = new Size(32, 30);
 		btnClose.Text = "✕";
+		btnClose.FlatAppearance.MouseOverBackColor = Color.FromArgb(239, 68, 68);
+		btnClose.FlatAppearance.MouseDownBackColor = Color.FromArgb(220, 38, 38);
+		btnClose.MouseEnter += (s, e) => btnClose.ForeColor = Color.White;
+		btnClose.MouseLeave += (s, e) => btnClose.ForeColor = Color.FromArgb(100, 116, 139);
 		btnClose.Click += (s, e) => Close();
 
 		bunifuDragControl.Fixed = true;
@@ -229,53 +233,64 @@ public class fQuanLyNoiDung : Form
 		btnThem.Location = new Point(8, 492);
 		btnThem.Size = new Size(88, 32);
 		btnThem.Text = "Thêm";
-		btnThem.Font = fontBold;
+		btnThem.Font = new Font("Segoe UI", 9f, FontStyle.Bold, GraphicsUnit.Point, 0);
 		btnThem.BackColor = Color.FromArgb(53, 120, 229);
 		btnThem.ForeColor = Color.White;
 		btnThem.FlatStyle = FlatStyle.Flat;
 		btnThem.FlatAppearance.BorderSize = 0;
+		btnThem.FlatAppearance.MouseOverBackColor = Color.FromArgb(37, 99, 235);
 		btnThem.Cursor = Cursors.Hand;
 		btnThem.Click += BtnThem_Click;
 
 		btnNhanBan.Location = new Point(102, 492);
 		btnNhanBan.Size = new Size(88, 32);
 		btnNhanBan.Text = "Nhân bản";
-		btnNhanBan.Font = fontBold;
-		btnNhanBan.BackColor = Color.FromArgb(240, 240, 240);
-		btnNhanBan.ForeColor = Color.Black;
+		btnNhanBan.Font = new Font("Segoe UI", 9f, FontStyle.Regular, GraphicsUnit.Point, 0);
+		btnNhanBan.BackColor = Color.White;
+		btnNhanBan.ForeColor = Color.FromArgb(51, 65, 85);
 		btnNhanBan.FlatStyle = FlatStyle.Flat;
-		btnNhanBan.FlatAppearance.BorderColor = Color.Silver;
+		btnNhanBan.FlatAppearance.BorderColor = Color.FromArgb(203, 213, 225);
+		btnNhanBan.FlatAppearance.BorderSize = 1;
+		btnNhanBan.FlatAppearance.MouseOverBackColor = Color.FromArgb(241, 245, 249);
 		btnNhanBan.Cursor = Cursors.Hand;
 		btnNhanBan.Click += BtnNhanBan_Click;
 
 		btnXoa.Location = new Point(196, 492);
 		btnXoa.Size = new Size(82, 32);
 		btnXoa.Text = "Xóa";
-		btnXoa.Font = fontBold;
-		btnXoa.BackColor = Color.Maroon;
-		btnXoa.ForeColor = Color.White;
+		btnXoa.Font = new Font("Segoe UI", 9f, FontStyle.Regular, GraphicsUnit.Point, 0);
+		btnXoa.BackColor = Color.FromArgb(254, 242, 242);
+		btnXoa.ForeColor = Color.FromArgb(220, 38, 38);
 		btnXoa.FlatStyle = FlatStyle.Flat;
-		btnXoa.FlatAppearance.BorderSize = 0;
+		btnXoa.FlatAppearance.BorderColor = Color.FromArgb(254, 202, 202);
+		btnXoa.FlatAppearance.BorderSize = 1;
+		btnXoa.FlatAppearance.MouseOverBackColor = Color.FromArgb(254, 226, 226);
 		btnXoa.Cursor = Cursors.Hand;
 		btnXoa.Click += BtnXoa_Click;
 
 		btnNhapFile.Location = new Point(284, 492);
 		btnNhapFile.Size = new Size(90, 32);
 		btnNhapFile.Text = "Nhập .txt";
-		btnNhapFile.Font = fontBold;
-		btnNhapFile.BackColor = Color.FromArgb(240, 240, 240);
+		btnNhapFile.Font = new Font("Segoe UI", 9f, FontStyle.Regular, GraphicsUnit.Point, 0);
+		btnNhapFile.BackColor = Color.White;
+		btnNhapFile.ForeColor = Color.FromArgb(51, 65, 85);
 		btnNhapFile.FlatStyle = FlatStyle.Flat;
-		btnNhapFile.FlatAppearance.BorderColor = Color.Silver;
+		btnNhapFile.FlatAppearance.BorderColor = Color.FromArgb(203, 213, 225);
+		btnNhapFile.FlatAppearance.BorderSize = 1;
+		btnNhapFile.FlatAppearance.MouseOverBackColor = Color.FromArgb(241, 245, 249);
 		btnNhapFile.Cursor = Cursors.Hand;
 		btnNhapFile.Click += BtnNhapFile_Click;
 
 		btnXuatFile.Location = new Point(380, 492);
 		btnXuatFile.Size = new Size(90, 32);
 		btnXuatFile.Text = "Xuất .txt";
-		btnXuatFile.Font = fontBold;
-		btnXuatFile.BackColor = Color.FromArgb(240, 240, 240);
+		btnXuatFile.Font = new Font("Segoe UI", 9f, FontStyle.Regular, GraphicsUnit.Point, 0);
+		btnXuatFile.BackColor = Color.White;
+		btnXuatFile.ForeColor = Color.FromArgb(51, 65, 85);
 		btnXuatFile.FlatStyle = FlatStyle.Flat;
-		btnXuatFile.FlatAppearance.BorderColor = Color.Silver;
+		btnXuatFile.FlatAppearance.BorderColor = Color.FromArgb(203, 213, 225);
+		btnXuatFile.FlatAppearance.BorderSize = 1;
+		btnXuatFile.FlatAppearance.MouseOverBackColor = Color.FromArgb(241, 245, 249);
 		btnXuatFile.Cursor = Cursors.Hand;
 		btnXuatFile.Click += BtnXuatFile_Click;
 
@@ -326,24 +341,29 @@ public class fQuanLyNoiDung : Form
 		flpTags.Size = new Size(468, 30);
 		flpTags.WrapContents = false;
 
-		Button btnSpin = new Button { Text = "{Spin}", Size = new Size(65, 26), FlatStyle = FlatStyle.Flat, Cursor = Cursors.Hand, Font = fontBold };
-		btnSpin.FlatAppearance.BorderColor = Color.Silver;
+		Button btnSpin = new Button { Text = "{Spin}", Size = new Size(68, 26), FlatStyle = FlatStyle.Flat, Cursor = Cursors.Hand, Font = new Font("Segoe UI", 9f, FontStyle.Regular, GraphicsUnit.Point, 0), BackColor = Color.FromArgb(248, 250, 252), ForeColor = Color.FromArgb(51, 65, 85), Margin = new Padding(2) };
+		btnSpin.FlatAppearance.BorderColor = Color.FromArgb(226, 232, 240);
+		btnSpin.FlatAppearance.MouseOverBackColor = Color.FromArgb(241, 245, 249);
 		btnSpin.Click += (s, e) => InsertTextAtCursor("{Nội dung 1|Nội dung 2|Nội dung 3}");
 
-		Button btnTagTime = new Button { Text = "{time}", Size = new Size(60, 26), FlatStyle = FlatStyle.Flat, Cursor = Cursors.Hand };
-		btnTagTime.FlatAppearance.BorderColor = Color.Silver;
+		Button btnTagTime = new Button { Text = "{time}", Size = new Size(60, 26), FlatStyle = FlatStyle.Flat, Cursor = Cursors.Hand, Font = new Font("Segoe UI", 9f, FontStyle.Regular, GraphicsUnit.Point, 0), BackColor = Color.FromArgb(248, 250, 252), ForeColor = Color.FromArgb(51, 65, 85), Margin = new Padding(2) };
+		btnTagTime.FlatAppearance.BorderColor = Color.FromArgb(226, 232, 240);
+		btnTagTime.FlatAppearance.MouseOverBackColor = Color.FromArgb(241, 245, 249);
 		btnTagTime.Click += (s, e) => InsertTextAtCursor("{time}");
 
-		Button btnTagRandom = new Button { Text = "{random}", Size = new Size(72, 26), FlatStyle = FlatStyle.Flat, Cursor = Cursors.Hand };
-		btnTagRandom.FlatAppearance.BorderColor = Color.Silver;
+		Button btnTagRandom = new Button { Text = "{random}", Size = new Size(72, 26), FlatStyle = FlatStyle.Flat, Cursor = Cursors.Hand, Font = new Font("Segoe UI", 9f, FontStyle.Regular, GraphicsUnit.Point, 0), BackColor = Color.FromArgb(248, 250, 252), ForeColor = Color.FromArgb(51, 65, 85), Margin = new Padding(2) };
+		btnTagRandom.FlatAppearance.BorderColor = Color.FromArgb(226, 232, 240);
+		btnTagRandom.FlatAppearance.MouseOverBackColor = Color.FromArgb(241, 245, 249);
 		btnTagRandom.Click += (s, e) => InsertTextAtCursor("{random}");
 
-		Button btnDongTrong = new Button { Text = "+ Dòng trống", Size = new Size(95, 26), FlatStyle = FlatStyle.Flat, Cursor = Cursors.Hand };
-		btnDongTrong.FlatAppearance.BorderColor = Color.Silver;
+		Button btnDongTrong = new Button { Text = "+ Dòng trống", Size = new Size(95, 26), FlatStyle = FlatStyle.Flat, Cursor = Cursors.Hand, Font = new Font("Segoe UI", 9f, FontStyle.Regular, GraphicsUnit.Point, 0), BackColor = Color.FromArgb(248, 250, 252), ForeColor = Color.FromArgb(51, 65, 85), Margin = new Padding(2) };
+		btnDongTrong.FlatAppearance.BorderColor = Color.FromArgb(226, 232, 240);
+		btnDongTrong.FlatAppearance.MouseOverBackColor = Color.FromArgb(241, 245, 249);
 		btnDongTrong.Click += (s, e) => InsertTextAtCursor("\r\n\r\n");
 
-		Button btnClear = new Button { Text = "Xóa trắng", Size = new Size(75, 26), FlatStyle = FlatStyle.Flat, Cursor = Cursors.Hand, ForeColor = Color.Maroon };
-		btnClear.FlatAppearance.BorderColor = Color.Silver;
+		Button btnClear = new Button { Text = "Xóa trắng", Size = new Size(84, 26), FlatStyle = FlatStyle.Flat, Cursor = Cursors.Hand, Font = new Font("Segoe UI", 9f, FontStyle.Regular, GraphicsUnit.Point, 0), BackColor = Color.FromArgb(254, 242, 242), ForeColor = Color.FromArgb(220, 38, 38), Margin = new Padding(2) };
+		btnClear.FlatAppearance.BorderColor = Color.FromArgb(254, 202, 202);
+		btnClear.FlatAppearance.MouseOverBackColor = Color.FromArgb(254, 226, 226);
 		btnClear.Click += (s, e) => { if (MsBoxHelper.D41C45AC("Bạn có chắc muốn xóa trắng nội dung soạn thảo?") == DialogResult.Yes) txtNoiDung.Clear(); };
 
 		flpTags.Controls.Add(btnSpin);
@@ -356,6 +376,8 @@ public class fQuanLyNoiDung : Form
 		txtNoiDung.Location = new Point(8, 140);
 		txtNoiDung.Size = new Size(468, 346);
 		txtNoiDung.Font = new Font("Segoe UI", 10f, FontStyle.Regular, GraphicsUnit.Point, 0);
+		txtNoiDung.ForeColor = Color.FromArgb(30, 41, 59);
+		txtNoiDung.BackColor = Color.White;
 		txtNoiDung.WordWrap = true;
 		txtNoiDung.ScrollBars = RichTextBoxScrollBars.Both;
 		txtNoiDung.TextChanged += TxtNoiDung_TextChanged;
@@ -364,17 +386,18 @@ public class fQuanLyNoiDung : Form
 		lblStats.Location = new Point(8, 498);
 		lblStats.Size = new Size(330, 24);
 		lblStats.Text = "Dòng: 0 | Ký tự: 0 | Từ: 0";
-		lblStats.Font = fontBold;
-		lblStats.ForeColor = Color.DarkSlateGray;
+		lblStats.Font = new Font("Segoe UI", 9f, FontStyle.Regular, GraphicsUnit.Point, 0);
+		lblStats.ForeColor = Color.FromArgb(100, 116, 139);
 
 		btnLuu.Location = new Point(345, 492);
 		btnLuu.Size = new Size(130, 32);
 		btnLuu.Text = "Lưu mẫu này";
-		btnLuu.Font = fontBold;
-		btnLuu.BackColor = Color.FromArgb(46, 125, 50);
+		btnLuu.Font = new Font("Segoe UI", 9f, FontStyle.Bold, GraphicsUnit.Point, 0);
+		btnLuu.BackColor = Color.FromArgb(53, 120, 229);
 		btnLuu.ForeColor = Color.White;
 		btnLuu.FlatStyle = FlatStyle.Flat;
 		btnLuu.FlatAppearance.BorderSize = 0;
+		btnLuu.FlatAppearance.MouseOverBackColor = Color.FromArgb(37, 99, 235);
 		btnLuu.Cursor = Cursors.Hand;
 		btnLuu.Click += BtnLuu_Click;
 
@@ -395,22 +418,25 @@ public class fQuanLyNoiDung : Form
 		btnApDung.Location = new Point(660, 4);
 		btnApDung.Size = new Size(210, 34);
 		btnApDung.Text = "Áp dụng vào cấu hình";
-		btnApDung.Font = fontBold;
+		btnApDung.Font = new Font("Segoe UI", 9.5f, FontStyle.Bold, GraphicsUnit.Point, 0);
 		btnApDung.BackColor = Color.FromArgb(53, 120, 229);
 		btnApDung.ForeColor = Color.White;
 		btnApDung.FlatStyle = FlatStyle.Flat;
 		btnApDung.FlatAppearance.BorderSize = 0;
+		btnApDung.FlatAppearance.MouseOverBackColor = Color.FromArgb(37, 99, 235);
 		btnApDung.Cursor = Cursors.Hand;
 		btnApDung.Click += BtnApDung_Click;
 
 		btnDong.Location = new Point(880, 4);
 		btnDong.Size = new Size(92, 34);
 		btnDong.Text = "Đóng";
-		btnDong.Font = fontBold;
-		btnDong.BackColor = Color.FromArgb(120, 120, 120);
-		btnDong.ForeColor = Color.White;
+		btnDong.Font = new Font("Segoe UI", 9f, FontStyle.Regular, GraphicsUnit.Point, 0);
+		btnDong.BackColor = Color.White;
+		btnDong.ForeColor = Color.FromArgb(71, 85, 105);
 		btnDong.FlatStyle = FlatStyle.Flat;
-		btnDong.FlatAppearance.BorderSize = 0;
+		btnDong.FlatAppearance.BorderColor = Color.FromArgb(203, 213, 225);
+		btnDong.FlatAppearance.BorderSize = 1;
+		btnDong.FlatAppearance.MouseOverBackColor = Color.FromArgb(241, 245, 249);
 		btnDong.Cursor = Cursors.Hand;
 		btnDong.Click += (s, e) => Close();
 

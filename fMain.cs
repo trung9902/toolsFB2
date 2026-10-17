@@ -2376,7 +2376,7 @@ public partial class fMain : Form
 					{
 						D010C785.method_12(text);
 					}
-					int count = D010C785.ChromeDriver_0.WindowHandles.Count;
+					int count = D010C785.WindowHandlesCount;
 					if (count > 1)
 					{
 						D010C785.method_44();
@@ -2394,7 +2394,7 @@ public partial class fMain : Form
 						D010C785.method_45(2, 3);
 						D010C785.method_18("a|" + num4);
 						D010C785.F8091028(3.0);
-						if (D010C785.ChromeDriver_0.WindowHandles.Count > count)
+						if (D010C785.WindowHandlesCount > count)
 						{
 							D010C785.method_44();
 						}
@@ -2404,7 +2404,7 @@ public partial class fMain : Form
 							D010C785.method_8(Base.rd.Next(100, 300));
 							D010C785.method_45(2, 3);
 						}
-						if (D010C785.ChromeDriver_0.WindowHandles.Count == 1)
+						if (D010C785.WindowHandlesCount == 1)
 						{
 							if (D010C785.GetURL() != text)
 							{
@@ -2412,9 +2412,9 @@ public partial class fMain : Form
 								D010C785.method_45(2, 3);
 							}
 						}
-						else if (D010C785.ChromeDriver_0.WindowHandles.Count > count)
+						else if (D010C785.WindowHandlesCount > count)
 						{
-							D010C785.ChromeDriver_0.Close();
+							D010C785.B810BF0C();
 							D010C785.method_44();
 						}
 					}
@@ -7921,7 +7921,7 @@ public partial class fMain : Form
 							chrome_0.method_12("https://www.facebook.com/settings?tab=account&section=email");
 							chrome_0.F8091028(2.0);
 							chrome_0.method_60();
-							chrome_0.ChromeDriver_0.SwitchTo().Frame(0);
+							chrome_0.SwitchToFrame(0);
 							if (text2 != "")
 							{
 								int num5 = Convert.ToInt32(chrome_0.method_14("return document.querySelectorAll('[ajaxify*=\"/settings/account/email/primary\"]').length").ToString());
@@ -7943,7 +7943,7 @@ public partial class fMain : Form
 										chrome_0.F8091028(3.0);
 										try
 										{
-											chrome_0.ChromeDriver_0.SwitchTo().Frame(0);
+											chrome_0.SwitchToFrame(0);
 										}
 										catch
 										{
@@ -9336,7 +9336,7 @@ public partial class fMain : Form
 							}
 							try
 							{
-								DD19ED37.ChromeDriver_0.SwitchTo().Frame(0);
+								DD19ED37.SwitchToFrame(0);
 							}
 							catch
 							{
@@ -12410,7 +12410,7 @@ public partial class fMain : Form
 								text = "[aria-label$=\"imeline\"]~div";
 								try
 								{
-									FA3D9931.ChromeDriver_0.SwitchTo().Alert().Accept();
+									FA3D9931.AcceptAlert();
 								}
 								catch (Exception)
 								{

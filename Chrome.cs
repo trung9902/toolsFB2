@@ -243,6 +243,53 @@ public class Chrome
 		}
 	}
 
+	public PlaywrightBridge Bridge { get; set; }
+	public static bool UsePlaywright { get; set; } = true;
+		public object ExecuteScript(string script)
+	{
+		return method_14(script);
+	}
+	public int WindowHandlesCount => Bridge != null ? Bridge.PagesCount : (ChromeDriver_0 != null ? ChromeDriver_0.WindowHandles.Count : 0);
+
+	public void SwitchToFrame(int index)
+	{
+		if (Bridge != null)
+		{
+			Bridge.SwitchToFrame(index);
+			return;
+		}
+		try { ChromeDriver_0?.SwitchTo().Frame(index); } catch { }
+	}
+
+	public void SwitchToMainFrame()
+	{
+		if (Bridge != null)
+		{
+			Bridge.SwitchToMainFrame();
+			return;
+		}
+		try { ChromeDriver_0?.SwitchTo().DefaultContent(); } catch { }
+	}
+
+	public void AcceptAlert()
+	{
+		if (Bridge != null)
+		{
+			Bridge.AcceptAlert();
+			return;
+		}
+		try { ChromeDriver_0?.SwitchTo().Alert().Accept(); } catch { }
+	}
+
+	public string GetCookie(string name)
+	{
+		if (Bridge != null)
+		{
+			return Bridge.GetCookie(name);
+		}
+		try { return ChromeDriver_0?.Manage().Cookies.GetCookieNamed(name)?.Value; } catch { return null; }
+	}
+
 	public ChromeDriver ChromeDriver_0
 	{
 		[CompilerGenerated]
@@ -877,6 +924,63 @@ public class Chrome
 				Boolean_2 = true;
 			}
 			item = false;
+			if (UsePlaywright)
+			{
+				try
+				{
+					if (!PreserveSession && C5034B95.smethod_0("configInteractGeneral").method_3("ckbXoaProfile") && !string.IsNullOrEmpty(String_1.Trim()))
+					{
+						Commom.DeleteFolder(String_1);
+					}
+					if (Boolean_7 && !string.IsNullOrEmpty(String_1) && !Directory.Exists(String_1) && File.Exists(String_4))
+					{
+						ZipFile.ExtractToDirectory(String_4, String_1);
+					}
+					else if (!string.IsNullOrEmpty(String_1) && !Directory.Exists(String_1))
+					{
+						Directory.CreateDirectory(String_1);
+					}
+
+					Bridge = new PlaywrightBridge();
+					bool headless = Boolean_0 && !ManualSessionLogin;
+					bool disableImages = Boolean_2;
+					bool incognito = Boolean_1 && !PreserveSession;
+					string userAgent = (!string.IsNullOrEmpty(String_0) && !BF35E2B2 && !Boolean_6) ? String_0 : "";
+
+					bool launched = Bridge.Launch(
+						profilePath: String_1,
+						headless: headless,
+						windowWidth: F5BA98AC.X,
+						windowHeight: F5BA98AC.Y,
+						windowX: Point_0.X,
+						windowY: Point_0.Y,
+						proxy: A3A32284,
+						disableImages: disableImages,
+						userAgent: userAgent,
+						binaryLocation: A1277F87,
+						scale: Double_0,
+						incognito: incognito
+					);
+
+					if (launched)
+					{
+						Boolean_5 = false;
+						if (!Boolean_0)
+						{
+							A3A60133();
+						}
+						return (true, "");
+					}
+					else
+					{
+						return (false, "Lỗi khởi chạy Playwright: " + Bridge.LastError);
+					}
+				}
+				catch (Exception ex)
+				{
+					return (false, "Lỗi Playwright: " + ex.Message);
+				}
+			}
 			try
 			{
 				ChromeOptions chromeOptions = new ChromeOptions();
@@ -1261,6 +1365,10 @@ public class Chrome
 
 	public bool CD930D04()
 	{
+		if (Bridge != null)
+		{
+			return Bridge.IsClosed;
+		}
 		if (Boolean_5)
 		{
 			return true;
@@ -1282,6 +1390,10 @@ public class Chrome
 		if (CD930D04() || E184CD03())
 		{
 			return "";
+		}
+		if (Bridge != null)
+		{
+			return Bridge.GetHtml();
 		}
 		try
 		{
@@ -1416,6 +1528,10 @@ public class Chrome
 		{
 			return "";
 		}
+		if (Bridge != null)
+		{
+			return Bridge.GetUrl();
+		}
 		try
 		{
 			return ChromeDriver_0.Url;
@@ -1450,11 +1566,21 @@ public class Chrome
 
 	public void method_12(string string_10, bool FC3A841F = false)
 	{
-		bool flag = false;
+		if (CD930D04() || E184CD03())
+		{
+			return;
+		}
 		if (FC3A841F)
 		{
 			string_10 = method_11(string_10);
 		}
+		if (Bridge != null)
+		{
+			Bridge.Goto(string_10);
+			DismissFacebookPopups();
+			return;
+		}
+		bool flag = false;
 		for (int i = 0; i < 2 && !CD930D04() && !E184CD03(); i++)
 		{
 			try
@@ -1488,6 +1614,15 @@ public class Chrome
 
 	public void method_13()
 	{
+		if (CD930D04() || E184CD03())
+		{
+			return;
+		}
+		if (Bridge != null)
+		{
+			Bridge.Refresh();
+			return;
+		}
 		try
 		{
 			ChromeDriver_0.Navigate().Refresh();
@@ -1500,6 +1635,19 @@ public class Chrome
 
 	public void F7221F34(int int_4 = 1)
 	{
+		if (CD930D04() || E184CD03())
+		{
+			return;
+		}
+		if (Bridge != null)
+		{
+			for (int i = 0; i < int_4; i++)
+			{
+				Bridge.GoBack();
+				F8091028(1.0);
+			}
+			return;
+		}
 		try
 		{
 			for (int i = 0; i < int_4; i++)
@@ -1527,6 +1675,11 @@ public class Chrome
 		if (CD930D04() || E184CD03())
 		{
 			return "";
+		}
+		if (Bridge != null)
+		{
+			object res = Bridge.Evaluate(string_10);
+			return res != null ? res.ToString() : "";
 		}
 		try
 		{
@@ -1692,6 +1845,10 @@ public class Chrome
 		{
 			return false;
 		}
+		if (Bridge != null)
+		{
+			return Bridge.ClickSelector(string_10) == 1;
+		}
 		try
 		{
 			IWebElement webElement = A022661F(string_10);
@@ -1751,6 +1908,10 @@ public class Chrome
 		{
 			return false;
 		}
+		if (Bridge != null)
+		{
+			return Bridge.ClickSelector(string_10) == 1;
+		}
 		try
 		{
 			ChromeDriver_0.ExecuteScript(A7B8E3A5(string_10) + ".click()");
@@ -1778,6 +1939,10 @@ public class Chrome
 		if (CD930D04() || E184CD03())
 		{
 			return false;
+		}
+		if (Bridge != null)
+		{
+			return Bridge.Fill(string_10, string_11);
 		}
 		try
 		{
@@ -1835,6 +2000,10 @@ public class Chrome
 		if (CD930D04() || E184CD03())
 		{
 			return false;
+		}
+		if (Bridge != null)
+		{
+			return Bridge.Fill(string_10, string_11);
 		}
 		try
 		{
@@ -2062,6 +2231,10 @@ public class Chrome
 		{
 			return false;
 		}
+		if (Bridge != null)
+		{
+			return Bridge.CheckElementExists(string_10, double_1);
+		}
 		try
 		{
 			string text = A7B8E3A5(string_10);
@@ -2182,6 +2355,15 @@ public class Chrome
 
 	public bool A4B307B3(int C123C431 = 10)
 	{
+		if (Bridge != null)
+		{
+			try
+			{
+				Bridge.Dispose();
+			}
+			catch {}
+			Bridge = null;
+		}
 		try
 		{
 			Thread thread = new Thread((ThreadStart)delegate
@@ -2192,7 +2374,10 @@ public class Chrome
 					{
 						class59_0.method_3();
 					}
-					ChromeDriver_0.Quit();
+					if (ChromeDriver_0 != null)
+					{
+						ChromeDriver_0.Quit();
+					}
 					if (class59_0 != null && class59_0.C1B1B61F.StartsWith("temp_"))
 					{
 						Class59.smethod_3(class59_0.C61C311D);
@@ -2281,11 +2466,17 @@ public class Chrome
 
 	public int method_38(string string_10, string BBA1401C)
 	{
-		bool flag = false;
 		if (CD930D04() || E184CD03())
 		{
 			return -2;
 		}
+		if (Bridge != null)
+		{
+			string filePath = string_10 + (string_10.EndsWith("\\") ? "" : "\\") + BBA1401C + ".png";
+			Bridge.Screenshot(filePath);
+			return 1;
+		}
+		bool flag = false;
 		try
 		{
 			Screenshot screenshot = ((ITakesScreenshot)ChromeDriver_0).GetScreenshot();
@@ -2304,6 +2495,12 @@ public class Chrome
 		if (CD930D04() || E184CD03())
 		{
 			return false;
+		}
+		if (Bridge != null)
+		{
+			Bridge.AddCookies(C0B9E0A0, DE09EC8A);
+			BE160BA0("i_user");
+			return true;
 		}
 		try
 		{
@@ -2338,6 +2535,11 @@ public class Chrome
 		{
 			return false;
 		}
+		if (Bridge != null)
+		{
+			Bridge.Evaluate($"document.cookie = '{A5312207}=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;';");
+			return true;
+		}
 		try
 		{
 			ChromeDriver_0.Manage().Cookies.DeleteCookieNamed(A5312207);
@@ -2352,6 +2554,14 @@ public class Chrome
 
 	public string method_40(string string_10 = "facebook")
 	{
+		if (CD930D04() || E184CD03())
+		{
+			return "";
+		}
+		if (Bridge != null)
+		{
+			return Bridge.GetCookies(string_10);
+		}
 		string text = "";
 		try
 		{
@@ -2388,6 +2598,11 @@ public class Chrome
 		{
 			return false;
 		}
+		if (Bridge != null)
+		{
+			Bridge.NewPage(string_10);
+			return true;
+		}
 		try
 		{
 			method_14("window.open('" + string_10 + "', '_blank').focus();");
@@ -2410,6 +2625,11 @@ public class Chrome
 		{
 			return false;
 		}
+		if (Bridge != null)
+		{
+			Bridge.CloseCurrentTab();
+			return true;
+		}
 		try
 		{
 			ChromeDriver_0.Close();
@@ -2428,6 +2648,11 @@ public class Chrome
 		{
 			return false;
 		}
+		if (Bridge != null)
+		{
+			Bridge.SwitchToFirstTab();
+			return true;
+		}
 		try
 		{
 			ChromeDriver_0.SwitchTo().Window(ChromeDriver_0.WindowHandles.First());
@@ -2445,6 +2670,11 @@ public class Chrome
 		if (CD930D04() || E184CD03())
 		{
 			return false;
+		}
+		if (Bridge != null)
+		{
+			Bridge.SwitchToLastTab();
+			return true;
 		}
 		try
 		{
@@ -2555,7 +2785,7 @@ public class Chrome
 
 	public void B63706AA()
 	{
-		int num = ChromeDriver_0.WindowHandles.Count();
+		int num = WindowHandlesCount;
 		if (num > 1)
 		{
 			for (int i = 0; i < num - 1; i++)
@@ -2569,7 +2799,7 @@ public class Chrome
 
 	public void DC9244BF()
 	{
-		int num = ChromeDriver_0.WindowHandles.Count();
+		int num = WindowHandlesCount;
 		if (num > 1)
 		{
 			for (int i = 0; i < num - 1; i++)
@@ -2618,7 +2848,7 @@ public class Chrome
 				{
 					try
 					{
-						string_0 = ChromeDriver_0.CurrentWindowHandle;
+						string_0 = ChromeDriver_0 != null ? ChromeDriver_0.CurrentWindowHandle : Commom.B820DC86(15, "a_A_0");
 					}
 					catch
 					{
@@ -4332,6 +4562,12 @@ public class Chrome
 	{
 		try
 		{
+			if (Bridge != null)
+			{
+				Bridge.AddCookies("i_user=" + A98E89AB, ".facebook.com");
+				method_13();
+				return;
+			}
 			OpenQA.Selenium.Cookie cookie = new OpenQA.Selenium.Cookie("i_user", A98E89AB, ".facebook.com", "/", DateTime.Now.AddDays(10.0));
 			ChromeDriver_0.Manage().Cookies.AddCookie(cookie);
 			method_13();

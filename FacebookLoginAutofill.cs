@@ -1,4 +1,6 @@
 using System;
+using System.Linq;
+using OpenQA.Selenium;
 
 internal sealed class FacebookLoginAutofill
 {
@@ -11,13 +13,16 @@ internal sealed class FacebookLoginAutofill
     public FacebookLoginAutofill() : this(IsFacebookUrl) { }
     internal FacebookLoginAutofill(Func<string, bool> isTrusted) { this.isTrusted = isTrusted; }
 
-    public string DismissModalsAndAlerts(Chrome browser)
+    public string DismissModalsAndAlerts(IWebDriver driver)
     {
-        if (browser == null) return "";
+        if (driver == null) return "";
         try
         {
-            if (!isTrusted(browser.GetURL())) return "";
-            string script = @"
+            if (!isTrusted(driver.Url)) return "";
+            var jsExecutor = driver as IJavaScriptExecutor;
+            if (jsExecutor != null)
+            {
+                string script = @"
 (function() {
     var handled = [];
     try {
@@ -76,16 +81,17 @@ internal sealed class FacebookLoginAutofill
     }
     return handled.join(';') || '';
 })();";
-            object res = browser.ExecuteScript(script);
-            if (res != null)
-            {
-                string action = res.ToString();
-                if (action.Contains("confirmed_this_was_me")) return "Đã tự động xác nhận cảnh báo đăng nhập (Đúng là tôi).";
-                if (action.Contains("dismissed_remember_password")) return "Đã tự động xử lý popup Lưu mật khẩu Facebook.";
-                if (action.Contains("closed_dialog")) return "Đã tự động đóng thông báo Facebook.";
+                object res = jsExecutor.ExecuteScript(script);
+                if (res != null)
+                {
+                    string action = res.ToString();
+                    if (action.Contains("confirmed_this_was_me")) return "Đã tự động xác nhận cảnh báo đăng nhập (Đúng là tôi).";
+                    if (action.Contains("dismissed_remember_password")) return "Đã tự động xử lý popup Lưu mật khẩu Facebook.";
+                    if (action.Contains("closed_dialog")) return "Đã tự động đóng thông báo Facebook.";
+                }
             }
         }
-        catch { }
+        catch (WebDriverException) { }
         return "";
     }
 
@@ -97,55 +103,70 @@ internal sealed class FacebookLoginAutofill
                 || uri.Host.EndsWith(".facebook.com", StringComparison.OrdinalIgnoreCase));
     }
 
-    public string TryLogin(Chrome browser, string account, string password)
+    public string TryLogin(IWebDriver driver, string account, string password)
     {
         if (Attempted) return "Đã gửi đăng nhập một lần; đang chờ Facebook. Nếu báo sai thông tin, hãy kiểm tra dữ liệu tài khoản.";
-        if (!isTrusted(browser.GetURL())) return "Chờ trang đăng nhập Facebook.";
+        if (!isTrusted(driver.Url)) return "Chờ trang đăng nhập Facebook.";
         if (string.IsNullOrWhiteSpace(account) || string.IsNullOrEmpty(password))
             return "Thiếu UID/email hoặc mật khẩu trong dòng tài khoản. Bổ sung dữ liệu rồi chạy lại.";
 
-        bool hasEmail = browser.D7A424AE("input[name='email'],input[name='login'],input[autocomplete='username'],input[type='email'],#m_login_email");
-        bool hasPass = browser.D7A424AE("input[name='pass'],input[type='password'],#m_login_password");
-        if (!hasEmail || !hasPass) return "Đang chờ ô tài khoản và mật khẩu Facebook...";
+        var login = driver.FindElements(By.CssSelector("input[name='email'],input[name='login'],input[autocomplete='username'],input[type='email'],#m_login_email"))
+            .FirstOrDefault(e => e.Displayed && e.Enabled);
+        var secret = driver.FindElements(By.CssSelector("input[name='pass'],input[type='password'],#m_login_password"))
+            .FirstOrDefault(e => e.Displayed && e.Enabled);
+        if (login == null || secret == null) return "Đang chờ ô tài khoản và mật khẩu Facebook...";
 
-        bool hasSubmit = browser.D7A424AE("button[name='login'],button[type='submit'],input[type='submit'],[role='button'][aria-label='Log in'],[role='button'][aria-label='Đăng nhập']");
-        if (!hasSubmit) return "Chưa tìm thấy nút đăng nhập; bạn có thể bấm trực tiếp trên Facebook.";
-
+        ISearchContext scope = secret.FindElements(By.XPath("ancestor::form[1]")).FirstOrDefault();
+        if (scope == null) scope = driver;
+        var submit = scope.FindElements(By.CssSelector("button[name='login'],button[type='submit'],input[type='submit'],[role='button'][aria-label='Log in'],[role='button'][aria-label='Đăng nhập']"))
+            .FirstOrDefault(e => e.Displayed && e.Enabled);
+        if (submit == null) return "Chưa tìm thấy nút đăng nhập; bạn có thể bấm trực tiếp trên Facebook.";
+        // One attempt per opened profile, including a click whose response is interrupted.
         Attempted = true;
         try
         {
-            if (!isTrusted(browser.GetURL())) return "Trang đã chuyển hướng; không điền thông tin đăng nhập.";
-            browser.method_24("input[name='email'],input[name='login'],input[autocomplete='username'],input[type='email'],#m_login_email", account.Trim());
-            browser.method_24("input[name='pass'],input[type='password'],#m_login_password", password);
-            if (!isTrusted(browser.GetURL())) return "Trang đã chuyển hướng; không gửi đăng nhập.";
-            browser.method_18("button[name='login'],button[type='submit'],input[type='submit'],[role='button'][aria-label='Log in'],[role='button'][aria-label='Đăng nhập']");
+            if (!isTrusted(driver.Url)) return "Trang đã chuyển hướng; không điền thông tin đăng nhập.";
+            login.Clear();
+            login.SendKeys(account.Trim());
+            secret.Clear();
+            secret.SendKeys(password);
+            if (!isTrusted(driver.Url)) return "Trang đã chuyển hướng; không gửi đăng nhập.";
+            submit.Click();
             return "Đã điền tài khoản/mật khẩu và bấm đăng nhập. Đang chờ Facebook...";
         }
-        catch
+        catch (WebDriverException)
         {
             return "Không hoàn tất thao tác đăng nhập. Kiểm tra cửa sổ Facebook hoặc đóng và mở lại profile để thử lại.";
         }
     }
 
-    public string TryFill2FA(Chrome browser, string twoFaSecret)
+    public string TryFill2FA(IWebDriver driver, string twoFaSecret)
     {
         if (string.IsNullOrWhiteSpace(twoFaSecret))
         {
             return "Facebook yêu cầu xác thực 2FA nhưng tài khoản chưa có khóa 2FA (cFa2). Vui lòng nhập mã trên trình duyệt.";
         }
 
-        if (!isTrusted(browser.GetURL()))
+        if (!isTrusted(driver.Url))
         {
             return "Chờ trang xác thực Facebook.";
         }
 
         try
         {
-            string continueSelector = "button[id='checkpointSubmitButton'],#checkpointSubmitButton button,button[name='submit[Continue]'],button[name='submit[This was me]'],[role='button'][aria-label='Tiếp tục'],[role='button'][aria-label='Continue'],[role='button'][aria-label='Đây là tôi']";
-            string otpSelector = "input[name='approvals_code'],input[id='approvals_code'],input[autocomplete='one-time-code'],input[inputmode='numeric'],input[name='code'],input[placeholder*='code'],input[placeholder*='mã'],input[aria-label*='code'],input[aria-label*='mã']";
+            // First check if there's a continue button for post-2FA (e.g. "Save Browser" / "Lưu trình duyệt")
+            var continueBtn = driver.FindElements(By.CssSelector(
+                "button[id='checkpointSubmitButton'],#checkpointSubmitButton button,button[name='submit[Continue]'],button[name='submit[This was me]'],[role='button'][aria-label='Tiếp tục'],[role='button'][aria-label='Continue'],[role='button'][aria-label='Đây là tôi']"))
+                .FirstOrDefault(e => e.Displayed && e.Enabled);
 
-            if (browser.D7A424AE(otpSelector))
+            // Find 2FA OTP input field
+            var otpInput = driver.FindElements(By.CssSelector(
+                "input[name='approvals_code'],input[id='approvals_code'],input[autocomplete='one-time-code'],input[inputmode='numeric'],input[name='code'],input[placeholder*='code'],input[placeholder*='mã'],input[aria-label*='code'],input[aria-label*='mã']"))
+                .FirstOrDefault(e => e.Displayed && e.Enabled);
+
+            if (otpInput != null)
             {
+                // Only fill once every 12 seconds to avoid spamming if OTP is still being processed
                 if ((DateTime.Now - lastOtpTime).TotalSeconds < 12 && !string.IsNullOrEmpty(lastFilledOtp))
                 {
                     return $"Đã gửi mã 2FA ({lastFilledOtp}); đang chờ Facebook xử lý...";
@@ -157,32 +178,39 @@ internal sealed class FacebookLoginAutofill
                     return "Không thể tạo mã OTP từ khóa 2FA. Kiểm tra lại chuỗi bí mật 2FA của tài khoản.";
                 }
 
-                browser.method_24(otpSelector, otp);
+                otpInput.Clear();
+                otpInput.SendKeys(otp);
                 lastFilledOtp = otp;
                 lastOtpTime = DateTime.Now;
                 TwoFaAttempted = true;
 
-                string submitSelector = "button[id='checkpointSubmitButton'],#checkpointSubmitButton button,button[name='submit[Continue]'],button[type='submit'],input[type='submit'],[role='button'][aria-label='Tiếp tục'],[role='button'][aria-label='Continue'],[role='button'][aria-label='Submit'],[role='button'][aria-label='Xác nhận']";
-                if (browser.D7A424AE(submitSelector))
+                // Find submit button
+                var submit = driver.FindElements(By.CssSelector(
+                    "button[id='checkpointSubmitButton'],#checkpointSubmitButton button,button[name='submit[Continue]'],button[type='submit'],input[type='submit'],[role='button'][aria-label='Tiếp tục'],[role='button'][aria-label='Continue'],[role='button'][aria-label='Submit'],[role='button'][aria-label='Xác nhận']"))
+                    .FirstOrDefault(e => e.Displayed && e.Enabled);
+
+                if (submit != null)
                 {
-                    browser.method_18(submitSelector);
+                    submit.Click();
                     return $"Đã tự động lấy mã 2FA ({otp}) và bấm xác nhận. Đang chờ Facebook...";
                 }
                 else
                 {
-                    browser.method_14($"var el = document.querySelector(\"{otpSelector}\"); if (el) el.dispatchEvent(new KeyboardEvent('keydown', {{ key: 'Enter', keyCode: 13, bubbles: true }}));");
+                    // Fallback: try pressing Enter in the OTP field
+                    otpInput.SendKeys(Keys.Enter);
                     return $"Đã tự động lấy mã 2FA ({otp}) và gửi phím Enter. Đang chờ Facebook...";
                 }
             }
-            else if (browser.D7A424AE(continueSelector))
+            else if (continueBtn != null)
             {
-                browser.method_18(continueSelector);
+                // On checkpoint continue screens (like "Save browser" or "Someone tried to log in")
+                continueBtn.Click();
                 return "Đã tự động bấm Tiếp tục trên màn hình xác thực Facebook.";
             }
 
             return "Facebook yêu cầu xác thực 2FA. Đang tìm ô nhập mã OTP...";
         }
-        catch
+        catch (WebDriverException)
         {
             return "Đang chờ hoàn tất xác thực 2FA trên trình duyệt...";
         }

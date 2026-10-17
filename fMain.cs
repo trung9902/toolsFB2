@@ -10267,7 +10267,67 @@ public partial class fMain : Form
 
 	private int method_54(int C0269CA2, string string_1, Chrome chrome_0, GClass4 gclass4_0)
 	{
-		return 0;
+		try
+		{
+			method_130(C0269CA2, string_1 + Language.GetValue("Đang kiểm tra trạng thái tài khoản..."));
+
+			if (chrome_0 == null || chrome_0.CD930D04())
+			{
+				method_130(C0269CA2, string_1 + Language.GetValue("Mất kết nối trình duyệt!"));
+				return 2;
+			}
+
+			string currentUrl = chrome_0.GetURL();
+			if (chrome_0.method_124() || currentUrl.Contains("checkpoint") || currentUrl.Contains("/login/checkpoint") || currentUrl.Contains("facebook.com/x/checkpoint") || currentUrl.Contains("/secured_action/block/"))
+			{
+				method_130(C0269CA2, string_1 + Language.GetValue("Tài khoản Checkpoint!"));
+				method_134(C0269CA2, "cStatus", "Checkpoint", "status");
+				return 2;
+			}
+
+			string cookie = chrome_0.method_40();
+			string cUser = Regex.Match(cookie ?? "", "c_user=(\\d+)").Groups[1].Value;
+			if (string.IsNullOrEmpty(cUser))
+			{
+				try
+				{
+					var cookieObj = chrome_0.ChromeDriver_0?.Manage()?.Cookies?.GetCookieNamed("c_user");
+					if (cookieObj != null) cUser = cookieObj.Value;
+				}
+				catch {}
+			}
+
+			if (!string.IsNullOrEmpty(cUser) && cUser != "0")
+			{
+				method_130(C0269CA2, string_1 + Language.GetValue("Tài khoản Live!"));
+				method_134(C0269CA2, "cStatus", "Live", "status");
+				return 1;
+			}
+
+			int state = chrome_0.method_125(bool_9: true);
+			if (state == -1 || state == 2 || chrome_0.method_124())
+			{
+				method_130(C0269CA2, string_1 + Language.GetValue("Tài khoản Checkpoint!"));
+				method_134(C0269CA2, "cStatus", "Checkpoint", "status");
+				return 2;
+			}
+
+			if (chrome_0.C8825826() || chrome_0.D6BBEDA3())
+			{
+				method_130(C0269CA2, string_1 + Language.GetValue("Tài khoản Live!"));
+				method_134(C0269CA2, "cStatus", "Live", "status");
+				return 1;
+			}
+
+			method_130(C0269CA2, string_1 + Language.GetValue("Tài khoản Checkpoint!"));
+			method_134(C0269CA2, "cStatus", "Checkpoint", "status");
+			return 2;
+		}
+		catch (Exception ex)
+		{
+			Commom.smethod_58(ex, "HDVerify");
+			return 2;
+		}
 	}
 
 	private void method_55(int int_3, string string_1, Chrome E1A441BB)
@@ -12384,6 +12444,54 @@ public partial class fMain : Form
 				{
 					if (!FA3D9931.CD930D04())
 					{
+						try
+						{
+							string content = "";
+							if (bool_5)
+							{
+								lock (dictionary_8)
+								{
+									if (dictionary_8[string_3].Count == 0)
+									{
+										dictionary_8[string_3] = C499BE3B(dictionary_9[string_3]);
+									}
+									content = dictionary_8[string_3][Base.rd.Next(0, dictionary_8[string_3].Count)];
+									dictionary_8[string_3].Remove(content);
+								}
+								content = Commom.smethod_31(content);
+							}
+
+							List<string> images = new List<string>();
+							if (bool_6)
+							{
+								List<string> listImg = Commom.smethod_76(string_2);
+								int numImg = Base.rd.Next(int_5, C1A75031 + 1);
+								for (int k = 0; k < numImg && listImg.Count > 0; k++)
+								{
+									string img = bool_7 ? listImg[0] : listImg[Base.rd.Next(listImg.Count)];
+									images.Add(img);
+									listImg.Remove(img);
+								}
+							}
+
+							bool isUseBg = FFBA231D != null && FFBA231D.method_3("ckbUseBackground");
+							method_130(F89CD3AB, string_1 + Language.GetValue("Đang") + $" {string_4} ({num + 1}/{num2}): Đang đăng bài WWW...");
+
+							string postRes = FA3D9931.ExecuteDangBaiWWW(0, "", content, isUseBg, images);
+							if (!string.IsNullOrEmpty(postRes))
+							{
+								num++;
+								int_7 = 1;
+								method_130(F89CD3AB, string_1 + Language.GetValue("Đã đăng bài thành công!"));
+								FA3D9931.method_45(D91C2609, B98048AE);
+								continue;
+							}
+						}
+						catch (Exception ex)
+						{
+							Commom.smethod_58(ex, "HDDangStatusV2_WWW");
+						}
+
 						if (num == 0)
 						{
 							num3++;
@@ -13995,7 +14103,7 @@ public partial class fMain : Form
 		string value = Regex.Match(string_3, "https://(.*?)facebook.com/").Value;
 		if (value != "")
 		{
-			string_3 = string_3.Replace(value, "https://m.facebook.com/");
+			string_3 = string_3.Replace(value, "https://www.facebook.com/");
 		}
 		int num5 = 0;
 		try
@@ -14062,7 +14170,8 @@ public partial class fMain : Form
 						}
 					}
 				}
-				if (F039B9BE.method_106(0, string_3, f818BC) != "")
+				string shareContentWall = string.IsNullOrEmpty(f818BC) ? string_3 : (f818BC + "\n" + string_3);
+				if (!string.IsNullOrEmpty(F039B9BE.ExecuteDangBaiWWW(0, "", shareContentWall)))
 				{
 					F21DDB37++;
 					method_130(int_3, E231BC22 + Language.GetValue("Share tường xong, đợi {time}s..."), Commom.BF833227(num, num2));
@@ -14182,7 +14291,9 @@ public partial class fMain : Form
 									}
 								}
 							}
-							if (F039B9BE.method_106(1, string_3, f818BC2) != "")
+							string groupTargetUrl = "https://www.facebook.com/groups/" + text;
+							string shareContentGroup = string.IsNullOrEmpty(f818BC2) ? string_3 : (f818BC2 + "\n" + string_3);
+							if (!string.IsNullOrEmpty(F039B9BE.ExecuteDangBaiWWW(1, groupTargetUrl, shareContentGroup)))
 							{
 								F21DDB37++;
 								num5++;
@@ -15485,7 +15596,7 @@ public partial class fMain : Form
 
 	public int BEAC0B29(int CFAD1B05, string D39A8225, Chrome chrome_0, GClass4 F804943F, string ACA2BEBF = "")
 	{
-		string text = "https://www.facebook.com/watch/?locale=en_US";
+		string text = "https://www.facebook.com/video";
 		F804943F.method_4("link", text);
 		return C1A9CA02(CFAD1B05, D39A8225, chrome_0, F804943F, ACA2BEBF);
 	}
@@ -15517,22 +15628,33 @@ public partial class fMain : Form
 			int num4 = 60;
 			while (!Base.smethod_5() && Environment.TickCount - tickCount <= num4 * 1000 && !chrome_0.CD930D04())
 			{
-				int num5 = chrome_0.method_30("div[role=\"none\"]:has(a)");
+				string notifSelector = "div[role=\"feed\"] a[href*=\"/notifications/\"]";
+				int num5 = chrome_0.method_30(notifSelector);
+				if (num5 == 0)
+				{
+					notifSelector = "div[role=\"feed\"] a[role=\"link\"]";
+					num5 = chrome_0.method_30(notifSelector);
+				}
+				if (num5 == 0)
+				{
+					notifSelector = "div[role=\"main\"] a[href*=\"/notifications/\"]";
+					num5 = chrome_0.method_30(notifSelector);
+				}
 				if (num5 == 0)
 				{
 					break;
 				}
 				if (num >= num5)
 				{
-					if (chrome_0.D7A424AE("[aria-label=\"See previous notifications\"]"))
+					if (chrome_0.D7A424AE("[aria-label=\"See previous notifications\"], [aria-label*=\"thông báo trước\"]"))
 					{
-						chrome_0.method_19("[aria-label=\"See previous notifications\"]");
+						chrome_0.method_19("[aria-label=\"See previous notifications\"], [aria-label*=\"thông báo trước\"]");
 						chrome_0.F8091028(2.0);
 						continue;
 					}
 					break;
 				}
-				chrome_0.method_19($"div[role=\"none\"]:has(a)|{num}");
+				chrome_0.method_19($"{notifSelector}|{num}");
 				chrome_0.F8091028(2.0);
 				num++;
 				chrome_0.method_8(chrome_0.method_50(700, 1500));
@@ -16609,6 +16731,19 @@ public partial class fMain : Form
 						list2.Add(item);
 						list3.Remove(item);
 					}
+					bool ckbUuTienMbasic = gclass4_0.method_3("ckbUuTienMbasic");
+					if (!ckbUuTienMbasic)
+					{
+						method_130(int_3, FF334E97 + Language.GetValue("Đang") + $" {string_1} ({num4 + 1}/{num5}): Đang đăng bài WWW...");
+						string resWWW = chrome_0.ExecuteDangBaiWWW(0, "", text, flag2, list2);
+						if (!string.IsNullOrEmpty(resWWW))
+						{
+							num4++;
+							method_130(int_3, FF334E97 + Language.GetValue("Đã đăng bài thành công!"));
+							chrome_0.method_45(int_5, int_6);
+							continue;
+						}
+					}
 					if (num7 == 2)
 					{
 						if (!chrome_0.method_16(10, new string[2] { "[data-sigil=\"show_composer\"]", "#timelineBody > div > div > div > div:nth-child(2)" }))
@@ -16888,7 +17023,7 @@ public partial class fMain : Form
 				switch (num9)
 				{
 				case 1:
-					text3 = ((!flag8) ? chrome_0.method_15(0.0, new List<string> { "//*[@aria-posinset]", "//*[@role=\"complementary\"]", "//*[@id=\"watch_feed\"]/div/div[last()]/div[last()]/div/div/div" }) : "//*[@role=\"feed\"]//*[@role=\"article\"][.//span[@style=\"display: flex;\"]]");
+					text3 = ((!flag8) ? chrome_0.method_15(0.0, new List<string> { "//div[@role='feed']//div[@role='article']", "//div[@role='main']//video/ancestor::div[@role='article']", "//video/ancestor::div[contains(@class,'x1yztbdb')]", "//*[@aria-posinset]", "//*[@role=\"complementary\"]", "//*[@id=\"watch_feed\"]/div/div[last()]/div[last()]/div/div/div" }) : "//*[@role=\"feed\"]//*[@role=\"article\"][.//span[@style=\"display: flex;\"]]");
 					break;
 				case 2:
 					text3 = chrome_0.method_15(0.0, new List<string> { "//*[contains(@data-store, \"linkdata\")]", "//*[@id=\"MPhotoLowerContent\"]", "//*[@data-module-role=\"TOP_PUBLIC_POSTS\"]//*[@data-module-result-type=\"story\"]/div", "//*[contains(@data-sigil,\"feed-ufi-metadata\")]" });
@@ -17778,17 +17913,107 @@ public partial class fMain : Form
 
 	public int E41ED239(int A915C611, string string_1, Chrome chrome_0, GClass4 gclass4_0, string EBA98F17, string string_2)
 	{
-		gclass4_0.method_2("nudTimeFrom");
-		gclass4_0.method_2("nudTimeTo");
-		gclass4_0.method_2("nudDelayFrom");
-		gclass4_0.method_2("nudDelayTo");
-		gclass4_0.method_2("nudSoLuongUidFrom");
-		gclass4_0.method_2("nudSoLuongUidTo");
-		gclass4_0.method_3("ckbTuDongXoa");
-		gclass4_0.method_3("ckbUuTienMbasic");
-		gclass4_0.method_1("txtIdPost");
-		gclass4_0.method_1("txtCommentEdit", gclass4_0.method_2("cbbTuyChonNoiDungEdit"));
-		return 0;
+		int numSuccess = 0;
+		try
+		{
+			int delayFrom = gclass4_0.method_2("nudDelayFrom", 3);
+			int delayTo = gclass4_0.method_2("nudDelayTo", 5);
+			int countFrom = gclass4_0.method_2("nudSoLuongUidFrom", 1);
+			int countTo = gclass4_0.method_2("nudSoLuongUidTo", 1);
+			int targetCount = Commom.BF833227(countFrom, countTo);
+			bool ckbTuDongXoa = gclass4_0.method_3("ckbTuDongXoa") || gclass4_0.method_3("ckbAutoDeleteComment");
+			int delayDeleteFrom = gclass4_0.method_2("nudDelayDeleteFrom", 2);
+			int delayDeleteTo = gclass4_0.method_2("nudDelayDeleteTo", 5);
+
+			List<string> listPosts = gclass4_0.method_1("txtIdPost");
+			List<string> listComments = gclass4_0.method_1("txtComment");
+			if (listComments.Count == 0)
+			{
+				listComments = gclass4_0.method_1("txtCommentEdit", gclass4_0.method_2("cbbTuyChonNoiDungEdit"));
+			}
+
+			if (listPosts.Count == 0 || listComments.Count == 0)
+			{
+				return 0;
+			}
+
+			chrome_0.method_53();
+			for (int i = 0; i < targetCount && i < listPosts.Count; i++)
+			{
+				if (chrome_0.CD930D04() || Base.smethod_5()) break;
+
+				string postIdOrUrl = listPosts[i].Trim();
+				if (string.IsNullOrEmpty(postIdOrUrl)) continue;
+
+				string postUrl = postIdOrUrl.StartsWith("http") ? postIdOrUrl : ("https://www.facebook.com/" + postIdOrUrl);
+				method_130(A915C611, EBA98F17 + Language.GetValue("Đang uptop bài viết ") + $"({numSuccess + 1}/{targetCount})...");
+
+				chrome_0.method_12(postUrl);
+				chrome_0.F8091028(2.0);
+
+				string commentContent = listComments[Base.rd.Next(0, listComments.Count)];
+				commentContent = Commom.smethod_31(commentContent);
+
+				// Gọi CommentWWW qua FacebookActionsHub để comment đẩy top
+				JObject jParam = new JObject
+				{
+					["url"] = postUrl,
+					["content"] = commentContent
+				};
+				string res = FacebookActionsHub.Execute(chrome_0, "CommentWWW", jParam.ToString());
+				bool isCommentSuccess = !string.IsNullOrEmpty(res) && res.Contains("\"success\":true");
+
+				if (isCommentSuccess)
+				{
+					numSuccess++;
+					method_130(A915C611, EBA98F17 + Language.GetValue("Đã bình luận đẩy top bài viết!"));
+
+					// Nếu có tùy chọn tự động xóa comment
+					if (ckbTuDongXoa)
+					{
+						int waitDel = Commom.BF833227(delayDeleteFrom, delayDeleteTo);
+						method_130(A915C611, EBA98F17 + string.Format(Language.GetValue("Đợi {0}s để xóa bình luận..."), waitDel));
+						chrome_0.F8091028(waitDel);
+
+						try
+						{
+							// Thực thi xóa comment vừa đăng qua browser JS
+							string jsDelete = @"(() => {
+								let btns = Array.from(document.querySelectorAll('div[aria-label*=""hành động""], div[aria-label*=""Tùy chọn""], div[aria-label*=""Action""], div[aria-label*=""More""][role=""button""]'));
+								if (btns.length > 0) {
+									btns[btns.length - 1].click();
+									setTimeout(() => {
+										let items = Array.from(document.querySelectorAll('div[role=""menuitem""], span'));
+										let delItem = items.find(el => el.innerText && (el.innerText.includes('Xóa') || el.innerText.includes('Delete')));
+										if (delItem) {
+											delItem.click();
+											setTimeout(() => {
+												let confirmBtn = Array.from(document.querySelectorAll('div[aria-label*=""Xóa""], div[aria-label*=""Delete""], button')).find(b => b.innerText && (b.innerText.includes('Xóa') || b.innerText.includes('Delete')));
+												if (confirmBtn) confirmBtn.click();
+											}, 1000);
+										}
+									}, 1000);
+									return 'OK';
+								}
+								return 'FAIL';
+							})()";
+							chrome_0.ChromeDriver_0?.ExecuteScript(jsDelete);
+							chrome_0.F8091028(2.0);
+						}
+						catch {}
+					}
+
+					int delayWait = Commom.BF833227(delayFrom, delayTo);
+					method_130(A915C611, EBA98F17 + string.Format(Language.GetValue("Nghỉ {0}s..."), delayWait));
+					chrome_0.F8091028(delayWait);
+				}
+			}
+		}
+		catch (Exception ex)
+		{
+			Commom.smethod_58(ex, "HDUptopBaiViet");
+		}
+		return numSuccess;
 	}
 
 	public int A633080C(ref string ACB20DA8, int int_3, string EA3537B2, Chrome BD17C3A1, GClass4 AD833705, string string_1, string string_2)

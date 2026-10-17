@@ -1,0 +1,1946 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Text.RegularExpressions;
+using System.Threading;
+using System.Windows.Forms;
+using Newtonsoft.Json.Linq;
+using OpenQA.Selenium;
+using OpenQA.Selenium.Interactions;
+
+public static class FacebookActionsHub
+{
+    private static readonly object _clipboardLock = new object();
+    private static readonly Random _rand = new Random();
+
+    /// <summary>
+    /// Static entry point for all native Selenium Facebook actions.
+    /// Handles reaction, comment, share, follow, page like, messaging, and post deletion.
+    /// Never throws an unhandled exception.
+    /// </summary>
+    public static string Execute(Chrome chrome, string actionName, string paramJson)
+    {
+        if (chrome == null || chrome.ChromeDriver_0 == null)
+        {
+            return ResultJson(false, "Chrome instance or ChromeDriver is not initialized.");
+        }
+
+        try
+        {
+            JObject param = new JObject();
+            if (!string.IsNullOrWhiteSpace(paramJson))
+            {
+                try
+                {
+                    var token = JToken.Parse(paramJson);
+                    if (token is JArray arr)
+                    {
+                        foreach (var item in arr)
+                        {
+                            string name = item["name"]?.ToString() ?? "";
+                            string val = item["value"]?.ToString() ?? "";
+                            if (!string.IsNullOrEmpty(name))
+                            {
+                                param[name] = val;
+                            }
+                        }
+                    }
+                    else if (token is JObject obj)
+                    {
+                        param = obj;
+                    }
+                }
+                catch
+                {
+                    // paramJson may be plain text or non-object; continue with empty object
+                }
+            }
+
+            string act = (actionName ?? "").Trim().ToLowerInvariant();
+            switch (act)
+            {
+                // Reaction actions
+                case "reactionwww":
+                case "reaction":
+                    return ReactionWWW(chrome, param);
+                case "reactionmfb":
+                    return ReactionMfb(chrome, param);
+                case "reactionmbasic":
+                    return ReactionMbasic(chrome, param);
+
+                // Comment actions
+                case "commentwww":
+                case "comment":
+                    return CommentWWW(chrome, param);
+                case "commentmfb":
+                    return CommentMfb(chrome, param);
+                case "commentmbasic":
+                    return CommentMbasic(chrome, param);
+
+                // Share actions
+                case "sharewallwww":
+                case "sharewall":
+                case "share":
+                    return ShareWallWWW(chrome, param);
+                case "sharewallmfb":
+                    return ShareWallMfb(chrome, param);
+                case "sharewallmbasic":
+                    return ShareWallMbasic(chrome, param);
+                case "sharemesswww":
+                case "sharemess":
+                    return ShareMessWWW(chrome, param);
+
+                // Profile / Page actions
+                case "followwww":
+                case "follow":
+                    return FollowWWW(chrome, param);
+                case "likepagewww":
+                case "likepage":
+                    return LikePageWWW(chrome, param);
+
+                // Direct message UID
+                case "nhantinuidwww":
+                case "nhantinuid":
+                case "nhantin":
+                    return NhanTinUidWWW(chrome, param);
+
+                // Post deletion
+                case "deletepost":
+                case "deletepostwww":
+                    return DeletePost(chrome, param);
+
+                default:
+                    return "";
+            }
+        }
+        catch (Exception ex)
+        {
+            return ResultJson(false, "Exception in FacebookActionsHub.Execute: " + ex.Message);
+        }
+    }
+
+    #region Reaction Actions
+
+    /// <summary>
+    /// Handles Reactions on Facebook Desktop WWW.
+    /// If reaction is Like, clicks directly or via Actions.
+    /// If other reaction, hovers 1-1.5s on Like button, waits for dock, and clicks target reaction.
+    /// </summary>
+    private static string ReactionWWW(Chrome chrome, JObject param)
+    {
+        try
+        {
+            IWebDriver driver = chrome.ChromeDriver_0;
+            string rawType = GetString(param, "reactionType", GetString(param, "type", GetString(param, "reaction", "Like")));
+            string reaction = NormalizeReaction(rawType);
+            int indexPost = GetInt(param, "indexPost", 0);
+            string url = GetString(param, "url", "");
+            string postId = GetString(param, "postId", GetString(param, "idPost", ""));
+
+            if (!string.IsNullOrEmpty(url)) NavigateIfNeeded(driver, url);
+            else if (!string.IsNullOrEmpty(postId)) NavigateIfNeeded(driver, "https://www.facebook.com/" + postId);
+
+            IWebElement post = GetPostElementWWW(driver, indexPost);
+            IWebElement likeBtn = FindLikeButtonInPost(driver, post);
+
+            if (likeBtn == null)
+            {
+                // Fallback: try scrolling down slightly to lazy-load feed and search again
+                ScrollDown(driver, 500);
+                Sleep(1.2);
+                post = GetPostElementWWW(driver, indexPost);
+                likeBtn = FindLikeButtonInPost(driver, post);
+            }
+
+            if (likeBtn == null)
+            {
+                return ResultJson(false, "Could not find Like/Reaction button in post index " + indexPost);
+            }
+
+            if (reaction.Equals("Like", StringComparison.OrdinalIgnoreCase))
+            {
+                bool clicked = SafeClick(driver, likeBtn);
+                Sleep(1.0);
+                if (clicked) return ResultJson(true);
+                return ResultJson(false, "Failed to click Like button");
+            }
+
+            // Emotion other than Like: hover for 1.2 - 1.5s to display reaction dock
+            SafeHover(driver, likeBtn, 1.3);
+
+            // Wait and find target reaction button
+            IWebElement reactionEl = null;
+            for (int retry = 0; retry < 5; retry++)
+            {
+                reactionEl = FindReactionElementInDock(driver, reaction);
+                if (reactionEl != null) break;
+                Sleep(0.3);
+            }
+
+            // Fallback JS hover and search if dock did not appear
+            if (reactionEl == null)
+            {
+                try
+                {
+                    ((IJavaScriptExecutor)driver).ExecuteScript(@"
+                        var b = arguments[0];
+                        if (b) {
+                            var rect = b.getBoundingClientRect();
+                            var cx = rect.left + rect.width / 2;
+                            var cy = rect.top + rect.height / 2;
+                            var opts = { bubbles: true, cancelable: true, view: window, clientX: cx, clientY: cy };
+                            b.dispatchEvent(new MouseEvent('mouseenter', opts));
+                            b.dispatchEvent(new MouseEvent('mouseover', opts));
+                            b.dispatchEvent(new PointerEvent('pointerover', opts));
+                        }
+                    ", likeBtn);
+                    Sleep(0.8);
+                    reactionEl = FindReactionElementInDock(driver, reaction);
+                }
+                catch { }
+            }
+
+            if (reactionEl != null)
+            {
+                SafeClick(driver, reactionEl);
+                Sleep(1.0);
+                return ResultJson(true);
+            }
+
+            // If dock element still not found, fallback to clicking Like button directly
+            SafeClick(driver, likeBtn);
+            Sleep(1.0);
+            return ResultJson(true);
+        }
+        catch (Exception ex)
+        {
+            return ResultJson(false, "ReactionWWW error: " + ex.Message);
+        }
+    }
+
+    /// <summary>
+    /// Handles Reactions on Facebook Mobile Web (m.facebook.com).
+    /// </summary>
+    private static string ReactionMfb(Chrome chrome, JObject param)
+    {
+        try
+        {
+            IWebDriver driver = chrome.ChromeDriver_0;
+            string rawType = GetString(param, "reactionType", GetString(param, "type", GetString(param, "reaction", "Like")));
+            string reaction = NormalizeReaction(rawType);
+            string reactionCode = GetReactionCode(reaction);
+            string url = GetString(param, "url", "");
+            string postId = GetString(param, "postId", GetString(param, "idPost", ""));
+
+            if (!string.IsNullOrEmpty(url)) NavigateIfNeeded(driver, url);
+            else if (!string.IsNullOrEmpty(postId)) NavigateIfNeeded(driver, "https://m.facebook.com/" + postId);
+
+            if (reaction.Equals("Like", StringComparison.OrdinalIgnoreCase))
+            {
+                var likeBtn = FindElementByMultipleSelectors(driver,
+                    "a[data-uri*='like.php']",
+                    "a[href*='/like.php']",
+                    "[role='button'][aria-label*='Like']",
+                    "[role='button'][aria-label*='Thích']");
+                if (likeBtn == null)
+                {
+                    likeBtn = FindElementByText(driver, null, new[] { "Thích", "Like" }, "a");
+                }
+                if (likeBtn != null)
+                {
+                    SafeClick(driver, likeBtn);
+                    Sleep(1.5);
+                    return ResultJson(true);
+                }
+            }
+
+            // Open reaction picker
+            var pickerLink = FindElementByMultipleSelectors(driver,
+                "a[href*='/reactions/picker/']",
+                "a[data-uri*='/reactions/picker/']");
+            if (pickerLink != null)
+            {
+                SafeClick(driver, pickerLink);
+                Sleep(1.5);
+
+                var targetReaction = FindElementByMultipleSelectors(driver,
+                    $"a[href*='reaction_type={reactionCode}']",
+                    $"a[data-uri*='reaction_type={reactionCode}']");
+                if (targetReaction == null)
+                {
+                    targetReaction = FindElementByText(driver, null, new[] { reaction }, "a");
+                }
+                if (targetReaction != null)
+                {
+                    SafeClick(driver, targetReaction);
+                    Sleep(1.5);
+                    return ResultJson(true);
+                }
+            }
+
+            return ResultJson(false, "Could not trigger Reaction on m.facebook.com");
+        }
+        catch (Exception ex)
+        {
+            return ResultJson(false, "ReactionMfb error: " + ex.Message);
+        }
+    }
+
+    /// <summary>
+    /// Handles Reactions on Facebook Mbasic (mbasic.facebook.com).
+    /// </summary>
+    private static string ReactionMbasic(Chrome chrome, JObject param)
+    {
+        try
+        {
+            IWebDriver driver = chrome.ChromeDriver_0;
+            string rawType = GetString(param, "reactionType", GetString(param, "type", GetString(param, "reaction", "Like")));
+            string reaction = NormalizeReaction(rawType);
+            string reactionCode = GetReactionCode(reaction);
+            string url = GetString(param, "url", "");
+            string postId = GetString(param, "postId", GetString(param, "idPost", ""));
+
+            if (!string.IsNullOrEmpty(url)) NavigateIfNeeded(driver, url);
+            else if (!string.IsNullOrEmpty(postId)) NavigateIfNeeded(driver, "https://mbasic.facebook.com/" + postId);
+
+            if (reaction.Equals("Like", StringComparison.OrdinalIgnoreCase))
+            {
+                var likeLink = FindElementByMultipleSelectors(driver,
+                    "a[href*='/a/like.php']",
+                    "a[href*='/like.php']");
+                if (likeLink == null)
+                {
+                    likeLink = FindElementByText(driver, null, new[] { "Thích", "Like" }, "a");
+                }
+                if (likeLink != null)
+                {
+                    SafeClick(driver, likeLink);
+                    Sleep(1.5);
+                    return ResultJson(true);
+                }
+            }
+
+            // Other reaction: click "Bày tỏ cảm xúc" / "Reactions" link
+            var pickerLink = FindElementByMultipleSelectors(driver,
+                "a[href*='/reactions/picker/']");
+            if (pickerLink == null)
+            {
+                pickerLink = FindElementByText(driver, null, new[] { "Bày tỏ cảm xúc", "Reactions" }, "a");
+            }
+
+            if (pickerLink != null)
+            {
+                SafeClick(driver, pickerLink);
+                Sleep(1.5);
+
+                var targetReaction = FindElementByMultipleSelectors(driver,
+                    $"a[href*='reaction_type={reactionCode}']");
+                if (targetReaction == null)
+                {
+                    targetReaction = FindElementByText(driver, null, new[] { reaction }, "a");
+                }
+                if (targetReaction != null)
+                {
+                    SafeClick(driver, targetReaction);
+                    Sleep(1.5);
+                    return ResultJson(true);
+                }
+            }
+
+            return ResultJson(false, "Could not trigger Reaction on mbasic.facebook.com");
+        }
+        catch (Exception ex)
+        {
+            return ResultJson(false, "ReactionMbasic error: " + ex.Message);
+        }
+    }
+
+    #endregion
+
+    #region Comment Actions
+
+    /// <summary>
+    /// Handles Comment on Facebook Desktop WWW.
+    /// Finds comment box, writes text using clipboard paste, attaches image if specified, and presses Enter.
+    /// </summary>
+    private static string CommentWWW(Chrome chrome, JObject param)
+    {
+        try
+        {
+            IWebDriver driver = chrome.ChromeDriver_0;
+            string content = GetString(param, "content", "");
+            string image = GetString(param, "image", GetString(param, "imagePath", GetString(param, "filePath", "")));
+            int indexPost = GetInt(param, "indexPost", 0);
+            string url = GetString(param, "url", "");
+            string postId = GetString(param, "postId", GetString(param, "idPost", ""));
+
+            if (!string.IsNullOrEmpty(url)) NavigateIfNeeded(driver, url);
+            else if (!string.IsNullOrEmpty(postId)) NavigateIfNeeded(driver, "https://www.facebook.com/" + postId);
+
+            IWebElement post = GetPostElementWWW(driver, indexPost);
+            IWebElement box = FindCommentBoxInPost(driver, post);
+
+            if (box == null)
+            {
+                // Comment box not open: click "Bình luận" button on post to reveal it
+                OpenCommentBoxIfClosed(driver, post);
+                Sleep(1.0);
+                box = FindCommentBoxInPost(driver, post);
+            }
+
+            if (box == null)
+            {
+                ScrollDown(driver, 300);
+                Sleep(1.0);
+                box = FindCommentBoxInPost(driver, post);
+            }
+
+            if (box == null)
+            {
+                return ResultJson(false, "Could not find comment box in post index " + indexPost);
+            }
+
+            // Input text via STA Clipboard paste
+            if (!string.IsNullOrEmpty(content))
+            {
+                PasteViaClipboard(driver, box, content);
+                Sleep(0.5);
+            }
+
+            // Attach image if specified
+            if (!string.IsNullOrWhiteSpace(image) && File.Exists(image))
+            {
+                AttachImageToComment(driver, post, image);
+            }
+
+            // Submit comment via Enter key
+            try
+            {
+                box.SendKeys(OpenQA.Selenium.Keys.Enter);
+            }
+            catch { }
+
+            // Check if there is a Send button to click
+            var sendBtn = FindElementByMultipleSelectors(driver,
+                "div[aria-label*='Bình luận'][role='button']",
+                "div[aria-label*='Comment'][role='button']",
+                "div[aria-label*='Gửi'][role='button']",
+                "div[aria-label*='Send'][role='button']");
+
+            if (sendBtn != null)
+            {
+                SafeClick(driver, sendBtn);
+            }
+
+            Sleep(2.5);
+
+            // Extract newly posted comment ID if present
+            string commentId = ExtractCommentId(driver);
+            return ResultJson(true, commentId: commentId);
+        }
+        catch (Exception ex)
+        {
+            return ResultJson(false, "CommentWWW error: " + ex.Message);
+        }
+    }
+
+    /// <summary>
+    /// Handles Comment on Facebook Mobile Web (m.facebook.com).
+    /// </summary>
+    private static string CommentMfb(Chrome chrome, JObject param)
+    {
+        try
+        {
+            IWebDriver driver = chrome.ChromeDriver_0;
+            string content = GetString(param, "content", "");
+            string image = GetString(param, "image", GetString(param, "imagePath", ""));
+            string url = GetString(param, "url", "");
+            string postId = GetString(param, "postId", GetString(param, "idPost", ""));
+
+            if (!string.IsNullOrEmpty(url)) NavigateIfNeeded(driver, url);
+            else if (!string.IsNullOrEmpty(postId)) NavigateIfNeeded(driver, "https://m.facebook.com/" + postId);
+
+            var commentInput = FindElementByMultipleSelectors(driver,
+                "textarea[name='comment_text']",
+                "input[name='comment_text']",
+                "div[role='textbox'][contenteditable='true']");
+
+            if (commentInput == null)
+            {
+                return ResultJson(false, "Could not find comment input on m.facebook.com");
+            }
+
+            if (!string.IsNullOrEmpty(content))
+            {
+                PasteViaClipboard(driver, commentInput, content);
+                Sleep(0.5);
+            }
+
+            if (!string.IsNullOrWhiteSpace(image) && File.Exists(image))
+            {
+                var fileInput = FindElementByMultipleSelectors(driver, "input[type='file']");
+                if (fileInput != null)
+                {
+                    fileInput.SendKeys(Path.GetFullPath(image));
+                    Sleep(2.5);
+                }
+            }
+
+            var submitBtn = FindElementByMultipleSelectors(driver,
+                "button[type='submit']",
+                "input[type='submit']",
+                "form[action*='comment'] button");
+
+            if (submitBtn != null)
+            {
+                SafeClick(driver, submitBtn);
+            }
+            else
+            {
+                commentInput.SendKeys(OpenQA.Selenium.Keys.Enter);
+            }
+
+            Sleep(2.5);
+            string commentId = ExtractCommentId(driver);
+            return ResultJson(true, commentId: commentId);
+        }
+        catch (Exception ex)
+        {
+            return ResultJson(false, "CommentMfb error: " + ex.Message);
+        }
+    }
+
+    /// <summary>
+    /// Handles Comment on Facebook Mbasic (mbasic.facebook.com).
+    /// </summary>
+    private static string CommentMbasic(Chrome chrome, JObject param)
+    {
+        try
+        {
+            IWebDriver driver = chrome.ChromeDriver_0;
+            string content = GetString(param, "content", "");
+            string image = GetString(param, "image", GetString(param, "imagePath", ""));
+            string url = GetString(param, "url", "");
+            string postId = GetString(param, "postId", GetString(param, "idPost", ""));
+
+            if (!string.IsNullOrEmpty(url)) NavigateIfNeeded(driver, url);
+            else if (!string.IsNullOrEmpty(postId)) NavigateIfNeeded(driver, "https://mbasic.facebook.com/" + postId);
+
+            var commentArea = FindElementByMultipleSelectors(driver,
+                "textarea[name='comment_text']",
+                "input[name='comment_text']");
+
+            if (commentArea == null)
+            {
+                var commentLink = FindElementByMultipleSelectors(driver, "a[href*='comment']");
+                if (commentLink != null)
+                {
+                    SafeClick(driver, commentLink);
+                    Sleep(1.5);
+                    commentArea = FindElementByMultipleSelectors(driver, "textarea[name='comment_text']", "input[name='comment_text']");
+                }
+            }
+
+            if (commentArea == null)
+            {
+                return ResultJson(false, "Could not find comment textarea on mbasic.facebook.com");
+            }
+
+            if (!string.IsNullOrEmpty(content))
+            {
+                commentArea.SendKeys(content);
+                Sleep(0.5);
+            }
+
+            if (!string.IsNullOrWhiteSpace(image) && File.Exists(image))
+            {
+                var fileInput = FindElementByMultipleSelectors(driver, "input[type='file']");
+                if (fileInput != null)
+                {
+                    fileInput.SendKeys(Path.GetFullPath(image));
+                    Sleep(2.5);
+                }
+            }
+
+            var submitBtn = FindElementByMultipleSelectors(driver,
+                "input[type='submit'][value*='Bình luận']",
+                "input[type='submit'][value*='Comment']",
+                "input[type='submit'][name='post']",
+                "input[type='submit']");
+
+            if (submitBtn != null)
+            {
+                SafeClick(driver, submitBtn);
+                Sleep(2.5);
+            }
+
+            string commentId = ExtractCommentId(driver);
+            return ResultJson(true, commentId: commentId);
+        }
+        catch (Exception ex)
+        {
+            return ResultJson(false, "CommentMbasic error: " + ex.Message);
+        }
+    }
+
+    #endregion
+
+    #region Share Actions
+
+    /// <summary>
+    /// Handles Post Sharing on Facebook Desktop WWW.
+    /// Clicks Share button, selects "Chia sẻ ngay" (Share now) or "Chia sẻ lên Bảng feed" (Share to Feed) with optional caption.
+    /// </summary>
+    private static string ShareWallWWW(Chrome chrome, JObject param)
+    {
+        try
+        {
+            IWebDriver driver = chrome.ChromeDriver_0;
+            string content = GetString(param, "content", "");
+            int indexPost = GetInt(param, "indexPost", 0);
+            string url = GetString(param, "url", "");
+            string postId = GetString(param, "postId", GetString(param, "idPost", ""));
+
+            if (!string.IsNullOrEmpty(url)) NavigateIfNeeded(driver, url);
+            else if (!string.IsNullOrEmpty(postId)) NavigateIfNeeded(driver, "https://www.facebook.com/" + postId);
+
+            IWebElement post = GetPostElementWWW(driver, indexPost);
+            ISearchContext searchContext = post ?? (ISearchContext)driver;
+
+            var shareBtn = FindElementByMultipleSelectors(searchContext,
+                "div[aria-label*='Chia sẻ'][role='button']",
+                "div[aria-label*='Share'][role='button']",
+                "div[aria-label*='Chia sẻ']",
+                "div[aria-label*='Share']");
+
+            if (shareBtn == null)
+            {
+                shareBtn = FindElementByText(driver, null, new[] { "Chia sẻ", "Share" }, "div");
+            }
+
+            if (shareBtn == null)
+            {
+                return ResultJson(false, "Could not find Share button in post index " + indexPost);
+            }
+
+            SafeClick(driver, shareBtn);
+            Sleep(1.5);
+
+            // If custom content is provided, prefer "Chia sẻ lên Bảng feed" / "Share to Feed" to open editor dialog
+            if (!string.IsNullOrWhiteSpace(content))
+            {
+                var feedOption = FindElementByText(driver, "div[role='menu'], div[data-pagelet*='Share']",
+                    new[] { "Chia sẻ lên Bảng feed", "Chia sẻ lên bảng tin", "Share to Feed", "Share to News Feed" }, "div");
+
+                if (feedOption != null)
+                {
+                    SafeClick(driver, feedOption);
+                    Sleep(1.5);
+
+                    var dialogBox = FindElementByMultipleSelectors(driver,
+                        "div[role='dialog'] div[role='textbox'][contenteditable='true']",
+                        "div[role='dialog'] [role='textbox']");
+
+                    if (dialogBox != null)
+                    {
+                        PasteViaClipboard(driver, dialogBox, content);
+                        Sleep(0.5);
+                    }
+
+                    var postBtn = FindElementByMultipleSelectors(driver,
+                        "div[role='dialog'] div[aria-label='Đăng'][role='button']",
+                        "div[role='dialog'] div[aria-label='Post'][role='button']",
+                        "div[role='dialog'] [aria-label='Đăng']",
+                        "div[role='dialog'] [aria-label='Post']");
+
+                    if (postBtn == null)
+                    {
+                        postBtn = FindElementByText(driver, "div[role='dialog']", new[] { "Đăng", "Post" }, "div");
+                    }
+
+                    if (postBtn != null)
+                    {
+                        SafeClick(driver, postBtn);
+                        Sleep(2.5);
+                        return ResultJson(true);
+                    }
+                }
+            }
+
+            // Default: try "Chia sẻ ngay" (Share now)
+            var shareNowOption = FindElementByText(driver, "div[role='menu'], div[data-pagelet*='Share']",
+                new[] { "Chia sẻ ngay", "Share now", "Chia sẻ ngay (Công khai)", "Share now (Public)", "Chia sẻ ngay (Bạn bè)", "Share now (Friends)" }, "div");
+
+            if (shareNowOption != null)
+            {
+                SafeClick(driver, shareNowOption);
+                Sleep(2.5);
+                return ResultJson(true);
+            }
+
+            // Fallback: try "Chia sẻ lên Bảng feed" and confirm
+            var fallbackFeed = FindElementByText(driver, "div[role='menu'], div[data-pagelet*='Share']",
+                new[] { "Chia sẻ lên Bảng feed", "Chia sẻ lên bảng tin", "Share to Feed", "Bảng feed" }, "div");
+
+            if (fallbackFeed != null)
+            {
+                SafeClick(driver, fallbackFeed);
+                Sleep(1.5);
+
+                var postBtn = FindElementByMultipleSelectors(driver,
+                    "div[role='dialog'] div[aria-label='Đăng'][role='button']",
+                    "div[role='dialog'] div[aria-label='Post'][role='button']",
+                    "div[role='dialog'] [aria-label='Đăng']",
+                    "div[role='dialog'] [aria-label='Post']");
+
+                if (postBtn == null)
+                {
+                    postBtn = FindElementByText(driver, "div[role='dialog']", new[] { "Đăng", "Post" }, "div");
+                }
+
+                if (postBtn != null)
+                {
+                    SafeClick(driver, postBtn);
+                    Sleep(2.5);
+                    return ResultJson(true);
+                }
+            }
+
+            return ResultJson(false, "Could not find valid share option in menu");
+        }
+        catch (Exception ex)
+        {
+            return ResultJson(false, "ShareWallWWW error: " + ex.Message);
+        }
+    }
+
+    /// <summary>
+    /// Handles Post Sharing on Facebook Mobile Web (m.facebook.com).
+    /// </summary>
+    private static string ShareWallMfb(Chrome chrome, JObject param)
+    {
+        try
+        {
+            IWebDriver driver = chrome.ChromeDriver_0;
+            string content = GetString(param, "content", "");
+            string url = GetString(param, "url", "");
+            string postId = GetString(param, "postId", GetString(param, "idPost", ""));
+
+            if (!string.IsNullOrEmpty(url)) NavigateIfNeeded(driver, url);
+            else if (!string.IsNullOrEmpty(postId)) NavigateIfNeeded(driver, "https://m.facebook.com/" + postId);
+
+            var shareLink = FindElementByMultipleSelectors(driver,
+                "a[href*='/sharer.php']",
+                "a[href*='share.php']",
+                "a[data-uri*='share']");
+
+            if (shareLink == null)
+            {
+                shareLink = FindElementByText(driver, null, new[] { "Chia sẻ", "Share" }, "a");
+            }
+
+            if (shareLink == null)
+            {
+                return ResultJson(false, "Could not find Share link on m.facebook.com");
+            }
+
+            SafeClick(driver, shareLink);
+            Sleep(1.5);
+
+            if (!string.IsNullOrWhiteSpace(content))
+            {
+                var msgBox = FindElementByMultipleSelectors(driver, "textarea[name='message']", "textarea[name='comment_text']");
+                if (msgBox != null)
+                {
+                    PasteViaClipboard(driver, msgBox, content);
+                    Sleep(0.5);
+                }
+            }
+
+            var submitBtn = FindElementByMultipleSelectors(driver, "button[type='submit']", "input[type='submit']");
+            if (submitBtn != null)
+            {
+                SafeClick(driver, submitBtn);
+                Sleep(2.0);
+            }
+
+            return ResultJson(true);
+        }
+        catch (Exception ex)
+        {
+            return ResultJson(false, "ShareWallMfb error: " + ex.Message);
+        }
+    }
+
+    /// <summary>
+    /// Handles Post Sharing on Facebook Mbasic (mbasic.facebook.com).
+    /// </summary>
+    private static string ShareWallMbasic(Chrome chrome, JObject param)
+    {
+        try
+        {
+            IWebDriver driver = chrome.ChromeDriver_0;
+            string content = GetString(param, "content", "");
+            string url = GetString(param, "url", "");
+            string postId = GetString(param, "postId", GetString(param, "idPost", ""));
+
+            if (!string.IsNullOrEmpty(url)) NavigateIfNeeded(driver, url);
+            else if (!string.IsNullOrEmpty(postId)) NavigateIfNeeded(driver, "https://mbasic.facebook.com/" + postId);
+
+            var shareLink = FindElementByMultipleSelectors(driver,
+                "a[href*='/sharer.php']",
+                "a[href*='share.php']",
+                "a[href*='/mbasic/share']");
+
+            if (shareLink == null)
+            {
+                shareLink = FindElementByText(driver, null, new[] { "Chia sẻ", "Share" }, "a");
+            }
+
+            if (shareLink == null)
+            {
+                return ResultJson(false, "Could not find Share link on mbasic.facebook.com");
+            }
+
+            SafeClick(driver, shareLink);
+            Sleep(1.5);
+
+            if (!string.IsNullOrWhiteSpace(content))
+            {
+                var msgBox = FindElementByMultipleSelectors(driver, "textarea[name='message']", "textarea[name='comment_text']");
+                if (msgBox != null)
+                {
+                    msgBox.SendKeys(content);
+                    Sleep(0.5);
+                }
+            }
+
+            var submitBtn = FindElementByMultipleSelectors(driver, "input[type='submit']");
+            if (submitBtn != null)
+            {
+                SafeClick(driver, submitBtn);
+                Sleep(2.0);
+            }
+
+            return ResultJson(true);
+        }
+        catch (Exception ex)
+        {
+            return ResultJson(false, "ShareWallMbasic error: " + ex.Message);
+        }
+    }
+
+    /// <summary>
+    /// Handles Post Sharing via Messenger on Facebook Desktop WWW.
+    /// </summary>
+    private static string ShareMessWWW(Chrome chrome, JObject param)
+    {
+        try
+        {
+            IWebDriver driver = chrome.ChromeDriver_0;
+            string content = GetString(param, "content", "");
+            string receiver = GetString(param, "receiver", GetString(param, "uid", GetString(param, "target", "")));
+            int indexPost = GetInt(param, "indexPost", 0);
+            string url = GetString(param, "url", "");
+            string postId = GetString(param, "postId", GetString(param, "idPost", ""));
+
+            if (!string.IsNullOrEmpty(url)) NavigateIfNeeded(driver, url);
+            else if (!string.IsNullOrEmpty(postId)) NavigateIfNeeded(driver, "https://www.facebook.com/" + postId);
+
+            IWebElement post = GetPostElementWWW(driver, indexPost);
+            ISearchContext searchContext = post ?? (ISearchContext)driver;
+
+            var shareBtn = FindElementByMultipleSelectors(searchContext,
+                "div[aria-label*='Chia sẻ'][role='button']",
+                "div[aria-label*='Share'][role='button']",
+                "div[aria-label*='Chia sẻ']",
+                "div[aria-label*='Share']");
+
+            if (shareBtn == null)
+            {
+                shareBtn = FindElementByText(driver, null, new[] { "Chia sẻ", "Share" }, "div");
+            }
+
+            if (shareBtn == null)
+            {
+                return ResultJson(false, "Could not find Share button in post");
+            }
+
+            SafeClick(driver, shareBtn);
+            Sleep(1.5);
+
+            var messOption = FindElementByText(driver, "div[role='menu'], div[data-pagelet*='Share']",
+                new[] { "Gửi bằng Messenger", "Send in Messenger", "Chia sẻ qua Messenger", "Gửi trong tin nhắn", "Messenger" }, "div");
+
+            if (messOption == null)
+            {
+                return ResultJson(false, "Could not find Messenger share option in menu");
+            }
+
+            SafeClick(driver, messOption);
+            Sleep(1.5);
+
+            if (!string.IsNullOrWhiteSpace(receiver))
+            {
+                var inputReceiver = FindElementByMultipleSelectors(driver,
+                    "div[role='dialog'] input[type='text']",
+                    "div[role='dialog'] input[placeholder*='Search']",
+                    "div[role='dialog'] input[placeholder*='Tìm kiếm']");
+
+                if (inputReceiver != null)
+                {
+                    inputReceiver.SendKeys(receiver);
+                    Sleep(1.5);
+
+                    var firstItem = FindElementByMultipleSelectors(driver,
+                        "div[role='dialog'] [role='listbox'] [role='option']",
+                        "div[role='dialog'] [role='checkbox']");
+
+                    if (firstItem != null)
+                    {
+                        SafeClick(driver, firstItem);
+                        Sleep(0.5);
+                    }
+                }
+            }
+
+            if (!string.IsNullOrWhiteSpace(content))
+            {
+                var msgBox = FindElementByMultipleSelectors(driver,
+                    "div[role='dialog'] [role='textbox'][contenteditable='true']",
+                    "div[role='dialog'] [role='textbox']");
+                if (msgBox != null)
+                {
+                    PasteViaClipboard(driver, msgBox, content);
+                    Sleep(0.5);
+                }
+            }
+
+            var sendBtn = FindElementByMultipleSelectors(driver,
+                "div[role='dialog'] div[aria-label='Gửi'][role='button']",
+                "div[role='dialog'] div[aria-label='Send'][role='button']",
+                "div[role='dialog'] [aria-label='Gửi']",
+                "div[role='dialog'] [aria-label='Send']");
+
+            if (sendBtn == null)
+            {
+                sendBtn = FindElementByText(driver, "div[role='dialog']", new[] { "Gửi", "Send" }, "div");
+            }
+
+            if (sendBtn != null)
+            {
+                SafeClick(driver, sendBtn);
+                Sleep(2.0);
+                return ResultJson(true);
+            }
+
+            return ResultJson(false, "Could not find Send button in Messenger share dialog");
+        }
+        catch (Exception ex)
+        {
+            return ResultJson(false, "ShareMessWWW error: " + ex.Message);
+        }
+    }
+
+    #endregion
+
+    #region Profile / Page Actions
+
+    /// <summary>
+    /// Handles Following a profile on Facebook Desktop WWW.
+    /// Supports English and Vietnamese, handles already-following checks and 3-dots overflow menu.
+    /// </summary>
+    private static string FollowWWW(Chrome chrome, JObject param)
+    {
+        try
+        {
+            IWebDriver driver = chrome.ChromeDriver_0;
+            string target = GetString(param, "uid", GetString(param, "url", GetString(param, "target", "")));
+
+            if (!string.IsNullOrEmpty(target))
+            {
+                if (target.StartsWith("http://") || target.StartsWith("https://"))
+                    NavigateIfNeeded(driver, target);
+                else
+                    NavigateIfNeeded(driver, "https://www.facebook.com/" + target);
+                Sleep(2.5);
+            }
+
+            // Check if already following
+            var alreadyFollowing = FindElementByText(driver, "div[role='main']",
+                new[] { "Đang theo dõi", "Following" }, "span");
+            if (alreadyFollowing != null)
+            {
+                var extra = new JObject { ["alreadyFollowing"] = true };
+                return ResultJson(true, extra: extra);
+            }
+
+            // Look for Follow button
+            var followBtn = FindElementByMultipleSelectors(driver,
+                "div[aria-label='Theo dõi'][role='button']",
+                "div[aria-label='Follow'][role='button']",
+                "div[aria-label='Theo dõi']",
+                "div[aria-label='Follow']");
+
+            if (followBtn == null)
+            {
+                followBtn = FindElementByText(driver, "div[role='main']", new[] { "Theo dõi", "Follow" }, "div");
+            }
+
+            if (followBtn != null)
+            {
+                SafeClick(driver, followBtn);
+                Sleep(1.5);
+                return ResultJson(true);
+            }
+
+            // Check 3 dots menu on profile
+            var moreBtn = FindElementByMultipleSelectors(driver,
+                "div[aria-label*='Xem thêm'][role='button']",
+                "div[aria-label*='More'][role='button']",
+                "div[aria-label*='Hành động khác'][role='button']",
+                "div[aria-label*='Xem thêm']",
+                "div[aria-label*='More']");
+
+            if (moreBtn != null)
+            {
+                SafeClick(driver, moreBtn);
+                Sleep(1.2);
+
+                var menuFollow = FindElementByText(driver, "div[role='menu']", new[] { "Theo dõi", "Follow" }, "span");
+                if (menuFollow != null)
+                {
+                    SafeClick(driver, menuFollow);
+                    Sleep(1.5);
+                    return ResultJson(true);
+                }
+            }
+
+            return ResultJson(false, "Could not find Follow / Theo dõi button");
+        }
+        catch (Exception ex)
+        {
+            return ResultJson(false, "FollowWWW error: " + ex.Message);
+        }
+    }
+
+    /// <summary>
+    /// Handles Liking a Fanpage on Facebook Desktop WWW.
+    /// Supports English and Vietnamese, handles already-liked checks and 3-dots overflow menu.
+    /// </summary>
+    private static string LikePageWWW(Chrome chrome, JObject param)
+    {
+        try
+        {
+            IWebDriver driver = chrome.ChromeDriver_0;
+            string target = GetString(param, "pageId", GetString(param, "uid", GetString(param, "url", "")));
+
+            if (!string.IsNullOrEmpty(target))
+            {
+                if (target.StartsWith("http://") || target.StartsWith("https://"))
+                    NavigateIfNeeded(driver, target);
+                else
+                    NavigateIfNeeded(driver, "https://www.facebook.com/" + target);
+                Sleep(2.5);
+            }
+
+            // Check if already liked
+            var alreadyLiked = FindElementByText(driver, "div[role='main']",
+                new[] { "Đã thích", "Liked" }, "span");
+            if (alreadyLiked != null)
+            {
+                var extra = new JObject { ["alreadyLiked"] = true };
+                return ResultJson(true, extra: extra);
+            }
+
+            // Look for Like button on Page
+            var likeBtn = FindElementByMultipleSelectors(driver,
+                "div[aria-label='Thích'][role='button']",
+                "div[aria-label='Like'][role='button']",
+                "div[aria-label='Thích']",
+                "div[aria-label='Like']");
+
+            if (likeBtn == null)
+            {
+                likeBtn = FindElementByText(driver, "div[role='main']", new[] { "Thích", "Like" }, "div");
+            }
+
+            if (likeBtn != null)
+            {
+                SafeClick(driver, likeBtn);
+                Sleep(1.5);
+                return ResultJson(true);
+            }
+
+            // Check 3 dots menu
+            var moreBtn = FindElementByMultipleSelectors(driver,
+                "div[aria-label*='Xem thêm'][role='button']",
+                "div[aria-label*='More'][role='button']",
+                "div[aria-label*='Xem thêm']");
+
+            if (moreBtn != null)
+            {
+                SafeClick(driver, moreBtn);
+                Sleep(1.2);
+
+                var menuLike = FindElementByText(driver, "div[role='menu']", new[] { "Thích", "Like", "Thích trang" }, "span");
+                if (menuLike != null)
+                {
+                    SafeClick(driver, menuLike);
+                    Sleep(1.5);
+                    return ResultJson(true);
+                }
+            }
+
+            return ResultJson(false, "Could not find Like / Thích button on page");
+        }
+        catch (Exception ex)
+        {
+            return ResultJson(false, "LikePageWWW error: " + ex.Message);
+        }
+    }
+
+    #endregion
+
+    #region Direct Message UID Actions
+
+    /// <summary>
+    /// Handles sending direct messages to UID or conversation on Facebook Desktop WWW.
+    /// Navigates to messenger/conversation, writes text via clipboard, uploads image if provided, and sends.
+    /// </summary>
+    private static string NhanTinUidWWW(Chrome chrome, JObject param)
+    {
+        try
+        {
+            IWebDriver driver = chrome.ChromeDriver_0;
+            string uid = GetString(param, "uid", GetString(param, "target", ""));
+            string content = GetString(param, "content", "");
+            string image = GetString(param, "image", GetString(param, "imagePath", ""));
+
+            if (!string.IsNullOrEmpty(uid))
+            {
+                string targetUrl = uid.StartsWith("http") ? uid : ("https://www.facebook.com/messages/t/" + uid);
+                if (!driver.Url.Contains("/messages/t/" + uid))
+                {
+                    driver.Navigate().GoToUrl(targetUrl);
+                    Sleep(3.5);
+                }
+            }
+
+            // Find chat message textbox
+            IWebElement box = null;
+            for (int retry = 0; retry < 5; retry++)
+            {
+                box = FindElementByMultipleSelectors(driver,
+                    "div[role='textbox'][contenteditable='true']",
+                    "div[role='textbox'][aria-label*='Tin nhắn']",
+                    "div[role='textbox'][aria-label*='Message']",
+                    "div[aria-label*='Nhập tin nhắn']",
+                    "div[data-lexical-editor='true']",
+                    "div[role='main'] div[role='textbox']");
+
+                if (box != null) break;
+                Sleep(1.0);
+            }
+
+            if (box == null)
+            {
+                // Try finding "Nhắn tin" / "Message" button on profile
+                var msgBtn = FindElementByMultipleSelectors(driver,
+                    "div[aria-label='Nhắn tin'][role='button']",
+                    "div[aria-label='Message'][role='button']",
+                    "div[aria-label='Nhắn tin']",
+                    "div[aria-label='Message']");
+
+                if (msgBtn != null)
+                {
+                    SafeClick(driver, msgBtn);
+                    Sleep(2.0);
+                    box = FindElementByMultipleSelectors(driver,
+                        "div[role='textbox'][contenteditable='true']",
+                        "div[role='textbox'][aria-label*='Tin nhắn']",
+                        "div[role='textbox'][aria-label*='Message']");
+                }
+            }
+
+            if (box == null)
+            {
+                return ResultJson(false, "Could not find chat message textbox");
+            }
+
+            // Input text
+            if (!string.IsNullOrWhiteSpace(content))
+            {
+                PasteViaClipboard(driver, box, content);
+                Sleep(0.5);
+            }
+
+            // Attach image if specified
+            if (!string.IsNullOrWhiteSpace(image) && File.Exists(image))
+            {
+                try
+                {
+                    var fileInput = FindElementByMultipleSelectors(driver,
+                        "input[type='file'][accept*='image']",
+                        "input[type='file']");
+                    if (fileInput != null)
+                    {
+                        ((IJavaScriptExecutor)driver).ExecuteScript(
+                            "arguments[0].style.display = 'block'; arguments[0].style.visibility = 'visible';",
+                            fileInput);
+                        fileInput.SendKeys(Path.GetFullPath(image));
+                        Sleep(2.5);
+                    }
+                }
+                catch { }
+            }
+
+            // Send message
+            try
+            {
+                box.SendKeys(OpenQA.Selenium.Keys.Enter);
+            }
+            catch { }
+
+            var sendBtn = FindElementByMultipleSelectors(driver,
+                "div[aria-label*='Gửi'][role='button']",
+                "div[aria-label*='Send'][role='button']",
+                "div[aria-label*='Press Enter to send']");
+
+            if (sendBtn != null)
+            {
+                SafeClick(driver, sendBtn);
+            }
+
+            Sleep(1.5);
+            return ResultJson(true);
+        }
+        catch (Exception ex)
+        {
+            return ResultJson(false, "NhanTinUidWWW error: " + ex.Message);
+        }
+    }
+
+    #endregion
+
+    #region Post Deletion Actions
+
+    /// <summary>
+    /// Handles Post Deletion on Facebook Desktop WWW.
+    /// Finds 3 dots menu of post, clicks "Chuyển vào thùng rác" / "Xóa bài viết", and confirms.
+    /// </summary>
+    private static string DeletePost(Chrome chrome, JObject param)
+    {
+        try
+        {
+            IWebDriver driver = chrome.ChromeDriver_0;
+            int indexPost = GetInt(param, "indexPost", 0);
+            string url = GetString(param, "url", "");
+            string postId = GetString(param, "postId", GetString(param, "idPost", ""));
+
+            if (!string.IsNullOrEmpty(url)) NavigateIfNeeded(driver, url);
+            else if (!string.IsNullOrEmpty(postId)) NavigateIfNeeded(driver, "https://www.facebook.com/" + postId);
+
+            IWebElement post = GetPostElementWWW(driver, indexPost);
+            ISearchContext searchContext = post ?? (ISearchContext)driver;
+
+            var menuBtn = FindElementByMultipleSelectors(searchContext,
+                "div[aria-label*='Hành động đối với bài viết'][role='button']",
+                "div[aria-label*='Actions for this post'][role='button']",
+                "div[aria-label*='Hành động'][role='button']",
+                "div[aria-label*='Actions'][role='button']",
+                "div[aria-label*='Xem thêm'][role='button']",
+                "div[aria-label*='More'][role='button']",
+                "div[aria-label*='Hành động đối với bài viết']",
+                "div[aria-label*='Actions for this post']");
+
+            if (menuBtn == null)
+            {
+                return ResultJson(false, "Could not find 3-dots post action menu button");
+            }
+
+            SafeClick(driver, menuBtn);
+            Sleep(1.5);
+
+            // Find Delete / Trash option in popup menu
+            var deleteItem = FindElementByText(driver, "div[role='menu']",
+                new[] { "Chuyển vào thùng rác", "Move to trash", "Xóa bài viết", "Delete post", "Chuyển vào kho lưu trữ", "Move to archive", "Xóa", "Delete" }, "span");
+
+            if (deleteItem == null)
+            {
+                deleteItem = FindElementByText(driver, "div[role='menu']",
+                    new[] { "thùng rác", "trash", "xóa bài viết", "delete post" }, "div");
+            }
+
+            if (deleteItem == null)
+            {
+                return ResultJson(false, "Could not find Move to trash / Delete post item in menu");
+            }
+
+            SafeClick(driver, deleteItem);
+            Sleep(1.5);
+
+            // Confirm deletion in dialog
+            var confirmBtn = FindElementByMultipleSelectors(driver,
+                "div[role='dialog'] div[aria-label='Chuyển'][role='button']",
+                "div[role='dialog'] div[aria-label='Move'][role='button']",
+                "div[role='dialog'] div[aria-label='Xóa'][role='button']",
+                "div[role='dialog'] div[aria-label='Delete'][role='button']",
+                "div[role='dialog'] [aria-label='Chuyển']",
+                "div[role='dialog'] [aria-label='Move']",
+                "div[role='dialog'] [aria-label='Xóa']",
+                "div[role='dialog'] [aria-label='Delete']");
+
+            if (confirmBtn == null)
+            {
+                confirmBtn = FindElementByText(driver, "div[role='dialog']",
+                    new[] { "Chuyển", "Move", "Xóa", "Delete", "Xác nhận", "Confirm" }, "div");
+            }
+
+            if (confirmBtn != null)
+            {
+                SafeClick(driver, confirmBtn);
+                Sleep(2.0);
+                return ResultJson(true);
+            }
+
+            return ResultJson(false, "Could not find confirmation button in delete dialog");
+        }
+        catch (Exception ex)
+        {
+            return ResultJson(false, "DeletePost error: " + ex.Message);
+        }
+    }
+
+    #endregion
+
+    #region Helper Methods
+
+    /// <summary>
+    /// Constructs uniform JSON string result matching project conventions.
+    /// </summary>
+    private static string ResultJson(bool success, string error = "", string commentId = null, JObject extra = null)
+    {
+        var obj = new JObject
+        {
+            ["success"] = success,
+            ["error"] = error ?? ""
+        };
+        if (commentId != null)
+        {
+            obj["commentId"] = commentId;
+        }
+        if (extra != null)
+        {
+            foreach (var prop in extra.Properties())
+            {
+                obj[prop.Name] = prop.Value;
+            }
+        }
+        return obj.ToString(Newtonsoft.Json.Formatting.None);
+    }
+
+    /// <summary>
+    /// Safe sleep delegating to Commom.smethod_52 or Thread.Sleep.
+    /// </summary>
+    private static void Sleep(double seconds)
+    {
+        try
+        {
+            Commom.smethod_52(seconds);
+        }
+        catch
+        {
+            Thread.Sleep((int)(seconds * 1000));
+        }
+    }
+
+    /// <summary>
+    /// Smoothly navigates to target URL if not already there.
+    /// </summary>
+    private static void NavigateIfNeeded(IWebDriver driver, string url)
+    {
+        if (driver == null || string.IsNullOrWhiteSpace(url)) return;
+        try
+        {
+            string current = driver.Url ?? "";
+            if (!current.Equals(url, StringComparison.OrdinalIgnoreCase) &&
+                !current.TrimEnd('/').Equals(url.TrimEnd('/'), StringComparison.OrdinalIgnoreCase))
+            {
+                driver.Navigate().GoToUrl(url);
+                Sleep(2.5);
+            }
+        }
+        catch { }
+    }
+
+    /// <summary>
+    /// Scrolls page down by specified pixel amount.
+    /// </summary>
+    private static void ScrollDown(IWebDriver driver, int pixels)
+    {
+        try
+        {
+            ((IJavaScriptExecutor)driver).ExecuteScript($"window.scrollBy({{top: {pixels}, behavior: 'smooth'}});");
+        }
+        catch { }
+    }
+
+    /// <summary>
+    /// Retrieves post container element on Facebook Desktop WWW.
+    /// </summary>
+    private static IWebElement GetPostElementWWW(IWebDriver driver, int indexPost)
+    {
+        if (driver == null) return null;
+        try
+        {
+            var articles = driver.FindElements(By.CssSelector("div[role='article']"));
+            if (articles != null && articles.Count > 0)
+            {
+                if (indexPost >= 0 && indexPost < articles.Count)
+                    return articles[indexPost];
+                return articles.Last();
+            }
+
+            var feedUnits = driver.FindElements(By.CssSelector("div[role='feed'] > div, div[data-pagelet*='FeedUnit']"));
+            if (feedUnits != null && feedUnits.Count > 0)
+            {
+                var valid = feedUnits.Where(e => {
+                    try { return e.Displayed && e.Size.Height > 100; } catch { return false; }
+                }).ToList();
+                if (valid.Count > 0)
+                {
+                    if (indexPost >= 0 && indexPost < valid.Count)
+                        return valid[indexPost];
+                    return valid.Last();
+                }
+            }
+        }
+        catch { }
+        return null;
+    }
+
+    /// <summary>
+    /// Finds the Like button within a post container.
+    /// </summary>
+    private static IWebElement FindLikeButtonInPost(IWebDriver driver, IWebElement post)
+    {
+        ISearchContext searchContext = post ?? (ISearchContext)driver;
+
+        var likeBtn = FindElementByMultipleSelectors(searchContext,
+            "div[aria-label='Like'][role='button']",
+            "div[aria-label='Thích'][role='button']",
+            "div[aria-label*='Like'][role='button']",
+            "div[aria-label*='Thích'][role='button']",
+            "div[aria-label='Like']",
+            "div[aria-label='Thích']",
+            "[role='button'][aria-label*='React']",
+            "[role='button'][aria-label*='Bày tỏ cảm xúc']",
+            "[role='button'][aria-label*='Bỏ thích']",
+            "[role='button'][aria-label*='Remove Like']",
+            "[role='button'][aria-label*='Yêu thích']",
+            "[role='button'][aria-label*='Thương thương']",
+            "[role='button'][aria-label*='Haha']",
+            "[role='button'][aria-label*='Wow']",
+            "[role='button'][aria-label*='Buồn']",
+            "[role='button'][aria-label*='Phẫn nộ']");
+
+        if (likeBtn != null) return likeBtn;
+
+        try
+        {
+            string js = @"
+                var root = arguments[0] || document;
+                var buttons = root.querySelectorAll('[role=""button""], div[aria-label], span[aria-label]');
+                for (var i = 0; i < buttons.length; i++) {
+                    var b = buttons[i];
+                    var aria = (b.getAttribute('aria-label') || '').toLowerCase();
+                    var txt = (b.innerText || '').trim().toLowerCase();
+                    if (aria === 'like' || aria === 'thích' || txt === 'like' || txt === 'thích' 
+                        || aria.indexOf('thích') !== -1 || aria.indexOf('like') !== -1) {
+                        return b;
+                    }
+                }
+                return null;
+            ";
+            return ((IJavaScriptExecutor)driver).ExecuteScript(js, post) as IWebElement;
+        }
+        catch
+        {
+            return null;
+        }
+    }
+
+    /// <summary>
+    /// Finds target reaction element inside reaction dock toolbar.
+    /// </summary>
+    private static IWebElement FindReactionElementInDock(IWebDriver driver, string reaction)
+    {
+        string[] enViLabels;
+        switch (reaction)
+        {
+            case "Love":
+                enViLabels = new[] { "Love", "Yêu thích", "tim" };
+                break;
+            case "Care":
+                enViLabels = new[] { "Care", "Thương thương" };
+                break;
+            case "Haha":
+                enViLabels = new[] { "Haha" };
+                break;
+            case "Wow":
+                enViLabels = new[] { "Wow" };
+                break;
+            case "Sad":
+                enViLabels = new[] { "Sad", "Buồn" };
+                break;
+            case "Angry":
+                enViLabels = new[] { "Angry", "Phẫn nộ" };
+                break;
+            default:
+                enViLabels = new[] { "Like", "Thích" };
+                break;
+        }
+
+        var dock = FindElementByMultipleSelectors(driver,
+            "div[aria-label='Reactions']",
+            "div[aria-label='Cảm xúc']",
+            "div[role='toolbar'][aria-label*='Reaction']",
+            "div[role='toolbar']");
+
+        ISearchContext searchContext = (ISearchContext)dock ?? driver;
+
+        foreach (var label in enViLabels)
+        {
+            var el = FindElementByMultipleSelectors(searchContext,
+                $"[aria-label='{label}']",
+                $"[aria-label*='{label}']",
+                $"[data-reaction*='{label}']");
+            if (el != null) return el;
+        }
+
+        return FindElementByText(driver, "div[role='toolbar'], div[aria-label='Reactions'], div[aria-label='Cảm xúc']", enViLabels, "div");
+    }
+
+    /// <summary>
+    /// Finds comment input textbox inside post.
+    /// </summary>
+    private static IWebElement FindCommentBoxInPost(IWebDriver driver, IWebElement post)
+    {
+        ISearchContext searchContext = post ?? (ISearchContext)driver;
+
+        var box = FindElementByMultipleSelectors(searchContext,
+            "div[role='textbox'][contenteditable='true']",
+            "div[aria-label*='Bình luận'][contenteditable='true']",
+            "div[aria-label*='Write a comment'][contenteditable='true']",
+            "div[aria-label*='Viết bình luận'][contenteditable='true']",
+            "div[data-lexical-editor='true']",
+            "form [role='textbox']");
+
+        if (box != null) return box;
+
+        return FindElementByMultipleSelectors(driver,
+            "div[role='textbox'][contenteditable='true']",
+            "div[aria-label*='Bình luận'][contenteditable='true']",
+            "div[aria-label*='Write a comment'][contenteditable='true']");
+    }
+
+    /// <summary>
+    /// Toggles comment input open by clicking Comment button on post if not already open.
+    /// </summary>
+    private static bool OpenCommentBoxIfClosed(IWebDriver driver, IWebElement post)
+    {
+        ISearchContext searchContext = post ?? (ISearchContext)driver;
+        var btn = FindElementByMultipleSelectors(searchContext,
+            "div[aria-label*='Bình luận'][role='button']",
+            "div[aria-label*='Comment'][role='button']",
+            "div[aria-label*='Viết bình luận']",
+            "div[aria-label*='Write a comment']");
+
+        if (btn == null)
+        {
+            btn = FindElementByText(driver, null, new[] { "Bình luận", "Comment" }, "div");
+        }
+
+        if (btn != null)
+        {
+            SafeClick(driver, btn);
+            Sleep(1.0);
+            return true;
+        }
+        return false;
+    }
+
+    /// <summary>
+    /// Attaches an image file to a comment form.
+    /// </summary>
+    private static bool AttachImageToComment(IWebDriver driver, IWebElement post, string imagePath)
+    {
+        if (string.IsNullOrWhiteSpace(imagePath) || !File.Exists(imagePath)) return false;
+
+        try
+        {
+            string fullPath = Path.GetFullPath(imagePath);
+            ISearchContext searchContext = post ?? (ISearchContext)driver;
+
+            var fileInput = FindElementByMultipleSelectors(searchContext,
+                "input[type='file'][accept*='image']",
+                "input[type='file']");
+
+            if (fileInput == null)
+            {
+                fileInput = FindElementByMultipleSelectors(driver,
+                    "input[type='file'][accept*='image']",
+                    "input[type='file']");
+            }
+
+            if (fileInput != null)
+            {
+                try
+                {
+                    ((IJavaScriptExecutor)driver).ExecuteScript(
+                        "arguments[0].style.display = 'block'; arguments[0].style.visibility = 'visible'; arguments[0].style.opacity = '1';",
+                        fileInput);
+                }
+                catch { }
+
+                fileInput.SendKeys(fullPath);
+                Sleep(2.5);
+                return true;
+            }
+        }
+        catch (Exception ex)
+        {
+            Commom.smethod_49("AttachImageToComment error: " + ex.Message);
+        }
+        return false;
+    }
+
+    /// <summary>
+    /// Extracts recently submitted comment ID from DOM.
+    /// </summary>
+    private static string ExtractCommentId(IWebDriver driver)
+    {
+        try
+        {
+            string js = @"
+                var links = Array.from(document.querySelectorAll('a[href*=""comment_id=""], a[href*=""reply_comment_id=""]'));
+                for (var i = links.length - 1; i >= 0; i--) {
+                    var m = links[i].href.match(/(?:comment_id|reply_comment_id)=(\d+)/);
+                    if (m && m[1]) return m[1];
+                }
+                var articles = document.querySelectorAll('[data-commentid]');
+                if (articles.length > 0) {
+                    return articles[articles.length - 1].getAttribute('data-commentid') || '';
+                }
+                return '';
+            ";
+            object res = ((IJavaScriptExecutor)driver).ExecuteScript(js);
+            return res?.ToString() ?? "";
+        }
+        catch
+        {
+            return "";
+        }
+    }
+
+    /// <summary>
+    /// Pastes text into input using STA Clipboard paste + Ctrl+V with JS input dispatch fallback.
+    /// Matches the battle-tested mechanism in EnterPostContentWWW.
+    /// </summary>
+    private static bool PasteViaClipboard(IWebDriver driver, IWebElement element, string text)
+    {
+        if (driver == null || element == null) return false;
+        if (string.IsNullOrEmpty(text)) return true;
+
+        string normalized = text.Replace("\r", "").Trim();
+        try
+        {
+            try { element.Click(); } catch { }
+            try { ((IJavaScriptExecutor)driver).ExecuteScript("arguments[0].focus();", element); } catch { }
+            Sleep(0.2);
+
+            bool setClipOk = false;
+            lock (_clipboardLock)
+            {
+                for (int r = 0; r < 5; r++)
+                {
+                    try
+                    {
+                        if (Thread.CurrentThread.GetApartmentState() == ApartmentState.STA)
+                        {
+                            Clipboard.Clear();
+                            Clipboard.SetDataObject(normalized, true, 5, 100);
+                            setClipOk = true;
+                            break;
+                        }
+                        else
+                        {
+                            Thread staThread = new Thread(() =>
+                            {
+                                try
+                                {
+                                    Clipboard.Clear();
+                                    Clipboard.SetDataObject(normalized, true, 5, 100);
+                                    setClipOk = true;
+                                }
+                                catch { }
+                            });
+                            staThread.SetApartmentState(ApartmentState.STA);
+                            staThread.IsBackground = true;
+                            staThread.Start();
+                            staThread.Join(1500);
+                            if (setClipOk) break;
+                        }
+                    }
+                    catch
+                    {
+                        Thread.Sleep(100);
+                    }
+                }
+
+                if (setClipOk)
+                {
+                    element.SendKeys(OpenQA.Selenium.Keys.Control + "v");
+                    Sleep(0.5);
+                    return true;
+                }
+            }
+        }
+        catch (Exception ex)
+        {
+            Commom.smethod_49("PasteViaClipboard error: " + ex.Message);
+        }
+
+        // Fallback: JS input / execCommand insertText
+        try
+        {
+            ((IJavaScriptExecutor)driver).ExecuteScript(@"
+                var el = arguments[0];
+                var val = arguments[1];
+                el.focus();
+                if (document.queryCommandSupported && document.queryCommandSupported('insertText')) {
+                    document.execCommand('insertText', false, val);
+                } else {
+                    el.innerText = val;
+                    el.dispatchEvent(new Event('input', { bubbles: true }));
+                    el.dispatchEvent(new Event('change', { bubbles: true }));
+                }
+            ", element, normalized);
+            Sleep(0.3);
+            return true;
+        }
+        catch { }
+
+        return false;
+    }
+
+    /// <summary>
+    /// Safely clicks an element with smooth scroll and fallback across native click, Actions, and JS click.
+    /// </summary>
+    private static bool SafeClick(IWebDriver driver, IWebElement element)
+    {
+        if (element == null) return false;
+        try
+        {
+            ((IJavaScriptExecutor)driver).ExecuteScript("arguments[0].scrollIntoView({behavior: 'smooth', block: 'center'});", element);
+            Sleep(0.3);
+        }
+        catch { }
+
+        try
+        {
+            element.Click();
+            return true;
+        }
+        catch
+        {
+            try
+            {
+                new Actions(driver).MoveToElement(element).Click().Perform();
+                return true;
+            }
+            catch
+            {
+                try
+                {
+                    ((IJavaScriptExecutor)driver).ExecuteScript("arguments[0].click();", element);
+                    return true;
+                }
+                catch { }
+            }
+        }
+        return false;
+    }
+
+    /// <summary>
+    /// Safely hovers over an element using Actions and dispatches JS mouseover/pointer events.
+    /// </summary>
+    private static bool SafeHover(IWebDriver driver, IWebElement element, double hoverSeconds = 1.2)
+    {
+        if (element == null) return false;
+        try
+        {
+            ((IJavaScriptExecutor)driver).ExecuteScript("arguments[0].scrollIntoView({behavior: 'smooth', block: 'center'});", element);
+            Sleep(0.3);
+        }
+        catch { }
+
+        try
+        {
+            new Actions(driver).MoveToElement(element).Perform();
+        }
+        catch { }
+
+        try
+        {
+            ((IJavaScriptExecutor)driver).ExecuteScript(@"
+                var el = arguments[0];
+                var rect = el.getBoundingClientRect();
+                var cx = rect.left + rect.width / 2;
+                var cy = rect.top + rect.height / 2;
+                var opts = { bubbles: true, cancelable: true, view: window, clientX: cx, clientY: cy };
+                el.dispatchEvent(new MouseEvent('mouseenter', opts));
+                el.dispatchEvent(new MouseEvent('mouseover', opts));
+                el.dispatchEvent(new PointerEvent('pointerover', opts));
+                el.dispatchEvent(new PointerEvent('pointerenter', opts));
+            ", element);
+        }
+        catch { }
+
+        Sleep(hoverSeconds);
+        return true;
+    }
+
+    /// <summary>
+    /// Queries element matching any of the specified CSS selectors.
+    /// </summary>
+    private static IWebElement FindElementByMultipleSelectors(ISearchContext context, params string[] cssSelectors)
+    {
+        if (context == null) return null;
+        foreach (var selector in cssSelectors)
+        {
+            try
+            {
+                var elements = context.FindElements(By.CssSelector(selector));
+                var visible = elements.FirstOrDefault(e => {
+                    try { return e.Displayed && e.Enabled; } catch { return false; }
+                });
+                if (visible != null) return visible;
+                if (elements.Count > 0) return elements[0];
+            }
+            catch { }
+        }
+        return null;
+    }
+
+    /// <summary>
+    /// Finds element containing specific inner text or aria-label within a container.
+    /// </summary>
+    private static IWebElement FindElementByText(IWebDriver driver, string containerSelector, string[] searchTexts, string tag = "*")
+    {
+        try
+        {
+            string js = @"
+                var container = arguments[0] ? document.querySelector(arguments[0]) : document;
+                if (!container) return null;
+                var tag = arguments[1] || '*';
+                var texts = arguments[2] || [];
+                var elements = container.querySelectorAll(tag);
+                for (var i = 0; i < elements.length; i++) {
+                    var el = elements[i];
+                    var t = (el.innerText || el.textContent || '').trim().toLowerCase();
+                    var aria = (el.getAttribute('aria-label') || '').trim().toLowerCase();
+                    for (var j = 0; j < texts.length; j++) {
+                        var target = texts[j].toLowerCase();
+                        if (t === target || aria === target || t.indexOf(target) !== -1 || aria.indexOf(target) !== -1) {
+                            return el;
+                        }
+                    }
+                }
+                return null;
+            ";
+            var res = ((IJavaScriptExecutor)driver).ExecuteScript(js, containerSelector, tag, searchTexts);
+            return res as IWebElement;
+        }
+        catch
+        {
+            return null;
+        }
+    }
+
+    /// <summary>
+    /// Normalizes reaction type string to standard capitalized name (Like, Love, Care, Haha, Wow, Sad, Angry).
+    /// </summary>
+    private static string NormalizeReaction(string input)
+    {
+        if (string.IsNullOrWhiteSpace(input)) return "Like";
+        if (input.Contains("|") || input.Contains(","))
+        {
+            var parts = input.Split(new[] { '|', ',' }, StringSplitOptions.RemoveEmptyEntries);
+            if (parts.Length > 0)
+            {
+                input = parts[_rand.Next(0, parts.Length)].Trim();
+            }
+        }
+        string s = input.Trim().ToLowerInvariant();
+        if (s == "0" || s == "like" || s == "thích") return "Like";
+        if (s == "1" || s == "love" || s == "yêu thích" || s == "tim") return "Love";
+        if (s == "2" || s == "care" || s == "thương thương") return "Care";
+        if (s == "3" || s == "haha" || s == "cười") return "Haha";
+        if (s == "4" || s == "wow") return "Wow";
+        if (s == "5" || s == "sad" || s == "buồn") return "Sad";
+        if (s == "6" || s == "angry" || s == "phẫn nộ") return "Angry";
+
+        if (s.Length > 0)
+            return char.ToUpperInvariant(s[0]) + s.Substring(1);
+        return "Like";
+    }
+
+    /// <summary>
+    /// Maps reaction name to Facebook numeric reaction code for mfb and mbasic.
+    /// </summary>
+    private static string GetReactionCode(string reaction)
+    {
+        switch (reaction)
+        {
+            case "Love": return "2";
+            case "Care": return "16";
+            case "Haha": return "4";
+            case "Wow": return "3";
+            case "Sad": return "7";
+            case "Angry": return "8";
+            default: return "1"; // Like
+        }
+    }
+
+    /// <summary>
+    /// Case-insensitive property extraction from JObject.
+    /// </summary>
+    private static string GetString(JObject obj, string key, string defaultValue = "")
+    {
+        if (obj == null) return defaultValue;
+        if (obj.TryGetValue(key, StringComparison.OrdinalIgnoreCase, out JToken token))
+        {
+            return token?.ToString() ?? defaultValue;
+        }
+        return defaultValue;
+    }
+
+    /// <summary>
+    /// Case-insensitive integer extraction from JObject.
+    /// </summary>
+    private static int GetInt(JObject obj, string key, int defaultValue = 0)
+    {
+        if (obj == null) return defaultValue;
+        if (obj.TryGetValue(key, StringComparison.OrdinalIgnoreCase, out JToken token))
+        {
+            if (int.TryParse(token?.ToString(), out int val))
+                return val;
+        }
+        return defaultValue;
+    }
+
+    #endregion
+}

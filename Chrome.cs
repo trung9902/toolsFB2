@@ -3514,6 +3514,15 @@ public class Chrome
 				}
 			}
 
+			string res1 = FacebookActionsHub.Execute(this, E93E6CA2, string_10);
+			if (!string.IsNullOrEmpty(res1)) return res1;
+
+			string res2 = FacebookGroupFriendHub.Execute(this, E93E6CA2, string_10);
+			if (!string.IsNullOrEmpty(res2)) return res2;
+
+			string res3 = AccountsCenterHub.Execute(this, E93E6CA2, string_10);
+			if (!string.IsNullOrEmpty(res3)) return res3;
+
 			if (E93E6CA2 == "CheckFbBlock")
 			{
 				try
@@ -3638,6 +3647,36 @@ public class Chrome
 				{
 					return "{\"success\": false, \"error\": \"" + ex.Message.Replace("\"", "\\\"") + "\"}";
 				}
+			}
+
+			string acResult = AccountsCenterHub.Execute(this, E93E6CA2, string_10);
+			if (!string.IsNullOrEmpty(acResult))
+			{
+				if (acResult.TrimStart().StartsWith("{"))
+				{
+					return acResult;
+				}
+				if (acResult.Equals("success", StringComparison.OrdinalIgnoreCase))
+				{
+					return "{\"success\": true, \"error\": \"\"}";
+				}
+				if (E93E6CA2 == "TurnOn2FA")
+				{
+					return "{\"success\": true, \"fa2\": \"" + acResult.Replace("\"", "\\\"") + "\", \"error\": \"\"}";
+				}
+				return "{\"success\": false, \"error\": \"" + acResult.Replace("\"", "\\\"") + "\"}";
+			}
+
+			string hubResult = FacebookGroupFriendHub.Execute(this, E93E6CA2, string_10);
+			if (!string.IsNullOrEmpty(hubResult))
+			{
+				return hubResult;
+			}
+
+			string actionResult = FacebookActionsHub.Execute(this, E93E6CA2, string_10);
+			if (!string.IsNullOrEmpty(actionResult) && !actionResult.Contains("Unknown action name"))
+			{
+				return actionResult;
 			}
 
 			return "";

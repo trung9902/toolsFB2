@@ -13130,7 +13130,15 @@ public partial class fMain : Form
 						}
 						return -4;
 					}
-					return -1;
+					else
+					{
+						if (AA2A799C.method_124() || AA2A799C.D6BBEDA3())
+						{
+							return -4;
+						}
+						method_130(int_3, string_1 + "Bỏ qua đăng tường, chuyển sang đăng nhóm...");
+						break;
+					}
 				}
 			}
 			if (flag5)
@@ -13187,44 +13195,50 @@ public partial class fMain : Form
 						{
 							string_3 = list[0];
 							list.Remove(string_3);
-							string_3 = string_3.Split('|')[0];
+							string originalGroupItem = string_3;
+							string_3 = string_3.Split('|')[0].Trim();
+
+							string groupTargetUrl = string_3;
+							if (!groupTargetUrl.StartsWith("http://") && !groupTargetUrl.StartsWith("https://"))
+							{
+								groupTargetUrl = "https://www.facebook.com/groups/" + groupTargetUrl.Trim('/');
+							}
+							string cleanGroupId = Regex.Match(groupTargetUrl, @"groups/([^/?#]+)").Groups[1].Value;
+							if (string.IsNullOrEmpty(cleanGroupId))
+							{
+								cleanGroupId = groupTargetUrl.Trim('/').Split('/').Last();
+							}
+
 							if (num4 == 1 && flag7)
 							{
 								lock (dictionary_13)
 								{
-									if (!dictionary_13[string_2].Contains(string_3))
+									if (dictionary_13.ContainsKey(string_2) && !dictionary_13[string_2].Contains(originalGroupItem) && !dictionary_13[string_2].Contains(string_3))
 									{
 										continue;
 									}
-									dictionary_13[string_2].Remove(string_3);
-									goto IL_08e3;
 								}
 							}
-							goto IL_08e3;
-							IL_08e3:
 							if (flag10)
 							{
 								lock (C73602B4[string_2])
 								{
-									if (C73602B4[string_2].Contains(string_3))
+									if (C73602B4[string_2].Contains(cleanGroupId))
 									{
 										continue;
 									}
-									C73602B4[string_2].Add(string_3);
-									goto IL_0953;
+									C73602B4[string_2].Add(cleanGroupId);
 								}
 							}
-							goto IL_0953;
-							IL_0953:
 							if (flag11)
 							{
-								AA2A799C.method_12("https://www.facebook.com/groups/" + string_3, FC3A841F: true);
+								AA2A799C.method_12(groupTargetUrl, FC3A841F: true);
 								F12A6CA2(int_3, string_1, AA2A799C, gclass4_0);
 							}
 							if (flag8)
 							{
 								method_130(int_3, string_1 + string.Format(Language.GetValue("Đang đăng nhóm") + " ({0}/{1}), Scan group...", num5 + 1, num8));
-								if (Convert.ToBoolean(AA2A799C.RunCodeChrome("CheckGroupKiemDuyet('" + string_3 + "')")))
+								if (Convert.ToBoolean(AA2A799C.RunCodeChrome("CheckGroupKiemDuyet('" + cleanGroupId + "')")))
 								{
 									continue;
 								}
@@ -13233,7 +13247,7 @@ public partial class fMain : Form
 							int num10;
 							do
 							{
-								AA2A799C.method_12("https://www.facebook.com/groups/" + string_3, FC3A841F: true);
+								AA2A799C.method_12(groupTargetUrl, FC3A841F: true);
 								num10 = AA2A799C.method_125();
 							}
 							while (num10 == 1);
@@ -13248,7 +13262,7 @@ public partial class fMain : Form
 									text2 = Regex.Replace(text2, "#\\w+", "").Trim();
 								}
 								AA2A799C.method_8(300);
-								string BA1A8118 = AA2A799C.method_106(1, "", text2, b9322A3C, item2);
+								string BA1A8118 = AA2A799C.method_106(1, groupTargetUrl, text2, b9322A3C, item2);
 								if (BA1A8118 != "")
 								{
 									if (flag3 && !flag13)
@@ -13256,13 +13270,24 @@ public partial class fMain : Form
 										Commom.smethod_68(item2);
 									}
 									num5++;
+									if (num4 == 1 && flag7)
+									{
+										lock (dictionary_13)
+										{
+											if (dictionary_13.ContainsKey(string_2))
+											{
+												dictionary_13[string_2].Remove(originalGroupItem);
+												dictionary_13[string_2].Remove(string_3);
+											}
+										}
+									}
 									method_131(int_3, string_1 + string.Format(Language.GetValue("Đang đăng nhóm") + " ({0}/{1})", num5, num8) + ", đợi {time}s...", int_4, int_5);
 									if (BA1A8118.Contains("pending_posts"))
 									{
 										string B329FA2E = Commom.smethod_95() + "\\output\\pending_post_" + DateTime.Now.ToString("dd_MM_yyyy") + ".txt";
 										Commom.smethod_98(B329FA2E, delegate
 										{
-											File.AppendAllText(B329FA2E, AA2A799C.B4208531 + "|" + string_3 + "|" + BA1A8118 + Environment.NewLine);
+											File.AppendAllText(B329FA2E, AA2A799C.B4208531 + "|" + cleanGroupId + "|" + BA1A8118 + Environment.NewLine);
 										});
 									}
 									else
@@ -13270,7 +13295,7 @@ public partial class fMain : Form
 										string FC81E7B0 = Commom.smethod_95() + "\\output\\post_" + DateTime.Now.ToString("dd_MM_yyyy") + ".txt";
 										Commom.smethod_98(FC81E7B0, delegate
 										{
-											File.AppendAllText(FC81E7B0, AA2A799C.B4208531 + "|" + string_3 + "|" + BA1A8118 + Environment.NewLine);
+											File.AppendAllText(FC81E7B0, AA2A799C.B4208531 + "|" + cleanGroupId + "|" + BA1A8118 + Environment.NewLine);
 										});
 										AA2A799C.A80F3C2C(BA1A8118);
 										if (flag12)
@@ -13288,7 +13313,16 @@ public partial class fMain : Form
 								}
 								return -4;
 							}
-							return -1;
+							else
+							{
+								if (AA2A799C.method_124() || AA2A799C.D6BBEDA3())
+								{
+									return -4;
+								}
+								method_130(int_3, string_1 + "Bỏ qua nhóm lỗi: " + cleanGroupId);
+								Commom.smethod_52(1.0);
+								continue;
+							}
 						}
 						break;
 						IL_07fe:;

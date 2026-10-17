@@ -7026,12 +7026,16 @@ public class Chrome
 			// 1. Navigate to target
 			if (typeObject == 1 && !string.IsNullOrEmpty(link)) // Group post
 			{
-				string groupUrl = link;
-				if (!groupUrl.StartsWith("http"))
+				string groupUrl = link.Trim();
+				if (!groupUrl.StartsWith("http://") && !groupUrl.StartsWith("https://"))
 				{
 					groupUrl = "https://www.facebook.com/groups/" + groupUrl.Trim('/');
 				}
-				string cleanGroupId = link.Replace("https://www.facebook.com/groups/", "").Trim('/');
+				string cleanGroupId = Regex.Match(groupUrl, @"groups/([^/?#]+)").Groups[1].Value;
+				if (string.IsNullOrEmpty(cleanGroupId))
+				{
+					cleanGroupId = groupUrl.Trim('/').Split('/').Last();
+				}
 				if (!GetURL().Contains(cleanGroupId))
 				{
 					method_12(groupUrl, FC3A841F: true);
@@ -7049,30 +7053,65 @@ public class Chrome
 			}
 
 			DismissFacebookPopups();
-			F8091028(1.5);
 
 			// 2. Open Composer Dialog
 			bool composerOpened = false;
-			for (int tryOpen = 0; tryOpen < 3; tryOpen++)
+
+			// Quick check if already open
+			object initialDialogCheck = ChromeDriver_0.ExecuteScript(@"
+				return !!(document.querySelector('div[role=""dialog""] [role=""textbox""], div[role=""dialog""] div[contenteditable=""true""]'));
+			");
+			if (initialDialogCheck != null && Convert.ToBoolean(initialDialogCheck))
 			{
-				object openRes = ChromeDriver_0.ExecuteScript(@"
-					if (document.querySelector('div[role=""dialog""] div[role=""textbox""]') || 
-						document.querySelector('div[role=""dialog""] div[contenteditable=""true""]')) {
+				composerOpened = true;
+			}
+
+			for (int loop = 0; loop < 4 && !composerOpened; loop++)
+			{
+				DismissFacebookPopups();
+
+				// Try Selenium native click on composer prompts
+				try
+				{
+					var buttons = ChromeDriver_0.FindElements(By.XPath("//div[@role='button']//span[contains(text(), 'Bạn đang nghĩ gì') or contains(text(), 'Viết gì') or contains(text(), 'Tạo bài viết') or contains(text(), 'Write something') or contains(text(), 'Create a post') or contains(text(), 'Create a public post')]/ancestor::div[@role='button']"));
+					if (buttons.Count > 0)
+					{
+						OpenQA.Selenium.Interactions.Actions act = new OpenQA.Selenium.Interactions.Actions(ChromeDriver_0);
+						act.MoveToElement(buttons[0]).Click().Perform();
+					}
+				}
+				catch { }
+
+				// Also dispatch full event sequence in JavaScript
+				ChromeDriver_0.ExecuteScript(@"
+					function triggerClick(el) {
+						if (!el) return;
+						el.scrollIntoView({ behavior: 'auto', block: 'center' });
+						['mouseover', 'mouseenter', 'pointerdown', 'mousedown', 'pointerup', 'mouseup', 'click'].forEach(function(evt) {
+							try {
+								var e = new MouseEvent(evt, { bubbles: true, cancelable: true, view: window, buttons: 1 });
+								el.dispatchEvent(e);
+							} catch(err) {}
+						});
+					}
+
+					if (document.querySelector('div[role=""dialog""] [role=""textbox""], div[role=""dialog""] div[contenteditable=""true""]')) {
 						return 'already_open';
 					}
-					var allElements = Array.from(document.querySelectorAll('span, div[role=""button""]'));
+
+					var allElements = Array.from(document.querySelectorAll('span, div[role=""button""], div[tabindex=""0""]'));
 					for (var el of allElements) {
 						var t = (el.innerText || el.textContent || '').trim().toLowerCase();
-						if (t.includes('bạn đang nghĩ gì') || 
-							t.includes(""what's on your mind"") || 
-							t.includes('tạo bài viết') || 
-							t.includes('viết gì đó') || 
+						if (t.includes('bạn đang nghĩ gì') ||
+							t.includes(""what's on your mind"") ||
+							t.includes('tạo bài viết') ||
+							t.includes('viết gì đó') ||
 							t.includes('write something') ||
 							t.includes('tạo bài viết công khai') ||
-							t.includes('create a public post')) {
+							t.includes('create a public post') ||
+							t.includes('bạn viết gì đi')) {
 							var btn = el.closest('div[role=""button""]') || el;
-							btn.scrollIntoView({ behavior: 'smooth', block: 'center' });
-							btn.click();
+							triggerClick(btn);
 							return 'clicked_text';
 						}
 					}
@@ -7084,9 +7123,9 @@ public class Chrome
 						'div[aria-label*=""Create a post"" i]'
 					];
 					for (var s of selectors) {
-						var el = document.querySelector(s);
-						if (el) {
-							el.click();
+						var elem = document.querySelector(s);
+						if (elem) {
+							triggerClick(elem);
 							return 'clicked_selector';
 						}
 					}
@@ -7094,7 +7133,7 @@ public class Chrome
 				");
 
 				F8091028(2.0);
-				object hasDialog = ChromeDriver_0.ExecuteScript("return !!(document.querySelector('div[role=\"dialog\"] div[role=\"textbox\"], div[role=\"dialog\"] div[contenteditable=\"true\"]'));");
+				object hasDialog = ChromeDriver_0.ExecuteScript(@"return !!(document.querySelector('div[role=""dialog""] [role=""textbox""], div[role=""dialog""] div[contenteditable=""true""]'));");
 				if (hasDialog != null && Convert.ToBoolean(hasDialog))
 				{
 					composerOpened = true;
@@ -7104,47 +7143,84 @@ public class Chrome
 
 			if (!composerOpened)
 			{
-				method_18("[role=\"main\"] [role=\"button\"]|0");
+				method_18(@"[role=""main""] [role=""button""]|0");
 				F8091028(2.0);
 			}
 
 			// 3. Upload Images if any
 			if (images != null && images.Count > 0)
 			{
+				// Ensure photo button inside dialog is triggered if input[type='file'] not rendered yet
 				ChromeDriver_0.ExecuteScript(@"
-					HTMLInputElement.prototype.click = function() { if(this.type !== 'file') HTMLElement.prototype.click.call(this); };
+					function triggerClick(el) {
+						if (!el) return;
+						el.scrollIntoView({ behavior: 'auto', block: 'center' });
+						['mouseover', 'mouseenter', 'pointerdown', 'mousedown', 'pointerup', 'mouseup', 'click'].forEach(function(evt) {
+							try {
+								var e = new MouseEvent(evt, { bubbles: true, cancelable: true, view: window, buttons: 1 });
+								el.dispatchEvent(e);
+							} catch(err) {}
+						});
+					}
+
 					var dialog = document.querySelector('div[role=""dialog""]');
 					if (dialog && !dialog.querySelector('input[type=""file""]')) {
 						var btns = Array.from(dialog.querySelectorAll('div[role=""button""], [aria-label]'));
 						for (var b of btns) {
 							var aria = (b.getAttribute('aria-label') || '').toLowerCase();
 							var text = (b.innerText || b.textContent || '').toLowerCase();
-							if (aria.includes('ảnh/video') || aria.includes('photo/video') || 
-								aria.includes('ảnh') || aria.includes('photo') || 
+							if (aria.includes('ảnh/video') || aria.includes('photo/video') ||
+								aria.includes('ảnh') || aria.includes('photo') ||
 								text.includes('ảnh/video') || text.includes('photo/video')) {
-								b.click();
+								triggerClick(b);
 								break;
 							}
 						}
 					}
+
+					// Make all file inputs interactable for Selenium
+					document.querySelectorAll('input[type=""file""]').forEach(function(inp) {
+						inp.style.display = 'block';
+						inp.style.visibility = 'visible';
+						inp.style.opacity = '1';
+						inp.style.width = '120px';
+						inp.style.height = '40px';
+						inp.style.position = 'fixed';
+						inp.style.top = '10px';
+						inp.style.left = '10px';
+						inp.style.zIndex = '999999';
+						inp.removeAttribute('hidden');
+					});
 				");
 				F8091028(1.5);
 
 				try
 				{
-					var fileInputs = ChromeDriver_0.FindElements(By.CssSelector("div[role=\"dialog\"] input[type=\"file\"], form input[type=\"file\"], input[type=\"file\"]"));
+					var fileInputs = ChromeDriver_0.FindElements(By.CssSelector(@"input[type=""file""]"));
 					if (fileInputs.Count > 0)
 					{
 						var fileInput = fileInputs[fileInputs.Count - 1];
-						foreach (var imgPath in images)
+						var validImages = images.Where(File.Exists).ToList();
+						if (validImages.Count > 0)
 						{
-							if (File.Exists(imgPath))
+							try
 							{
-								fileInput.SendKeys(imgPath);
-								F8091028(1.5);
+								fileInput.SendKeys(string.Join("\n", validImages));
 							}
+							catch
+							{
+								foreach (var imgPath in validImages)
+								{
+									try
+									{
+										fileInput.SendKeys(imgPath);
+										F8091028(1.0);
+									}
+									catch { }
+								}
+							}
+							F8091028(3.0);
 						}
-						F8091028(2.5);
 					}
 				}
 				catch (Exception ex)
@@ -7156,9 +7232,20 @@ public class Chrome
 			// 4. Input Post Text
 			if (!string.IsNullOrEmpty(content))
 			{
+				try
+				{
+					var textBoxes = ChromeDriver_0.FindElements(By.CssSelector(@"div[role=""dialog""] [role=""textbox""], div[role=""dialog""] div[contenteditable=""true""]"));
+					if (textBoxes.Count > 0)
+					{
+						OpenQA.Selenium.Interactions.Actions actions = new OpenQA.Selenium.Interactions.Actions(ChromeDriver_0);
+						actions.MoveToElement(textBoxes[0]).Click().Perform();
+					}
+				}
+				catch { }
+
 				ChromeDriver_0.ExecuteScript(@"
 					var text = arguments[0];
-					var box = document.querySelector('div[role=""dialog""] [role=""textbox""]') || 
+					var box = document.querySelector('div[role=""dialog""] [role=""textbox""]') ||
 							  document.querySelector('div[role=""dialog""] div[contenteditable=""true""]');
 					if (box) {
 						box.focus();
@@ -7173,49 +7260,93 @@ public class Chrome
 				F8091028(1.0);
 
 				object textCheck = ChromeDriver_0.ExecuteScript(@"
-					var box = document.querySelector('div[role=""dialog""] [role=""textbox""]') || 
+					var box = document.querySelector('div[role=""dialog""] [role=""textbox""]') ||
 							  document.querySelector('div[role=""dialog""] div[contenteditable=""true""]');
 					return box ? (box.innerText || box.textContent || '').trim() : '';
 				");
 				if (textCheck == null || string.IsNullOrWhiteSpace(textCheck.ToString()))
 				{
-					AE3408BC("div[role=\"dialog\"] [role=\"textbox\"]", content);
+					AE3408BC(@"div[role=""dialog""] [role=""textbox""]", content);
 				}
 			}
 
 			F8091028(1.5);
 
-			// 5. Click Post Button (handling Next / Tiếp if multi-step)
+			// 5. Handling any intermediate modal or 'Tiếp' / 'Next' / Group Rules
+			for (int nextAttempt = 0; nextAttempt < 3; nextAttempt++)
+			{
+				object intermediateResult = ChromeDriver_0.ExecuteScript(@"
+					function triggerClick(el) {
+						if (!el) return;
+						el.scrollIntoView({ behavior: 'auto', block: 'center' });
+						['mouseover', 'mouseenter', 'pointerdown', 'mousedown', 'pointerup', 'mouseup', 'click'].forEach(function(evt) {
+							try {
+								var e = new MouseEvent(evt, { bubbles: true, cancelable: true, view: window, buttons: 1 });
+								el.dispatchEvent(e);
+							} catch(err) {}
+						});
+					}
+					var dialog = document.querySelector('div[role=""dialog""]');
+					if (!dialog) return 'none';
+					var buttons = Array.from(dialog.querySelectorAll('div[role=""button""], button'));
+					for (var b of buttons) {
+						var aria = (b.getAttribute('aria-label') || '').trim().toLowerCase();
+						var text = (b.innerText || b.textContent || '').trim().toLowerCase();
+						if (aria === 'tiếp' || aria === 'next' || text === 'tiếp' || text === 'next' ||
+							text.includes('tôi đồng ý') || text.includes('i agree') || text.includes('đồng ý quy tắc')) {
+							triggerClick(b);
+							return 'clicked_intermediate';
+						}
+					}
+					return 'none';
+				");
+				if (intermediateResult != null && intermediateResult.ToString() == "clicked_intermediate")
+				{
+					F8091028(2.0);
+				}
+				else
+				{
+					break;
+				}
+			}
+
+			// 6. Click Post Button (waiting for images to finish uploading if needed)
 			bool clickedPost = false;
-			for (int attempt = 0; attempt < 5; attempt++)
+			for (int attempt = 0; attempt < 15; attempt++)
 			{
 				object clickResult = ChromeDriver_0.ExecuteScript(@"
+					function triggerClick(el) {
+						if (!el) return;
+						el.scrollIntoView({ behavior: 'auto', block: 'center' });
+						['mouseover', 'mouseenter', 'pointerdown', 'mousedown', 'pointerup', 'mouseup', 'click'].forEach(function(evt) {
+							try {
+								var e = new MouseEvent(evt, { bubbles: true, cancelable: true, view: window, buttons: 1 });
+								el.dispatchEvent(e);
+							} catch(err) {}
+						});
+					}
 					var dialog = document.querySelector('div[role=""dialog""]');
 					if (!dialog) return 'no_dialog';
 					var buttons = Array.from(dialog.querySelectorAll('div[role=""button""], button'));
 					for (var b of buttons) {
 						var aria = (b.getAttribute('aria-label') || '').trim().toLowerCase();
 						var text = (b.innerText || b.textContent || '').trim().toLowerCase();
-						var disabled = b.getAttribute('aria-disabled') === 'true' || b.disabled;
-						if (!disabled) {
-							if (aria === 'đăng' || aria === 'post' || text === 'đăng' || text === 'post') {
-								b.scrollIntoView({ behavior: 'smooth', block: 'center' });
-								b.click();
+						if (aria === 'đăng' || aria === 'post' || text === 'đăng' || text === 'post') {
+							var disabled = b.getAttribute('aria-disabled') === 'true' || b.disabled || b.hasAttribute('disabled');
+							if (!disabled) {
+								triggerClick(b);
 								return 'clicked_post';
-							}
-							if (aria === 'tiếp' || aria === 'next' || text === 'tiếp' || text === 'next') {
-								b.scrollIntoView({ behavior: 'smooth', block: 'center' });
-								b.click();
-								return 'clicked_next';
+							} else {
+								return 'disabled_uploading';
 							}
 						}
 					}
 					return 'not_found';
 				");
 
-				if (clickResult != null && clickResult.ToString() == "clicked_next")
+				if (clickResult != null && clickResult.ToString() == "disabled_uploading")
 				{
-					F8091028(2.0);
+					F8091028(1.5);
 					continue;
 				}
 				if (clickResult != null && clickResult.ToString() == "clicked_post")
@@ -7223,12 +7354,34 @@ public class Chrome
 					clickedPost = true;
 					break;
 				}
+
+				try
+				{
+					var postBtns = ChromeDriver_0.FindElements(By.XPath("//div[@role='dialog']//div[@aria-label='Đăng' or @aria-label='Post' or (descendant::span and (text()='Đăng' or text()='Post'))]"));
+					foreach (var btn in postBtns)
+					{
+						if (btn.GetAttribute("aria-disabled") != "true")
+						{
+							OpenQA.Selenium.Interactions.Actions actions = new OpenQA.Selenium.Interactions.Actions(ChromeDriver_0);
+							actions.MoveToElement(btn).Click().Perform();
+							clickedPost = true;
+							break;
+						}
+					}
+					if (clickedPost) break;
+				}
+				catch { }
+
 				F8091028(1.0);
 			}
 
-			// 6. Wait for Dialog to Close
+			// 7. Wait for Dialog to Close
 			string timestamp = DateTime.Now.ToString("yyyyMMdd_HHmmss");
-			string cleanGroupIdTarget = string.IsNullOrEmpty(link) ? "" : link.Replace("https://www.facebook.com/groups/", "").Trim('/');
+			string cleanGroupIdTarget = string.IsNullOrEmpty(link) ? "" : Regex.Match(link, @"groups/([^/?#]+)").Groups[1].Value;
+			if (string.IsNullOrEmpty(cleanGroupIdTarget))
+			{
+				cleanGroupIdTarget = string.IsNullOrEmpty(link) ? "" : link.Trim('/').Split('/').Last();
+			}
 			string postUrl = (typeObject == 0)
 				? "https://www.facebook.com/wall_post_" + timestamp
 				: "https://www.facebook.com/groups/" + cleanGroupIdTarget + "/posts/" + timestamp;

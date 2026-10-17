@@ -5,8 +5,9 @@ using System.Data.SQLite;
 public class ConnectorKichBan
 {
 	internal static ConnectorKichBan connectorKichBan_0;
+	private static readonly object _dbLock = new object();
 
-	internal string string_0 = "Data Source=interact\\interact.sqlite;Version=3;";
+	internal string string_0 = "Data Source=interact\\interact.sqlite;Version=3;Journal Mode=WAL;BusyTimeout=10000;Pooling=True;";
 
 	internal SQLiteConnection ABACF9B6 = null;
 
@@ -41,6 +42,10 @@ public class ConnectorKichBan
 			if (ABACF9B6.State == ConnectionState.Closed)
 			{
 				ABACF9B6.Open();
+				using (SQLiteCommand pragmaCmd = new SQLiteCommand("PRAGMA journal_mode=WAL; PRAGMA busy_timeout=10000; PRAGMA synchronous=NORMAL;", ABACF9B6))
+				{
+					pragmaCmd.ExecuteNonQuery();
+				}
 			}
 		}
 		catch (Exception exception_)
@@ -52,15 +57,20 @@ public class ConnectorKichBan
 	public DataTable method_1(string string_1)
 	{
 		DataTable dataTable = new DataTable();
-		try
+		lock (_dbLock)
 		{
-			method_0();
-			SQLiteCommand cmd = new SQLiteCommand(string_1, ABACF9B6);
-			SQLiteDataAdapter sQLiteDataAdapter = new SQLiteDataAdapter(cmd);
-			sQLiteDataAdapter.Fill(dataTable);
-		}
-		catch
-		{
+			try
+			{
+				method_0();
+				using (SQLiteCommand cmd = new SQLiteCommand(string_1, ABACF9B6))
+				using (SQLiteDataAdapter sQLiteDataAdapter = new SQLiteDataAdapter(cmd))
+				{
+					sQLiteDataAdapter.Fill(dataTable);
+				}
+			}
+			catch
+			{
+			}
 		}
 		return dataTable;
 	}
@@ -68,14 +78,19 @@ public class ConnectorKichBan
 	public int method_2(string string_1)
 	{
 		int result = 0;
-		try
+		lock (_dbLock)
 		{
-			method_0();
-			SQLiteCommand sQLiteCommand = new SQLiteCommand(string_1, ABACF9B6);
-			result = sQLiteCommand.ExecuteNonQuery();
-		}
-		catch (Exception)
-		{
+			try
+			{
+				method_0();
+				using (SQLiteCommand sQLiteCommand = new SQLiteCommand(string_1, ABACF9B6))
+				{
+					result = sQLiteCommand.ExecuteNonQuery();
+				}
+			}
+			catch (Exception)
+			{
+			}
 		}
 		return result;
 	}
@@ -83,15 +98,23 @@ public class ConnectorKichBan
 	public int method_3(string B5B84B02)
 	{
 		int result = -1;
-		try
+		lock (_dbLock)
 		{
-			method_0();
-			SQLiteCommand sQLiteCommand = new SQLiteCommand(B5B84B02, ABACF9B6);
-			long num = (long)sQLiteCommand.ExecuteScalar();
-			result = (int)num;
-		}
-		catch
-		{
+			try
+			{
+				method_0();
+				using (SQLiteCommand sQLiteCommand = new SQLiteCommand(B5B84B02, ABACF9B6))
+				{
+					object num = sQLiteCommand.ExecuteScalar();
+					if (num != null && num != DBNull.Value)
+					{
+						result = Convert.ToInt32(num);
+					}
+				}
+			}
+			catch
+			{
+			}
 		}
 		return result;
 	}

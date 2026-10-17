@@ -6,6 +6,7 @@ using System.Data.SQLite;
 public class ConnectorAccounts
 {
 	internal static ConnectorAccounts connectorAccounts_0;
+	private static readonly object _dbLock = new object();
 
 	internal static string smethod_GetDbPath()
 	{
@@ -17,7 +18,7 @@ public class ConnectorAccounts
 		return text;
 	}
 
-	internal string string_0 = "Data Source=" + smethod_GetDbPath() + ";Version=3;";
+	internal string string_0 = "Data Source=" + smethod_GetDbPath() + ";Version=3;Journal Mode=WAL;BusyTimeout=10000;Pooling=True;";
 
 	internal SQLiteConnection sqliteConnection_0 = null;
 
@@ -45,16 +46,20 @@ public class ConnectorAccounts
 	{
 		try
 		{
-			string text = "Data Source=" + smethod_GetDbPath() + ";Version=3;";
+			string text = "Data Source=" + smethod_GetDbPath() + ";Version=3;Journal Mode=WAL;BusyTimeout=10000;Pooling=True;";
 			if (text != string_0)
 			{
 				string_0 = text;
-				if (sqliteConnection_0.State == ConnectionState.Open)
+				if (sqliteConnection_0 != null && sqliteConnection_0.State == ConnectionState.Open)
 				{
 					sqliteConnection_0.Close();
 				}
-				sqliteConnection_0.ConnectionString = string_0;
+				sqliteConnection_0 = new SQLiteConnection(string_0);
 				sqliteConnection_0.Open();
+				using (SQLiteCommand pragmaCmd = new SQLiteCommand("PRAGMA journal_mode=WAL; PRAGMA busy_timeout=10000; PRAGMA synchronous=NORMAL;", sqliteConnection_0))
+				{
+					pragmaCmd.ExecuteNonQuery();
+				}
 			}
 			else
 			{
@@ -65,6 +70,10 @@ public class ConnectorAccounts
 				if (sqliteConnection_0.State == ConnectionState.Closed)
 				{
 					sqliteConnection_0.Open();
+					using (SQLiteCommand pragmaCmd = new SQLiteCommand("PRAGMA journal_mode=WAL; PRAGMA busy_timeout=10000; PRAGMA synchronous=NORMAL;", sqliteConnection_0))
+					{
+						pragmaCmd.ExecuteNonQuery();
+					}
 				}
 			}
 		}
@@ -77,16 +86,21 @@ public class ConnectorAccounts
 	public DataTable method_0(string C8B5B227)
 	{
 		DataTable dataTable = new DataTable();
-		try
+		lock (_dbLock)
 		{
-			B3BBFE39();
-			SQLiteCommand cmd = new SQLiteCommand(C8B5B227, sqliteConnection_0);
-			SQLiteDataAdapter sQLiteDataAdapter = new SQLiteDataAdapter(cmd);
-			sQLiteDataAdapter.Fill(dataTable);
-		}
-		catch (Exception exception_)
-		{
-			Commom.smethod_57(null, exception_, "ExecuteQuery");
+			try
+			{
+				B3BBFE39();
+				using (SQLiteCommand cmd = new SQLiteCommand(C8B5B227, sqliteConnection_0))
+				using (SQLiteDataAdapter sQLiteDataAdapter = new SQLiteDataAdapter(cmd))
+				{
+					sQLiteDataAdapter.Fill(dataTable);
+				}
+			}
+			catch (Exception exception_)
+			{
+				Commom.smethod_57(null, exception_, "ExecuteQuery");
+			}
 		}
 		return dataTable;
 	}
@@ -94,20 +108,25 @@ public class ConnectorAccounts
 	public DataTable F9019D0A(List<string> list_0)
 	{
 		DataTable dataTable = new DataTable();
-		try
+		lock (_dbLock)
 		{
-			B3BBFE39();
-			for (int i = 0; i < list_0.Count; i++)
+			try
 			{
-				string commandText = list_0[i];
-				SQLiteCommand cmd = new SQLiteCommand(commandText, sqliteConnection_0);
-				SQLiteDataAdapter sQLiteDataAdapter = new SQLiteDataAdapter(cmd);
-				sQLiteDataAdapter.Fill(dataTable);
+				B3BBFE39();
+				for (int i = 0; i < list_0.Count; i++)
+				{
+					string commandText = list_0[i];
+					using (SQLiteCommand cmd = new SQLiteCommand(commandText, sqliteConnection_0))
+					using (SQLiteDataAdapter sQLiteDataAdapter = new SQLiteDataAdapter(cmd))
+					{
+						sQLiteDataAdapter.Fill(dataTable);
+					}
+				}
 			}
-		}
-		catch (Exception exception_)
-		{
-			Commom.smethod_57(null, exception_, "ExecuteQuery");
+			catch (Exception exception_)
+			{
+				Commom.smethod_57(null, exception_, "ExecuteQuery");
+			}
 		}
 		return dataTable;
 	}
@@ -115,19 +134,29 @@ public class ConnectorAccounts
 	public int method_1(List<string> list_0)
 	{
 		int result = 0;
-		try
+		lock (_dbLock)
 		{
-			B3BBFE39();
-			for (int i = 0; i < list_0.Count; i++)
+			try
 			{
-				string commandText = list_0[i];
-				SQLiteCommand sQLiteCommand = new SQLiteCommand(commandText, sqliteConnection_0);
-				result = sQLiteCommand.ExecuteNonQuery();
+				B3BBFE39();
+				using (SQLiteTransaction transaction = sqliteConnection_0.BeginTransaction())
+				{
+					for (int i = 0; i < list_0.Count; i++)
+					{
+						string commandText = list_0[i];
+						if (string.IsNullOrWhiteSpace(commandText)) continue;
+						using (SQLiteCommand sQLiteCommand = new SQLiteCommand(commandText, sqliteConnection_0, transaction))
+						{
+							result += sQLiteCommand.ExecuteNonQuery();
+						}
+					}
+					transaction.Commit();
+				}
 			}
-		}
-		catch (Exception exception_)
-		{
-			Commom.smethod_57(null, exception_, "ExecuteNonQuery");
+			catch (Exception exception_)
+			{
+				Commom.smethod_57(null, exception_, "ExecuteNonQuery (batch)");
+			}
 		}
 		return result;
 	}
@@ -135,15 +164,20 @@ public class ConnectorAccounts
 	public int method_2(string string_1)
 	{
 		int result = 0;
-		try
+		lock (_dbLock)
 		{
-			B3BBFE39();
-			SQLiteCommand sQLiteCommand = new SQLiteCommand(string_1, sqliteConnection_0);
-			result = sQLiteCommand.ExecuteNonQuery();
-		}
-		catch (Exception exception_)
-		{
-			Commom.smethod_57(null, exception_, "ExecuteNonQuery: " + string_1);
+			try
+			{
+				B3BBFE39();
+				using (SQLiteCommand sQLiteCommand = new SQLiteCommand(string_1, sqliteConnection_0))
+				{
+					result = sQLiteCommand.ExecuteNonQuery();
+				}
+			}
+			catch (Exception exception_)
+			{
+				Commom.smethod_57(null, exception_, "ExecuteNonQuery: " + string_1);
+			}
 		}
 		return result;
 	}
@@ -151,16 +185,24 @@ public class ConnectorAccounts
 	public int method_3(string DB36B618)
 	{
 		int result = 0;
-		try
+		lock (_dbLock)
 		{
-			B3BBFE39();
-			SQLiteCommand sQLiteCommand = new SQLiteCommand(DB36B618, sqliteConnection_0);
-			long num = (long)sQLiteCommand.ExecuteScalar();
-			result = (int)num;
-		}
-		catch (Exception exception_)
-		{
-			Commom.smethod_57(null, exception_, "ExecuteScalar: " + DB36B618);
+			try
+			{
+				B3BBFE39();
+				using (SQLiteCommand sQLiteCommand = new SQLiteCommand(DB36B618, sqliteConnection_0))
+				{
+					object num = sQLiteCommand.ExecuteScalar();
+					if (num != null && num != DBNull.Value)
+					{
+						result = Convert.ToInt32(num);
+					}
+				}
+			}
+			catch (Exception exception_)
+			{
+				Commom.smethod_57(null, exception_, "ExecuteScalar: " + DB36B618);
+			}
 		}
 		return result;
 	}

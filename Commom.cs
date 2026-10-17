@@ -634,24 +634,83 @@ public class Commom
 
     public static void KillProcess(string nameProcess)
     {
-        string contents = "TASKKILL /F /IM " + nameProcess + ".exe /T";
+        if (string.IsNullOrEmpty(nameProcess)) return;
         try
         {
-            File.WriteAllText("kill.bat", contents);
-            ProcessStartInfo startInfo = new ProcessStartInfo("kill.bat")
+            if (nameProcess.Equals("chrome", StringComparison.OrdinalIgnoreCase))
             {
-                WindowStyle = ProcessWindowStyle.Hidden,
-                CreateNoWindow = true,
-                UseShellExecute = false
-            };
-
-            Process.Start(startInfo);
+                // CRITICAL SAFETY: Never terminate user's personal Google Chrome!
+                // Only kill automation Chrome instances launched with test/automation flags or profiles.
+                try
+                {
+                    using (ManagementObjectSearcher searcher = new ManagementObjectSearcher("SELECT ProcessId, CommandLine FROM Win32_Process WHERE Name = 'chrome.exe'"))
+                    using (ManagementObjectCollection results = searcher.Get())
+                    {
+                        foreach (ManagementObject item in results)
+                        {
+                            try
+                            {
+                                int pid = Convert.ToInt32(item["ProcessId"]);
+                                string cmdLine = item["CommandLine"]?.ToString() ?? "";
+                                if (cmdLine.IndexOf("--remote-debugging-port", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                                    cmdLine.IndexOf("--disable-blink-features=AutomationControlled", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                                    cmdLine.IndexOf("--test-type", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                                    cmdLine.IndexOf("profiles\\", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                                    cmdLine.IndexOf("temp_", StringComparison.OrdinalIgnoreCase) >= 0)
+                                {
+                                    try
+                                    {
+                                        Process p = Process.GetProcessById(pid);
+                                        if (!p.HasExited) p.Kill();
+                                    }
+                                    catch {}
+                                }
+                            }
+                            catch {}
+                        }
+                    }
+                }
+                catch {}
+            }
+            else
+            {
+                // For driver processes (chromedriver, gpmdriver, gemlogindriver), kill in-memory without batch files
+                Process[] processes = Process.GetProcessesByName(nameProcess);
+                foreach (Process p in processes)
+                {
+                    try
+                    {
+                        if (!p.HasExited) p.Kill();
+                    }
+                    catch {}
+                }
+            }
         }
         catch
         {
-            File.WriteAllText("kill.bat", contents);
-            Process.Start("kill.bat");
         }
+    }
+
+    public static List<int> GetChildProcessIds(int parentPid)
+    {
+        List<int> childPids = new List<int>();
+        try
+        {
+            using (ManagementObjectSearcher searcher = new ManagementObjectSearcher("SELECT ProcessId FROM Win32_Process WHERE ParentProcessId = " + parentPid))
+            using (ManagementObjectCollection results = searcher.Get())
+            {
+                foreach (ManagementObject item in results)
+                {
+                    try
+                    {
+                        childPids.Add(Convert.ToInt32(item["ProcessId"]));
+                    }
+                    catch {}
+                }
+            }
+        }
+        catch {}
+        return childPids;
     }
 
     public static bool IsUid(string uid)

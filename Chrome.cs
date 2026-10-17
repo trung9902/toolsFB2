@@ -1226,8 +1226,8 @@ public class Chrome
 				IL_125e:
 				if (!PreserveSession && ex3.ToString().Contains("session timed out after"))
 				{
-					Commom.KillProcess("chrome");
-					Commom.KillProcess("chromedriver");
+					try { if (Process_0 != null && !Process_0.HasExited) Process_0.Kill(); } catch {}
+					try { if (Process_1 != null && !Process_1.HasExited) Process_1.Kill(); } catch {}
 				}
 				method_46(ex3, "chrome.Open()");
 				break;
@@ -2209,6 +2209,19 @@ public class Chrome
 		}
 		try
 		{
+			if (Process_1 != null && !Process_1.HasExited)
+			{
+				List<int> childPids = Commom.GetChildProcessIds(Process_1.Id);
+				foreach (int pid in childPids)
+				{
+					try
+					{
+						Process child = Process.GetProcessById(pid);
+						if (!child.HasExited) child.Kill();
+					}
+					catch {}
+				}
+			}
 			if (Process_0 != null && !Process_0.HasExited)
 			{
 				Process_0.Kill();
@@ -2567,9 +2580,26 @@ public class Chrome
 	{
 		try
 		{
-			if (Process_0 != null)
+			if (Process_0 != null && !Process_0.HasExited)
 			{
 				return true;
+			}
+			if (Process_1 != null && !Process_1.HasExited)
+			{
+				List<int> childPids = Commom.GetChildProcessIds(Process_1.Id);
+				foreach (int pid in childPids)
+				{
+					try
+					{
+						Process child = Process.GetProcessById(pid);
+						if (!child.HasExited && child.ProcessName.ToLower().Contains("chrome"))
+						{
+							Process_0 = child;
+							return true;
+						}
+					}
+					catch {}
+				}
 			}
 			B63706AA();
 			string string_0 = "";

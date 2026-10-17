@@ -1121,7 +1121,7 @@ public class fHDDangBai : Form
 		btnQuanLyNoiDung.Name = "btnQuanLyNoiDung";
 		btnQuanLyNoiDung.Size = new System.Drawing.Size(142, 30);
 		btnQuanLyNoiDung.TabIndex = 186;
-		btnQuanLyNoiDung.Text = "📋 Mẫu nội dung";
+		btnQuanLyNoiDung.Text = "Mẫu nội dung";
 		btnQuanLyNoiDung.UseVisualStyleBackColor = false;
 		btnQuanLyNoiDung.Click += new System.EventHandler(btnQuanLyNoiDung_Click);
 		btnSoanThaoTo.Anchor = System.Windows.Forms.AnchorStyles.Bottom;
@@ -1135,7 +1135,7 @@ public class fHDDangBai : Form
 		btnSoanThaoTo.Name = "btnSoanThaoTo";
 		btnSoanThaoTo.Size = new System.Drawing.Size(147, 30);
 		btnSoanThaoTo.TabIndex = 187;
-		btnSoanThaoTo.Text = "🔍 Mở rộng";
+		btnSoanThaoTo.Text = "Mở rộng";
 		btnSoanThaoTo.UseVisualStyleBackColor = false;
 		btnSoanThaoTo.Click += new System.EventHandler(btnSoanThaoTo_Click);
 		tabCommentAI.Controls.Add(btnPrompt);

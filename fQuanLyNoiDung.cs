@@ -146,8 +146,8 @@ public class fQuanLyNoiDung : Form
 		lblTitle.ForeColor = Color.Black;
 		lblTitle.Location = new Point(12, 7);
 		lblTitle.Name = "lblTitle";
-		lblTitle.Size = new Size(470, 17);
-		lblTitle.Text = "📋 QUẢN LÝ NỘI DUNG BÀI VIẾT & THƯ VIỆN MẪU BÀI ĐĂNG";
+		lblTitle.Size = new Size(350, 17);
+		lblTitle.Text = "QUẢN LÝ NỘI DUNG BÀI VIẾT";
 
 		btnClose.Anchor = AnchorStyles.Top | AnchorStyles.Right;
 		btnClose.Cursor = Cursors.Hand;
@@ -228,7 +228,7 @@ public class fQuanLyNoiDung : Form
 		// Left Action Buttons
 		btnThem.Location = new Point(8, 492);
 		btnThem.Size = new Size(88, 32);
-		btnThem.Text = "➕ Thêm";
+		btnThem.Text = "Thêm";
 		btnThem.Font = fontBold;
 		btnThem.BackColor = Color.FromArgb(53, 120, 229);
 		btnThem.ForeColor = Color.White;
@@ -239,7 +239,7 @@ public class fQuanLyNoiDung : Form
 
 		btnNhanBan.Location = new Point(102, 492);
 		btnNhanBan.Size = new Size(88, 32);
-		btnNhanBan.Text = "📑 Nhân bản";
+		btnNhanBan.Text = "Nhân bản";
 		btnNhanBan.Font = fontBold;
 		btnNhanBan.BackColor = Color.FromArgb(240, 240, 240);
 		btnNhanBan.ForeColor = Color.Black;
@@ -250,7 +250,7 @@ public class fQuanLyNoiDung : Form
 
 		btnXoa.Location = new Point(196, 492);
 		btnXoa.Size = new Size(82, 32);
-		btnXoa.Text = "🗑️ Xóa";
+		btnXoa.Text = "Xóa";
 		btnXoa.Font = fontBold;
 		btnXoa.BackColor = Color.Maroon;
 		btnXoa.ForeColor = Color.White;
@@ -261,7 +261,7 @@ public class fQuanLyNoiDung : Form
 
 		btnNhapFile.Location = new Point(284, 492);
 		btnNhapFile.Size = new Size(90, 32);
-		btnNhapFile.Text = "📥 Nhập .txt";
+		btnNhapFile.Text = "Nhập .txt";
 		btnNhapFile.Font = fontBold;
 		btnNhapFile.BackColor = Color.FromArgb(240, 240, 240);
 		btnNhapFile.FlatStyle = FlatStyle.Flat;
@@ -271,7 +271,7 @@ public class fQuanLyNoiDung : Form
 
 		btnXuatFile.Location = new Point(380, 492);
 		btnXuatFile.Size = new Size(90, 32);
-		btnXuatFile.Text = "📤 Xuất .txt";
+		btnXuatFile.Text = "Xuất .txt";
 		btnXuatFile.Font = fontBold;
 		btnXuatFile.BackColor = Color.FromArgb(240, 240, 240);
 		btnXuatFile.FlatStyle = FlatStyle.Flat;
@@ -312,33 +312,17 @@ public class fQuanLyNoiDung : Form
 		});
 
 		// Emoji Bar
+		// Emoji Bar - High quality icons
 		flpEmoji.Location = new Point(8, 66);
-		flpEmoji.Size = new Size(468, 32);
+		flpEmoji.Size = new Size(468, 38);
 		flpEmoji.WrapContents = false;
 		flpEmoji.AutoScroll = true;
 
-		string[] emojis = new string[] {
-			"🚨", "💡", "❌", "✅", "🎯", "📩", "📞", "🔥", "⭐", "👉", "🌐", "🎉", "📌", "💼", "🚀", "💥", "🎁", "💰"
-		};
-		foreach (string emoji in emojis)
-		{
-			Button btnE = new Button
-			{
-				Text = emoji,
-				Size = new Size(26, 26),
-				Margin = new Padding(1),
-				FlatStyle = FlatStyle.Flat,
-				Cursor = Cursors.Hand,
-				Font = new Font("Segoe UI Emoji", 9.75f, FontStyle.Regular, GraphicsUnit.Point, 0)
-			};
-			btnE.FlatAppearance.BorderColor = Color.LightGray;
-			string eText = emoji;
-			btnE.Click += (s, e) => InsertTextAtCursor(eText + " ");
-			flpEmoji.Controls.Add(btnE);
-		}
+		ToolTip toolTipEmoji = new ToolTip();
+		EmojiIconHelper.PopulateEmojiToolbar(flpEmoji, InsertTextAtCursor, toolTipEmoji, 32, 22);
 
 		// Tags Bar
-		flpTags.Location = new Point(8, 102);
+		flpTags.Location = new Point(8, 106);
 		flpTags.Size = new Size(468, 30);
 		flpTags.WrapContents = false;
 
@@ -369,8 +353,8 @@ public class fQuanLyNoiDung : Form
 		flpTags.Controls.Add(btnClear);
 
 		// RichTextBox
-		txtNoiDung.Location = new Point(8, 136);
-		txtNoiDung.Size = new Size(468, 350);
+		txtNoiDung.Location = new Point(8, 140);
+		txtNoiDung.Size = new Size(468, 346);
 		txtNoiDung.Font = new Font("Segoe UI", 10f, FontStyle.Regular, GraphicsUnit.Point, 0);
 		txtNoiDung.WordWrap = true;
 		txtNoiDung.ScrollBars = RichTextBoxScrollBars.Both;
@@ -379,13 +363,13 @@ public class fQuanLyNoiDung : Form
 		// Stats & Save Button
 		lblStats.Location = new Point(8, 498);
 		lblStats.Size = new Size(330, 24);
-		lblStats.Text = "📊 Dòng: 0 | Ký tự: 0 | Từ: 0";
+		lblStats.Text = "Dòng: 0 | Ký tự: 0 | Từ: 0";
 		lblStats.Font = fontBold;
 		lblStats.ForeColor = Color.DarkSlateGray;
 
 		btnLuu.Location = new Point(345, 492);
 		btnLuu.Size = new Size(130, 32);
-		btnLuu.Text = "💾 Lưu mẫu này";
+		btnLuu.Text = "Lưu mẫu này";
 		btnLuu.Font = fontBold;
 		btnLuu.BackColor = Color.FromArgb(46, 125, 50);
 		btnLuu.ForeColor = Color.White;
@@ -410,7 +394,7 @@ public class fQuanLyNoiDung : Form
 
 		btnApDung.Location = new Point(660, 4);
 		btnApDung.Size = new Size(210, 34);
-		btnApDung.Text = "✅ Áp dụng vào cấu hình";
+		btnApDung.Text = "Áp dụng vào cấu hình";
 		btnApDung.Font = fontBold;
 		btnApDung.BackColor = Color.FromArgb(53, 120, 229);
 		btnApDung.ForeColor = Color.White;
@@ -546,7 +530,7 @@ public class fQuanLyNoiDung : Form
 		int lines = string.IsNullOrEmpty(text) ? 0 : text.Split('\n').Length;
 		int chars = text.Length;
 		int words = string.IsNullOrWhiteSpace(text) ? 0 : Regex.Matches(text, @"\b\w+\b").Count;
-		lblStats.Text = string.Format("📊 Dòng: {0} | Ký tự: {1} | Từ: {2}", lines, chars, words);
+		lblStats.Text = string.Format("Dòng: {0} | Ký tự: {1} | Từ: {2}", lines, chars, words);
 	}
 
 	private void BtnThem_Click(object sender, EventArgs e)

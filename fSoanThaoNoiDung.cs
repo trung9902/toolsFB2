@@ -103,8 +103,8 @@ public class fSoanThaoNoiDung : Form
 		lblTitle.ForeColor = Color.Black;
 		lblTitle.Location = new Point(12, 7);
 		lblTitle.Name = "lblTitle";
-		lblTitle.Size = new Size(420, 17);
-		lblTitle.Text = "✏️ SOẠN THẢO NỘI DUNG BÀI VIẾT (MỞ RỘNG CHI TIẾT)";
+		lblTitle.Size = new Size(350, 17);
+		lblTitle.Text = "SOẠN THẢO NỘI DUNG BÀI VIẾT";
 
 		btnClose.Anchor = AnchorStyles.Top | AnchorStyles.Right;
 		btnClose.Cursor = Cursors.Hand;
@@ -125,36 +125,19 @@ public class fSoanThaoNoiDung : Form
 
 		// Emoji Bar
 		flpEmoji.Location = new Point(12, 45);
-		flpEmoji.Size = new Size(736, 32);
+		flpEmoji.Size = new Size(736, 38);
 		flpEmoji.WrapContents = false;
 		flpEmoji.AutoScroll = true;
 
-		string[] emojis = new string[] {
-			"🚨", "💡", "❌", "✅", "🎯", "📩", "📞", "🔥", "⭐", "👉", "🌐", "🎉", "📌", "💼", "🚀", "💥", "🎁", "💰"
-		};
-		foreach (string emoji in emojis)
-		{
-			Button btnE = new Button
-			{
-				Text = emoji,
-				Size = new Size(28, 28),
-				Margin = new Padding(1),
-				FlatStyle = FlatStyle.Flat,
-				Cursor = Cursors.Hand,
-				Font = new Font("Segoe UI Emoji", 9.75f, FontStyle.Regular, GraphicsUnit.Point, 0)
-			};
-			btnE.FlatAppearance.BorderColor = Color.LightGray;
-			string eText = emoji;
-			btnE.Click += (s, e) => InsertTextAtCursor(eText + " ");
-			flpEmoji.Controls.Add(btnE);
-		}
+		ToolTip toolTip1 = new ToolTip();
+		EmojiIconHelper.PopulateEmojiToolbar(flpEmoji, InsertTextAtCursor, toolTip1, 32, 22);
 
 		// Tags Bar
-		flpTags.Location = new Point(12, 80);
+		flpTags.Location = new Point(12, 88);
 		flpTags.Size = new Size(736, 32);
 		flpTags.WrapContents = false;
 
-		Button btnSpin = new Button { Text = "{Spin} {A|B|C}", Size = new Size(110, 28), FlatStyle = FlatStyle.Flat, Cursor = Cursors.Hand, Font = fontBold };
+		Button btnSpin = new Button { Text = "Spin {A|B|C}", Size = new Size(105, 28), FlatStyle = FlatStyle.Flat, Cursor = Cursors.Hand, Font = fontBold };
 		btnSpin.FlatAppearance.BorderColor = Color.Silver;
 		btnSpin.Click += (s, e) => InsertTextAtCursor("{Nội dung 1|Nội dung 2|Nội dung 3}");
 
@@ -166,22 +149,27 @@ public class fSoanThaoNoiDung : Form
 		btnTagRandom.FlatAppearance.BorderColor = Color.Silver;
 		btnTagRandom.Click += (s, e) => InsertTextAtCursor("{random}");
 
-		Button btnDongTrong = new Button { Text = "+ Đoạn mới (Dòng trống)", Size = new Size(165, 28), FlatStyle = FlatStyle.Flat, Cursor = Cursors.Hand };
+		Button btnDongTrong = new Button { Text = "+ Dòng trống", Size = new Size(110, 28), FlatStyle = FlatStyle.Flat, Cursor = Cursors.Hand };
 		btnDongTrong.FlatAppearance.BorderColor = Color.Silver;
 		btnDongTrong.Click += (s, e) => InsertTextAtCursor("\r\n\r\n");
 
-		Button btnNgatBai = new Button { Text = "+ Ngắt bài mới (\\n|\\n)", Size = new Size(150, 28), FlatStyle = FlatStyle.Flat, Cursor = Cursors.Hand, Font = fontBold };
+		Button btnNgatBai = new Button { Text = "+ Ngắt bài (|)", Size = new Size(115, 28), FlatStyle = FlatStyle.Flat, Cursor = Cursors.Hand, Font = fontBold };
 		btnNgatBai.FlatAppearance.BorderColor = Color.Silver;
 		btnNgatBai.Click += (s, e) => { InsertTextAtCursor("\r\n|\r\n"); rbDaDong.Checked = true; };
+
+		Button btnClearText = new Button { Text = "Xóa trắng", Size = new Size(80, 28), FlatStyle = FlatStyle.Flat, Cursor = Cursors.Hand, ForeColor = Color.Maroon };
+		btnClearText.FlatAppearance.BorderColor = Color.Silver;
+		btnClearText.Click += (s, e) => { if (MessageBox.Show("Bạn có chắc muốn xóa trắng nội dung soạn thảo?", "Xác nhận", MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes) txtNoiDung.Clear(); };
 
 		flpTags.Controls.Add(btnSpin);
 		flpTags.Controls.Add(btnTagTime);
 		flpTags.Controls.Add(btnTagRandom);
 		flpTags.Controls.Add(btnDongTrong);
 		flpTags.Controls.Add(btnNgatBai);
+		flpTags.Controls.Add(btnClearText);
 
 		// Format Options
-		Panel plFormat = new Panel { Location = new Point(12, 116), Size = new Size(736, 26) };
+		Panel plFormat = new Panel { Location = new Point(12, 124), Size = new Size(736, 26) };
 		Label lblTuyChon = new Label { Text = "Tùy chọn định dạng:", Location = new Point(0, 4), AutoSize = true, Font = fontBold };
 		rbDonDong.Text = "Nội dung chỉ có 1 dòng";
 		rbDonDong.Location = new Point(140, 2);
@@ -199,8 +187,8 @@ public class fSoanThaoNoiDung : Form
 		plFormat.Controls.Add(rbDaDong);
 
 		// RichTextBox
-		txtNoiDung.Location = new Point(12, 146);
-		txtNoiDung.Size = new Size(736, 360);
+		txtNoiDung.Location = new Point(12, 154);
+		txtNoiDung.Size = new Size(736, 350);
 		txtNoiDung.Font = new Font("Segoe UI", 10.5f, FontStyle.Regular, GraphicsUnit.Point, 0);
 		txtNoiDung.WordWrap = true;
 		txtNoiDung.ScrollBars = RichTextBoxScrollBars.Both;
@@ -208,14 +196,14 @@ public class fSoanThaoNoiDung : Form
 
 		// Bottom controls
 		lblStats.Location = new Point(12, 518);
-		lblStats.Size = new Size(380, 26);
+		lblStats.Size = new Size(420, 26);
 		lblStats.Font = fontBold;
 		lblStats.ForeColor = Color.DarkSlateGray;
-		lblStats.Text = "📊 Dòng: 0 | Ký tự: 0 | Từ: 0";
+		lblStats.Text = "Dòng: 0 | Ký tự: 0 | Từ: 0";
 
-		btnXacNhan.Location = new Point(460, 514);
-		btnXacNhan.Size = new Size(180, 34);
-		btnXacNhan.Text = "✅ Xác nhận & Cập nhật";
+		btnXacNhan.Location = new Point(480, 514);
+		btnXacNhan.Size = new Size(165, 34);
+		btnXacNhan.Text = "Xác nhận & Cập nhật";
 		btnXacNhan.Font = fontBold;
 		btnXacNhan.BackColor = Color.FromArgb(53, 120, 229);
 		btnXacNhan.ForeColor = Color.White;
@@ -224,8 +212,8 @@ public class fSoanThaoNoiDung : Form
 		btnXacNhan.Cursor = Cursors.Hand;
 		btnXacNhan.Click += BtnXacNhan_Click;
 
-		btnHuy.Location = new Point(650, 514);
-		btnHuy.Size = new Size(98, 34);
+		btnHuy.Location = new Point(655, 514);
+		btnHuy.Size = new Size(93, 34);
 		btnHuy.Text = "Hủy";
 		btnHuy.Font = fontBold;
 		btnHuy.BackColor = Color.FromArgb(120, 120, 120);
@@ -269,7 +257,7 @@ public class fSoanThaoNoiDung : Form
 			if (postCount == 0 && text.Length > 0) postCount = 1;
 		}
 
-		lblStats.Text = string.Format("📊 Dòng: {0} | Ký tự: {1} | Từ: {2} | Số bài viết: {3}", lines, chars, words, postCount);
+		lblStats.Text = string.Format("Dòng: {0} | Ký tự: {1} | Từ: {2} | Số bài viết: {3}", lines, chars, words, postCount);
 	}
 
 	private void BtnXacNhan_Click(object sender, EventArgs e)

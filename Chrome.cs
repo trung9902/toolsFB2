@@ -886,7 +886,6 @@ public class Chrome
 				DF91F13B = Point_0.Y;
 				chromeOptions.AddArguments("--window-size=" + F5BA98AC.X + "," + F5BA98AC.Y, "--window-position=" + Point_0.X + "," + Point_0.Y);
 				chromeOptions.AddUserProfilePreference("profile.default_content_setting_values.geolocation", 0);
-				chromeOptions.AddUserProfilePreference("profile.default_content_setting_values.images", 0);
 				if (Boolean_3)
 				{
 					chromeOptions.AddArgument("--mute-audio");
@@ -923,6 +922,11 @@ public class Chrome
 				if (Boolean_2)
 				{
 					chromeOptions.AddArgument("--blink-settings=imagesEnabled=false");
+					chromeOptions.AddUserProfilePreference("profile.default_content_setting_values.images", 2);
+				}
+				else
+				{
+					chromeOptions.AddUserProfilePreference("profile.default_content_setting_values.images", 1);
 				}
 				if (!string.IsNullOrEmpty(String_1.Trim()))
 				{
@@ -1478,6 +1482,7 @@ public class Chrome
 		{
 			method_82();
 			method_59();
+			DismissFacebookPopups();
 		}
 	}
 
@@ -3083,6 +3088,7 @@ public class Chrome
 			{
 				return;
 			}
+			DismissFacebookPopups();
 			for (int i = 0; i < 3; i++)
 			{
 				string text = method_15(0.0, new List<string>
@@ -3216,6 +3222,82 @@ public class Chrome
 		}
 	}
 
+	public bool DismissFacebookPopups()
+	{
+		if (CD930D04() || E184CD03())
+		{
+			return false;
+		}
+		try
+		{
+			string script = @"
+(function() {
+    var handled = [];
+    try {
+        var alertBtns = document.querySelectorAll('button[name*=""This was me""], button[name*=""submit[This was me]""], button[name*=""submit[Continue]""], [role=""button""], button');
+        for (var i = 0; i < alertBtns.length; i++) {
+            var b = alertBtns[i];
+            var name = (b.getAttribute('name') || '').toLowerCase();
+            var aria = (b.getAttribute('aria-label') || '').toLowerCase();
+            var txt = (b.innerText || '').trim().toLowerCase();
+            if (name.indexOf('this was me') !== -1 || aria.indexOf('this was me') !== -1 || txt === 'this was me'
+                || aria.indexOf('đúng là tôi') !== -1 || txt === 'đúng là tôi'
+                || aria.indexOf('đây là tôi') !== -1 || txt === 'đây là tôi') {
+                b.click();
+                handled.push('confirmed_this_was_me');
+                break;
+            }
+        }
+        var dialogs = document.querySelectorAll('[role=""dialog""], [data-dialog=""1""]');
+        for (var j = 0; j < dialogs.length; j++) {
+            var d = dialogs[j];
+            var dText = (d.innerText || '').toLowerCase();
+            if (dText.indexOf('remember password') !== -1 || dText.indexOf('lưu mật khẩu') !== -1 
+                || dText.indexOf('click your picture') !== -1 || dText.indexOf('nhấp vào ảnh') !== -1) {
+                var dBtns = d.querySelectorAll('[role=""button""], button');
+                for (var k = 0; k < dBtns.length; k++) {
+                    var btn = dBtns[k];
+                    var btnAria = (btn.getAttribute('aria-label') || '').toLowerCase().trim();
+                    var btnTxt = (btn.innerText || '').toLowerCase().trim();
+                    if (btnAria === 'ok' || btnTxt === 'ok' 
+                        || btnAria === 'lưu mật khẩu' || btnTxt === 'lưu mật khẩu'
+                        || btnAria === 'not now' || btnTxt === 'not now'
+                        || btnAria === 'lúc khác' || btnTxt === 'lúc khác'
+                        || btnAria === 'để sau' || btnTxt === 'để sau') {
+                        btn.click();
+                        handled.push('dismissed_remember_password');
+                        break;
+                    }
+                }
+            }
+        }
+        for (var m = 0; m < dialogs.length; m++) {
+            var dlg = dialogs[m];
+            var closeBtn = dlg.querySelector('[aria-label=""Close""], [aria-label=""Đóng""], [aria-label=""Not Now""], [aria-label=""Not now""], [aria-label=""Lúc khác""]');
+            if (closeBtn) {
+                closeBtn.click();
+                handled.push('closed_dialog');
+            }
+        }
+        var cookieBtn = document.querySelector('[data-cookiebanner=""accept_button""], [data-testid=""cookie-policy-manage-dialog""] [aria-label]:not([aria-disabled=""true""])');
+        if (cookieBtn) {
+            cookieBtn.click();
+            handled.push('accepted_cookies');
+        }
+    } catch (e) {
+        return 'error';
+    }
+    return handled.join(';') || '';
+})();";
+			string text = method_14(script);
+			return !string.IsNullOrEmpty(text) && text != "error";
+		}
+		catch
+		{
+			return false;
+		}
+	}
+
 	public int method_61(string AA074189 = "")
 	{
 		if (AA074189 == "")
@@ -3227,6 +3309,7 @@ public class Chrome
 
 	internal void EC9B94B0()
 	{
+		DismissFacebookPopups();
 		if (method_59() || (D7A424AE("[href=\"/\"]") && !GetURL().Contains("facebook.com/privacy/consent_framework/prompt/")))
 		{
 			return;

@@ -13,6 +13,88 @@ internal sealed class FacebookLoginAutofill
     public FacebookLoginAutofill() : this(IsFacebookUrl) { }
     internal FacebookLoginAutofill(Func<string, bool> isTrusted) { this.isTrusted = isTrusted; }
 
+    public string DismissModalsAndAlerts(IWebDriver driver)
+    {
+        if (driver == null) return "";
+        try
+        {
+            if (!isTrusted(driver.Url)) return "";
+            var jsExecutor = driver as IJavaScriptExecutor;
+            if (jsExecutor != null)
+            {
+                string script = @"
+(function() {
+    var handled = [];
+    try {
+        var alertBtns = document.querySelectorAll('button[name*=""This was me""], button[name*=""submit[This was me]""], button[name*=""submit[Continue]""], [role=""button""], button');
+        for (var i = 0; i < alertBtns.length; i++) {
+            var b = alertBtns[i];
+            var name = (b.getAttribute('name') || '').toLowerCase();
+            var aria = (b.getAttribute('aria-label') || '').toLowerCase();
+            var txt = (b.innerText || '').trim().toLowerCase();
+            if (name.indexOf('this was me') !== -1 || aria.indexOf('this was me') !== -1 || txt === 'this was me'
+                || aria.indexOf('đúng là tôi') !== -1 || txt === 'đúng là tôi'
+                || aria.indexOf('đây là tôi') !== -1 || txt === 'đây là tôi') {
+                b.click();
+                handled.push('confirmed_this_was_me');
+                break;
+            }
+        }
+        var dialogs = document.querySelectorAll('[role=""dialog""], [data-dialog=""1""]');
+        for (var j = 0; j < dialogs.length; j++) {
+            var d = dialogs[j];
+            var dText = (d.innerText || '').toLowerCase();
+            if (dText.indexOf('remember password') !== -1 || dText.indexOf('lưu mật khẩu') !== -1 
+                || dText.indexOf('click your picture') !== -1 || dText.indexOf('nhấp vào ảnh') !== -1) {
+                var dBtns = d.querySelectorAll('[role=""button""], button');
+                for (var k = 0; k < dBtns.length; k++) {
+                    var btn = dBtns[k];
+                    var btnAria = (btn.getAttribute('aria-label') || '').toLowerCase().trim();
+                    var btnTxt = (btn.innerText || '').toLowerCase().trim();
+                    if (btnAria === 'ok' || btnTxt === 'ok' 
+                        || btnAria === 'lưu mật khẩu' || btnTxt === 'lưu mật khẩu'
+                        || btnAria === 'not now' || btnTxt === 'not now'
+                        || btnAria === 'lúc khác' || btnTxt === 'lúc khác'
+                        || btnAria === 'để sau' || btnTxt === 'để sau') {
+                        btn.click();
+                        handled.push('dismissed_remember_password');
+                        break;
+                    }
+                }
+            }
+        }
+        for (var m = 0; m < dialogs.length; m++) {
+            var dlg = dialogs[m];
+            var closeBtn = dlg.querySelector('[aria-label=""Close""], [aria-label=""Đóng""], [aria-label=""Not Now""], [aria-label=""Not now""], [aria-label=""Lúc khác""]');
+            if (closeBtn) {
+                closeBtn.click();
+                handled.push('closed_dialog');
+            }
+        }
+        var cookieBtn = document.querySelector('[data-cookiebanner=""accept_button""], [data-testid=""cookie-policy-manage-dialog""] [aria-label]:not([aria-disabled=""true""])');
+        if (cookieBtn) {
+            cookieBtn.click();
+            handled.push('accepted_cookies');
+        }
+    } catch (e) {
+        return 'error: ' + e.message;
+    }
+    return handled.join(';') || '';
+})();";
+                object res = jsExecutor.ExecuteScript(script);
+                if (res != null)
+                {
+                    string action = res.ToString();
+                    if (action.Contains("confirmed_this_was_me")) return "Đã tự động xác nhận cảnh báo đăng nhập (Đúng là tôi).";
+                    if (action.Contains("dismissed_remember_password")) return "Đã tự động xử lý popup Lưu mật khẩu Facebook.";
+                    if (action.Contains("closed_dialog")) return "Đã tự động đóng thông báo Facebook.";
+                }
+            }
+        }
+        catch (WebDriverException) { }
+        return "";
+    }
+
     internal static bool IsFacebookUrl(string address)
     {
         Uri uri;

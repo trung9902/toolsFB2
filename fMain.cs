@@ -5200,7 +5200,7 @@ public partial class fMain : Form
 		chrome.Point_0 = point_;
 		chrome.DA9C9817 = text;
 		chrome.Boolean_2 = !C5034B95.smethod_0("configGeneral").method_3("ckbShowImageInteract");
-		if (D1237D10.method_3("Unlock282"))
+		if (D1237D10.method_3("Unlock282") || D1237D10.method_3("OpenBrowser") || D1237D10.method_3("ManualFacebookLogin"))
 		{
 			chrome.Boolean_2 = false;
 		}

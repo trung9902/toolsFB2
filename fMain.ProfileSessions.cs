@@ -62,6 +62,12 @@ public partial class fMain
                     Uri current;
                     if (Uri.TryCreate(driver.Url, UriKind.Absolute, out current) && FacebookLoginAutofill.IsFacebookUrl(driver.Url))
                     {
+                        string modalStatus = autofill.DismissModalsAndAlerts(driver);
+                        if (!string.IsNullOrEmpty(modalStatus))
+                        {
+                            method_130(row, modalStatus);
+                        }
+
                         var uid = driver.Manage().Cookies.GetCookieNamed("c_user");
                         var session = driver.Manage().Cookies.GetCookieNamed("xs");
                         bool challenge = current.AbsolutePath.Contains("checkpoint") || current.AbsolutePath.Contains("two_step_verification")

@@ -291,6 +291,7 @@ internal class SetupFolder
 			(14, 'HDDangReel', 'Đăng Reel'),
 			(15, 'HDShareBai', 'Share bài');");
 			File.AppendAllText("startup_log.txt", "SQLite tables initialized successfully.\r\n");
+			NoiDungTemplateManager.EnsureDatabaseAndDefaults();
 		}
 		catch (Exception exDb)
 		{

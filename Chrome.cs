@@ -7012,6 +7012,202 @@ public class Chrome
 		return result;
 	}
 
+	private static readonly object _clipboardLock = new object();
+
+	public bool EnterPostContentWWW(string content)
+	{
+		if (string.IsNullOrEmpty(content))
+		{
+			return true;
+		}
+
+		// Normalize line endings
+		string normalized = content.Replace("\u000d", "").Trim();
+		bool filledSuccessfully = false;
+
+		// Method 1: Clipboard STA Paste with Native Ctrl+V
+		// Facebook Lexical has a native paste handler that interprets clipboard text,
+		// automatically splits on \n, generates separate <p> paragraph blocks,
+		// and preserves all 4-byte Unicode emojis, symbols, and formatting!
+		try
+		{
+			var textBoxes = ChromeDriver_0.FindElements(By.CssSelector(@"div[role=""dialog""] [role=""textbox""], div[role=""dialog""] div[contenteditable=""true""]"));
+			if (textBoxes.Count > 0)
+			{
+				IWebElement box = textBoxes[0];
+				try
+				{
+					box.Click();
+				}
+				catch
+				{
+					ChromeDriver_0.ExecuteScript("arguments[0].focus();", box);
+				}
+				F8091028(0.2);
+
+				// Clear any existing text
+				try
+				{
+					box.SendKeys(OpenQA.Selenium.Keys.Control + "a");
+					F8091028(0.1);
+				}
+				catch { }
+
+				bool setClipOk = false;
+				lock (_clipboardLock)
+				{
+					for (int r = 0; r < 5; r++)
+					{
+						try
+						{
+							if (Thread.CurrentThread.GetApartmentState() == ApartmentState.STA)
+							{
+								Clipboard.Clear();
+								Clipboard.SetDataObject(normalized, true, 5, 100);
+								setClipOk = true;
+								break;
+							}
+							else
+							{
+								Thread staThread = new Thread(() =>
+								{
+									try
+									{
+										Clipboard.Clear();
+										Clipboard.SetDataObject(normalized, true, 5, 100);
+										setClipOk = true;
+									}
+									catch { }
+								});
+								staThread.SetApartmentState(ApartmentState.STA);
+								staThread.IsBackground = true;
+								staThread.Start();
+								staThread.Join(1500);
+								if (setClipOk) break;
+							}
+						}
+						catch
+						{
+							Thread.Sleep(100);
+						}
+					}
+
+					if (setClipOk)
+					{
+						box.SendKeys(OpenQA.Selenium.Keys.Control + "v");
+						F8091028(0.6);
+					}
+				}
+
+				// Verify whether the text was pasted and whether linebreaks/paragraphs exist
+				object checkResult = ChromeDriver_0.ExecuteScript(@"
+					var box = document.querySelector('div[role=""dialog""] [role=""textbox""]') ||
+							  document.querySelector('div[role=""dialog""] div[contenteditable=""true""]');
+					if (!box) return null;
+					var t = (box.innerText || box.textContent || '').trim();
+					var pCount = box.querySelectorAll('p').length;
+					return (t.length > 0) && (pCount > 1 || t.indexOf('\n') !== -1 || !arguments[0].includes('\n'));
+				", normalized);
+
+				if (checkResult != null && checkResult is bool b && b)
+				{
+					filledSuccessfully = true;
+				}
+			}
+		}
+		catch (Exception ex)
+		{
+			Commom.smethod_49("EnterPostContentWWW Method 1 Clipboard exception: " + ex.Message);
+		}
+
+		// Method 2: If Method 1 was skipped or didn't produce multiline paragraphs,
+		// use line-by-line DOM insertion with insertParagraph
+		if (!filledSuccessfully)
+		{
+			try
+			{
+				ChromeDriver_0.ExecuteScript(@"
+					var text = arguments[0];
+					var box = document.querySelector('div[role=""dialog""] [role=""textbox""]') ||
+							  document.querySelector('div[role=""dialog""] div[contenteditable=""true""]');
+					if (!box) return;
+					box.focus();
+
+					// Select all and clear
+					try {
+						document.execCommand('selectAll', false, null);
+						document.execCommand('delete', false, null);
+					} catch(e) {}
+
+					// Try synthetic paste event first with DataTransfer
+					try {
+						var dt = new DataTransfer();
+						dt.setData('text/plain', text);
+						var pasteEvt = new ClipboardEvent('paste', { clipboardData: dt, bubbles: true, cancelable: true });
+						box.dispatchEvent(pasteEvt);
+					} catch(e) {}
+
+					var currentText = (box.innerText || box.textContent || '').trim();
+					if (currentText.indexOf('\n') === -1 && text.indexOf('\n') !== -1) {
+						// Synthetic paste did not produce newlines, perform line-by-line paragraph insertion
+						try {
+							document.execCommand('selectAll', false, null);
+							document.execCommand('delete', false, null);
+						} catch(e) {}
+
+						var lines = text.split('\n');
+						for (var i = 0; i < lines.length; i++) {
+							if (i > 0) {
+								var paraOk = false;
+								try {
+									paraOk = document.execCommand('insertParagraph', false, null);
+								} catch(e) {}
+								if (!paraOk) {
+									try {
+										box.dispatchEvent(new InputEvent('beforeinput', {
+											inputType: 'insertParagraph',
+											bubbles: true,
+											cancelable: true
+										}));
+									} catch(e) {}
+								}
+							}
+							var line = lines[i];
+							if (line && line.length > 0) {
+								try {
+									document.execCommand('insertText', false, line);
+								} catch(e) {}
+							}
+						}
+					}
+					box.dispatchEvent(new Event('input', { bubbles: true }));
+					box.dispatchEvent(new Event('change', { bubbles: true }));
+				", normalized);
+				F8091028(0.8);
+			}
+			catch (Exception ex)
+			{
+				Commom.smethod_49("EnterPostContentWWW Method 2 DOM line-by-line exception: " + ex.Message);
+			}
+		}
+
+		// Final sanity check & dispatch change events
+		try
+		{
+			ChromeDriver_0.ExecuteScript(@"
+				var box = document.querySelector('div[role=""dialog""] [role=""textbox""]') ||
+						  document.querySelector('div[role=""dialog""] div[contenteditable=""true""]');
+				if (box) {
+					box.dispatchEvent(new Event('input', { bubbles: true }));
+					box.dispatchEvent(new Event('change', { bubbles: true }));
+				}
+			");
+		}
+		catch { }
+
+		return true;
+	}
+
 	public string ExecuteDangBaiWWW(int typeObject, string link, string content, bool isUseBackground = false, List<string> images = null)
 	{
 		if (ChromeDriver_0 == null || CD930D04() || E184CD03())
@@ -7232,42 +7428,7 @@ public class Chrome
 			// 4. Input Post Text
 			if (!string.IsNullOrEmpty(content))
 			{
-				try
-				{
-					var textBoxes = ChromeDriver_0.FindElements(By.CssSelector(@"div[role=""dialog""] [role=""textbox""], div[role=""dialog""] div[contenteditable=""true""]"));
-					if (textBoxes.Count > 0)
-					{
-						OpenQA.Selenium.Interactions.Actions actions = new OpenQA.Selenium.Interactions.Actions(ChromeDriver_0);
-						actions.MoveToElement(textBoxes[0]).Click().Perform();
-					}
-				}
-				catch { }
-
-				ChromeDriver_0.ExecuteScript(@"
-					var text = arguments[0];
-					var box = document.querySelector('div[role=""dialog""] [role=""textbox""]') ||
-							  document.querySelector('div[role=""dialog""] div[contenteditable=""true""]');
-					if (box) {
-						box.focus();
-						try {
-							document.execCommand('selectAll', false, null);
-							document.execCommand('insertText', false, text);
-							box.dispatchEvent(new Event('input', { bubbles: true }));
-							box.dispatchEvent(new Event('change', { bubbles: true }));
-						} catch(e) {}
-					}
-				", content);
-				F8091028(1.0);
-
-				object textCheck = ChromeDriver_0.ExecuteScript(@"
-					var box = document.querySelector('div[role=""dialog""] [role=""textbox""]') ||
-							  document.querySelector('div[role=""dialog""] div[contenteditable=""true""]');
-					return box ? (box.innerText || box.textContent || '').trim() : '';
-				");
-				if (textCheck == null || string.IsNullOrWhiteSpace(textCheck.ToString()))
-				{
-					AE3408BC(@"div[role=""dialog""] [role=""textbox""]", content);
-				}
+				EnterPostContentWWW(content);
 			}
 
 			F8091028(1.5);

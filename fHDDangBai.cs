@@ -210,6 +210,10 @@ public class fHDDangBai : Form
 
 	internal Button button2;
 
+	internal Button btnQuanLyNoiDung;
+
+	internal Button btnSoanThaoTo;
+
 	public static bool Boolean_0
 	{
 		[CompilerGenerated]
@@ -498,6 +502,37 @@ public class fHDDangBai : Form
 		Commom.A9BCAF05(DEABC818, lblNoiDung, EB96C086.SelectedIndex);
 	}
 
+	private void btnQuanLyNoiDung_Click(object sender, EventArgs e)
+	{
+		fQuanLyNoiDung f = new fQuanLyNoiDung();
+		if (f.ShowDialog() == DialogResult.OK)
+		{
+			if (!string.IsNullOrEmpty(f.ResultContent))
+			{
+				DEABC818.Text = f.ResultContent;
+				if (f.ResultIsMultiPost)
+				{
+					EB96C086.SelectedIndex = 1;
+				}
+				Commom.A9BCAF05(DEABC818, lblNoiDung, EB96C086.SelectedIndex);
+			}
+		}
+	}
+
+	private void btnSoanThaoTo_Click(object sender, EventArgs e)
+	{
+		fSoanThaoNoiDung f = new fSoanThaoNoiDung(DEABC818.Text, EB96C086.SelectedIndex);
+		if (f.ShowDialog() == DialogResult.OK)
+		{
+			DEABC818.Text = f.Content;
+			if (f.IsMultiPost)
+			{
+				EB96C086.SelectedIndex = 1;
+			}
+			Commom.A9BCAF05(DEABC818, lblNoiDung, EB96C086.SelectedIndex);
+		}
+	}
+
 	private void DB0CEABF(object sender, EventArgs e)
 	{
 		plDangBaiLenNhom.Enabled = ckbDangBaiLenNhom.Checked;
@@ -695,6 +730,8 @@ public class fHDDangBai : Form
 		D01FA418 = new System.Windows.Forms.Label();
 		EB96C086 = new System.Windows.Forms.ComboBox();
 		C30A7833 = new System.Windows.Forms.Button();
+		btnQuanLyNoiDung = new System.Windows.Forms.Button();
+		btnSoanThaoTo = new System.Windows.Forms.Button();
 		tabCommentAI = new System.Windows.Forms.TabPage();
 		btnPrompt = new System.Windows.Forms.Button();
 		cbbPrompt = new System.Windows.Forms.ComboBox();
@@ -1020,6 +1057,8 @@ public class fHDDangBai : Form
 		tabCommentText.Controls.Add(D01FA418);
 		tabCommentText.Controls.Add(EB96C086);
 		tabCommentText.Controls.Add(C30A7833);
+		tabCommentText.Controls.Add(btnQuanLyNoiDung);
+		tabCommentText.Controls.Add(btnSoanThaoTo);
 		tabCommentText.Location = new System.Drawing.Point(4, 4);
 		tabCommentText.Name = "tabCommentText";
 		tabCommentText.Padding = new System.Windows.Forms.Padding(3);
@@ -1033,8 +1072,9 @@ public class fHDDangBai : Form
 		DEABC818.Size = new System.Drawing.Size(295, 152);
 		DEABC818.TabIndex = 180;
 		DEABC818.Text = "";
-		DEABC818.WordWrap = false;
+		DEABC818.WordWrap = true;
 		DEABC818.TextChanged += new System.EventHandler(DEABC818_TextChanged);
+		DEABC818.DoubleClick += new System.EventHandler(btnSoanThaoTo_Click);
 		ckbXoaNoiDung.Anchor = System.Windows.Forms.AnchorStyles.Bottom;
 		ckbXoaNoiDung.AutoSize = true;
 		ckbXoaNoiDung.Cursor = System.Windows.Forms.Cursors.Hand;
@@ -1070,6 +1110,34 @@ public class fHDDangBai : Form
 		C30A7833.Text = "?";
 		C30A7833.UseVisualStyleBackColor = true;
 		C30A7833.Click += new System.EventHandler(C30A7833_Click);
+		btnQuanLyNoiDung.Anchor = System.Windows.Forms.AnchorStyles.Bottom;
+		btnQuanLyNoiDung.BackColor = System.Drawing.Color.FromArgb(53, 120, 229);
+		btnQuanLyNoiDung.Cursor = System.Windows.Forms.Cursors.Hand;
+		btnQuanLyNoiDung.FlatAppearance.BorderSize = 0;
+		btnQuanLyNoiDung.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+		btnQuanLyNoiDung.Font = new System.Drawing.Font("Tahoma", 9f, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, 0);
+		btnQuanLyNoiDung.ForeColor = System.Drawing.Color.White;
+		btnQuanLyNoiDung.Location = new System.Drawing.Point(8, 214);
+		btnQuanLyNoiDung.Name = "btnQuanLyNoiDung";
+		btnQuanLyNoiDung.Size = new System.Drawing.Size(142, 30);
+		btnQuanLyNoiDung.TabIndex = 186;
+		btnQuanLyNoiDung.Text = "📋 Mẫu nội dung";
+		btnQuanLyNoiDung.UseVisualStyleBackColor = false;
+		btnQuanLyNoiDung.Click += new System.EventHandler(btnQuanLyNoiDung_Click);
+		btnSoanThaoTo.Anchor = System.Windows.Forms.AnchorStyles.Bottom;
+		btnSoanThaoTo.BackColor = System.Drawing.Color.FromArgb(240, 240, 240);
+		btnSoanThaoTo.Cursor = System.Windows.Forms.Cursors.Hand;
+		btnSoanThaoTo.FlatAppearance.BorderColor = System.Drawing.Color.Silver;
+		btnSoanThaoTo.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+		btnSoanThaoTo.Font = new System.Drawing.Font("Tahoma", 9f, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, 0);
+		btnSoanThaoTo.ForeColor = System.Drawing.Color.Black;
+		btnSoanThaoTo.Location = new System.Drawing.Point(155, 214);
+		btnSoanThaoTo.Name = "btnSoanThaoTo";
+		btnSoanThaoTo.Size = new System.Drawing.Size(147, 30);
+		btnSoanThaoTo.TabIndex = 187;
+		btnSoanThaoTo.Text = "🔍 Mở rộng";
+		btnSoanThaoTo.UseVisualStyleBackColor = false;
+		btnSoanThaoTo.Click += new System.EventHandler(btnSoanThaoTo_Click);
 		tabCommentAI.Controls.Add(btnPrompt);
 		tabCommentAI.Controls.Add(cbbPrompt);
 		tabCommentAI.Controls.Add(label7);

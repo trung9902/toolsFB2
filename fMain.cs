@@ -13054,6 +13054,8 @@ public partial class fMain : Form
 			}
 			if (dictionary_20[string_2].Count == 0)
 			{
+				method_130(int_3, string_1 + Language.GetValue("Không tìm thấy ảnh tại: ") + string_5);
+				Commom.smethod_52(3.0);
 				goto IL_0d88;
 			}
 		}

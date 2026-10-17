@@ -1757,11 +1757,53 @@ public class Commom
 
     internal static List<string> smethod_76(string string_1)
     {
-        if (Directory.Exists(string_1))
+        List<string> list = new List<string>();
+        if (string.IsNullOrWhiteSpace(string_1))
         {
-            return Directory.GetFiles(string_1).ToList();
+            return list;
         }
-        return new List<string>();
+        string_1 = string_1.Trim().Trim('\"', '\'');
+        try
+        {
+            string[] validExts = new string[] { ".jpg", ".jpeg", ".png", ".gif", ".bmp", ".webp" };
+            if (File.Exists(string_1))
+            {
+                if (validExts.Contains(Path.GetExtension(string_1).ToLower()))
+                {
+                    list.Add(string_1);
+                    return list;
+                }
+            }
+            if (Directory.Exists(string_1))
+            {
+                var files = Directory.GetFiles(string_1)
+                    .Where(f => validExts.Contains(Path.GetExtension(f).ToLower()))
+                    .ToList();
+                if (files.Count > 0) return files;
+                return Directory.GetFiles(string_1).ToList();
+            }
+            // Smart typo/prefix recovery in parent directory
+            string parent = Path.GetDirectoryName(string_1);
+            if (!string.IsNullOrEmpty(parent) && Directory.Exists(parent))
+            {
+                string targetName = Path.GetFileName(string_1).ToLower();
+                foreach (var dir in Directory.GetDirectories(parent))
+                {
+                    string dirName = Path.GetFileName(dir).ToLower();
+                    if (dirName.StartsWith(targetName) || targetName.StartsWith(dirName) || (targetName.StartsWith("i") && dirName.Contains("image")))
+                    {
+                        var files = Directory.GetFiles(dir)
+                            .Where(f => validExts.Contains(Path.GetExtension(f).ToLower()))
+                            .ToList();
+                        if (files.Count > 0) return files;
+                    }
+                }
+            }
+        }
+        catch
+        {
+        }
+        return list;
     }
 
     internal static void CE2E5B3B(string D6BE2B8B)

@@ -645,8 +645,11 @@ public class fHDDangBai : Form
 
 	private void button2_Click(object sender, EventArgs e)
 	{
-		D3247C16.Height = 111;
-		(sender as Button).Visible = false;
+		string text = Commom.smethod_96();
+		if (!string.IsNullOrEmpty(text))
+		{
+			txtPathAnh.Text = text;
+		}
 	}
 
 	protected override void Dispose(bool AE841EA1)
@@ -1137,7 +1140,7 @@ public class fHDDangBai : Form
 		D3247C16.Controls.Add(A90CC304);
 		D3247C16.Location = new System.Drawing.Point(26, 360);
 		D3247C16.Name = "plAnh";
-		D3247C16.Size = new System.Drawing.Size(307, 83);
+		D3247C16.Size = new System.Drawing.Size(307, 111);
 		D3247C16.TabIndex = 69;
 		D3247C16.Paint += new System.Windows.Forms.PaintEventHandler(D3247C16_Paint);
 		plNotUseAvatar.Controls.Add(button2);
@@ -1150,22 +1153,25 @@ public class fHDDangBai : Form
 		plNotUseAvatar.Controls.Add(label2);
 		plNotUseAvatar.Location = new System.Drawing.Point(-1, -1);
 		plNotUseAvatar.Name = "plNotUseAvatar";
-		plNotUseAvatar.Size = new System.Drawing.Size(307, 81);
+		plNotUseAvatar.Size = new System.Drawing.Size(307, 111);
 		plNotUseAvatar.TabIndex = 34;
 		button2.Anchor = System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right;
-		button2.BackgroundImage = Class155.Bitmap_94;
+		button2.BackgroundImage = null;
 		button2.Cursor = System.Windows.Forms.Cursors.Hand;
 		button2.FlatAppearance.BorderColor = System.Drawing.Color.Silver;
 		button2.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-		button2.Location = new System.Drawing.Point(282, 0);
+		button2.Location = new System.Drawing.Point(240, 4);
 		button2.Name = "button2";
-		button2.Size = new System.Drawing.Size(25, 25);
+		button2.Size = new System.Drawing.Size(62, 25);
 		button2.TabIndex = 194;
+		button2.Text = "Chọn";
+		button2.UseVisualStyleBackColor = true;
 		button2.Click += new System.EventHandler(button2_Click);
 		txtPathAnh.Location = new System.Drawing.Point(83, 5);
 		txtPathAnh.Name = "txtPathAnh";
-		txtPathAnh.Size = new System.Drawing.Size(187, 23);
+		txtPathAnh.Size = new System.Drawing.Size(152, 23);
 		txtPathAnh.TabIndex = 1;
+		txtPathAnh.DoubleClick += new System.EventHandler(button2_Click);
 		DB14C636.AutoSize = true;
 		DB14C636.Location = new System.Drawing.Point(4, 8);
 		DB14C636.Name = "label3";
@@ -1191,7 +1197,7 @@ public class fHDDangBai : Form
 		label10.Name = "label10";
 		label10.Size = new System.Drawing.Size(29, 16);
 		label10.TabIndex = 0;
-		label10.Text = ">";
+		label10.Text = "-";
 		label10.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
 		nudSoLuongAnhTo.Location = new System.Drawing.Point(161, 33);
 		nudSoLuongAnhTo.Maximum = new decimal(new int[4] { 99999, 0, 0, 0 });

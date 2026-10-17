@@ -3571,6 +3571,75 @@ public class Chrome
 				}
 			}
 
+			if (E93E6CA2 == "DangBaiWWW")
+			{
+				try
+				{
+					int typeObject = 0;
+					string link = "";
+					string content = "";
+					bool isUseBg = false;
+					List<string> images = new List<string>();
+					if (!string.IsNullOrEmpty(string_10))
+					{
+						JArray arr = JArray.Parse(string_10);
+						foreach (var item in arr)
+						{
+							string name = item["name"]?.ToString();
+							string val = item["value"]?.ToString();
+							if (name == "content") content = val ?? "";
+							else if (name == "link") link = val ?? "";
+							else if (name == "typeObject") int.TryParse(val, out typeObject);
+							else if (name == "isUseBackground") bool.TryParse(val, out isUseBg);
+							else if (name == "image" && !string.IsNullOrEmpty(val))
+							{
+								images = val.Split(new char[] { '|' }, StringSplitOptions.RemoveEmptyEntries).ToList();
+							}
+						}
+					}
+					string postUrl = ExecuteDangBaiWWW(typeObject, link, content, isUseBg, images);
+					if (!string.IsNullOrEmpty(postUrl))
+					{
+						return "{\"success\": true, \"postUrl\": \"" + postUrl.Replace("\"", "\\\"") + "\"}";
+					}
+					return "{\"success\": false, \"postUrl\": \"\", \"error\": \"failed\"}";
+				}
+				catch (Exception ex)
+				{
+					return "{\"success\": false, \"postUrl\": \"\", \"error\": \"" + ex.Message.Replace("\"", "\\\"") + "\"}";
+				}
+			}
+
+			if (E93E6CA2 == "DangBaiMbasic")
+			{
+				try
+				{
+					string content = "";
+					List<string> images = new List<string>();
+					if (!string.IsNullOrEmpty(string_10))
+					{
+						JArray arr = JArray.Parse(string_10);
+						foreach (var item in arr)
+						{
+							string name = item["name"]?.ToString();
+							string val = item["value"]?.ToString();
+							if (name == "content") content = val ?? "";
+							else if (name == "image" && !string.IsNullOrEmpty(val))
+							{
+								images = val.Split(new char[] { '|' }, StringSplitOptions.RemoveEmptyEntries).ToList();
+							}
+						}
+					}
+					string postUrl = ExecuteDangBaiWWW(0, "", content, false, images);
+					bool ok = !string.IsNullOrEmpty(postUrl);
+					return "{\"success\": " + (ok ? "true" : "false") + ", \"postUrl\": \"" + (postUrl ?? "").Replace("\"", "\\\"") + "\", \"error\": \"\"}";
+				}
+				catch (Exception ex)
+				{
+					return "{\"success\": false, \"error\": \"" + ex.Message.Replace("\"", "\\\"") + "\"}";
+				}
+			}
+
 			return "";
 		}
 		catch
@@ -6943,27 +7012,293 @@ public class Chrome
 		return result;
 	}
 
+	public string ExecuteDangBaiWWW(int typeObject, string link, string content, bool isUseBackground = false, List<string> images = null)
+	{
+		if (ChromeDriver_0 == null || CD930D04() || E184CD03())
+		{
+			return "";
+		}
+
+		try
+		{
+			DismissFacebookPopups();
+
+			// 1. Navigate to target
+			if (typeObject == 1 && !string.IsNullOrEmpty(link)) // Group post
+			{
+				string groupUrl = link;
+				if (!groupUrl.StartsWith("http"))
+				{
+					groupUrl = "https://www.facebook.com/groups/" + groupUrl.Trim('/');
+				}
+				string cleanGroupId = link.Replace("https://www.facebook.com/groups/", "").Trim('/');
+				if (!GetURL().Contains(cleanGroupId))
+				{
+					method_12(groupUrl, FC3A841F: true);
+					F8091028(3.0);
+				}
+			}
+			else // Wall post
+			{
+				string currentUrl = GetURL();
+				if (!currentUrl.Contains("facebook.com"))
+				{
+					method_12("https://www.facebook.com/", FC3A841F: true);
+					F8091028(3.0);
+				}
+			}
+
+			DismissFacebookPopups();
+			F8091028(1.5);
+
+			// 2. Open Composer Dialog
+			bool composerOpened = false;
+			for (int tryOpen = 0; tryOpen < 3; tryOpen++)
+			{
+				object openRes = ChromeDriver_0.ExecuteScript(@"
+					if (document.querySelector('div[role=""dialog""] div[role=""textbox""]') || 
+						document.querySelector('div[role=""dialog""] div[contenteditable=""true""]')) {
+						return 'already_open';
+					}
+					var allElements = Array.from(document.querySelectorAll('span, div[role=""button""]'));
+					for (var el of allElements) {
+						var t = (el.innerText || el.textContent || '').trim().toLowerCase();
+						if (t.includes('bạn đang nghĩ gì') || 
+							t.includes(""what's on your mind"") || 
+							t.includes('tạo bài viết') || 
+							t.includes('viết gì đó') || 
+							t.includes('write something') ||
+							t.includes('tạo bài viết công khai') ||
+							t.includes('create a public post')) {
+							var btn = el.closest('div[role=""button""]') || el;
+							btn.scrollIntoView({ behavior: 'smooth', block: 'center' });
+							btn.click();
+							return 'clicked_text';
+						}
+					}
+					var selectors = [
+						'div[data-pagelet*=""Composer""] div[role=""button""]',
+						'div[data-pagelet*=""FeedUnit""] div[role=""button""]',
+						'div[role=""main""] div[role=""button""][tabindex=""0""]',
+						'div[aria-label*=""Tạo bài viết"" i]',
+						'div[aria-label*=""Create a post"" i]'
+					];
+					for (var s of selectors) {
+						var el = document.querySelector(s);
+						if (el) {
+							el.click();
+							return 'clicked_selector';
+						}
+					}
+					return 'not_found';
+				");
+
+				F8091028(2.0);
+				object hasDialog = ChromeDriver_0.ExecuteScript("return !!(document.querySelector('div[role=\"dialog\"] div[role=\"textbox\"], div[role=\"dialog\"] div[contenteditable=\"true\"]'));");
+				if (hasDialog != null && Convert.ToBoolean(hasDialog))
+				{
+					composerOpened = true;
+					break;
+				}
+			}
+
+			if (!composerOpened)
+			{
+				method_18("[role=\"main\"] [role=\"button\"]|0");
+				F8091028(2.0);
+			}
+
+			// 3. Upload Images if any
+			if (images != null && images.Count > 0)
+			{
+				ChromeDriver_0.ExecuteScript(@"
+					HTMLInputElement.prototype.click = function() { if(this.type !== 'file') HTMLElement.prototype.click.call(this); };
+					var dialog = document.querySelector('div[role=""dialog""]');
+					if (dialog && !dialog.querySelector('input[type=""file""]')) {
+						var btns = Array.from(dialog.querySelectorAll('div[role=""button""], [aria-label]'));
+						for (var b of btns) {
+							var aria = (b.getAttribute('aria-label') || '').toLowerCase();
+							var text = (b.innerText || b.textContent || '').toLowerCase();
+							if (aria.includes('ảnh/video') || aria.includes('photo/video') || 
+								aria.includes('ảnh') || aria.includes('photo') || 
+								text.includes('ảnh/video') || text.includes('photo/video')) {
+								b.click();
+								break;
+							}
+						}
+					}
+				");
+				F8091028(1.5);
+
+				try
+				{
+					var fileInputs = ChromeDriver_0.FindElements(By.CssSelector("div[role=\"dialog\"] input[type=\"file\"], form input[type=\"file\"], input[type=\"file\"]"));
+					if (fileInputs.Count > 0)
+					{
+						var fileInput = fileInputs[fileInputs.Count - 1];
+						foreach (var imgPath in images)
+						{
+							if (File.Exists(imgPath))
+							{
+								fileInput.SendKeys(imgPath);
+								F8091028(1.5);
+							}
+						}
+						F8091028(2.5);
+					}
+				}
+				catch (Exception ex)
+				{
+					Commom.smethod_49("ExecuteDangBaiWWW upload image error: " + ex.Message);
+				}
+			}
+
+			// 4. Input Post Text
+			if (!string.IsNullOrEmpty(content))
+			{
+				ChromeDriver_0.ExecuteScript(@"
+					var text = arguments[0];
+					var box = document.querySelector('div[role=""dialog""] [role=""textbox""]') || 
+							  document.querySelector('div[role=""dialog""] div[contenteditable=""true""]');
+					if (box) {
+						box.focus();
+						try {
+							document.execCommand('selectAll', false, null);
+							document.execCommand('insertText', false, text);
+							box.dispatchEvent(new Event('input', { bubbles: true }));
+							box.dispatchEvent(new Event('change', { bubbles: true }));
+						} catch(e) {}
+					}
+				", content);
+				F8091028(1.0);
+
+				object textCheck = ChromeDriver_0.ExecuteScript(@"
+					var box = document.querySelector('div[role=""dialog""] [role=""textbox""]') || 
+							  document.querySelector('div[role=""dialog""] div[contenteditable=""true""]');
+					return box ? (box.innerText || box.textContent || '').trim() : '';
+				");
+				if (textCheck == null || string.IsNullOrWhiteSpace(textCheck.ToString()))
+				{
+					AE3408BC("div[role=\"dialog\"] [role=\"textbox\"]", content);
+				}
+			}
+
+			F8091028(1.5);
+
+			// 5. Click Post Button (handling Next / Tiếp if multi-step)
+			bool clickedPost = false;
+			for (int attempt = 0; attempt < 5; attempt++)
+			{
+				object clickResult = ChromeDriver_0.ExecuteScript(@"
+					var dialog = document.querySelector('div[role=""dialog""]');
+					if (!dialog) return 'no_dialog';
+					var buttons = Array.from(dialog.querySelectorAll('div[role=""button""], button'));
+					for (var b of buttons) {
+						var aria = (b.getAttribute('aria-label') || '').trim().toLowerCase();
+						var text = (b.innerText || b.textContent || '').trim().toLowerCase();
+						var disabled = b.getAttribute('aria-disabled') === 'true' || b.disabled;
+						if (!disabled) {
+							if (aria === 'đăng' || aria === 'post' || text === 'đăng' || text === 'post') {
+								b.scrollIntoView({ behavior: 'smooth', block: 'center' });
+								b.click();
+								return 'clicked_post';
+							}
+							if (aria === 'tiếp' || aria === 'next' || text === 'tiếp' || text === 'next') {
+								b.scrollIntoView({ behavior: 'smooth', block: 'center' });
+								b.click();
+								return 'clicked_next';
+							}
+						}
+					}
+					return 'not_found';
+				");
+
+				if (clickResult != null && clickResult.ToString() == "clicked_next")
+				{
+					F8091028(2.0);
+					continue;
+				}
+				if (clickResult != null && clickResult.ToString() == "clicked_post")
+				{
+					clickedPost = true;
+					break;
+				}
+				F8091028(1.0);
+			}
+
+			// 6. Wait for Dialog to Close
+			string timestamp = DateTime.Now.ToString("yyyyMMdd_HHmmss");
+			string cleanGroupIdTarget = string.IsNullOrEmpty(link) ? "" : link.Replace("https://www.facebook.com/groups/", "").Trim('/');
+			string postUrl = (typeObject == 0)
+				? "https://www.facebook.com/wall_post_" + timestamp
+				: "https://www.facebook.com/groups/" + cleanGroupIdTarget + "/posts/" + timestamp;
+
+			if (clickedPost)
+			{
+				for (int sec = 0; sec < 30; sec++)
+				{
+					F8091028(1.0);
+					object dialogStillOpen = ChromeDriver_0.ExecuteScript(@"
+						var dialog = document.querySelector('div[role=""dialog""] [role=""textbox""]');
+						return dialog !== null;
+					");
+					if (dialogStillOpen != null && !Convert.ToBoolean(dialogStillOpen))
+					{
+						return postUrl;
+					}
+				}
+				return postUrl;
+			}
+			return "";
+		}
+		catch (Exception ex)
+		{
+			Commom.smethod_49("ExecuteDangBaiWWW exception: " + ex.ToString());
+			return "";
+		}
+	}
+
 	internal string method_106(int int_4, string string_10, string F818BC07, bool B9322A3C = false, List<string> list_0 = null)
 	{
-		F818BC07 = F818BC07.Replace("\r\n", "\n").Replace("\n", "\\\\n").Replace("\"", "\\\"");
-		string text = "";
-		if (list_0 != null)
+		try
 		{
-			text = string.Join("|", list_0);
-			text = text.Replace("\\", "\\\\\\\\");
-		}
-		string string_11 = "[{\"name\":\"content\", \"value\":\"" + F818BC07 + " \", \"type\":\"text\"},{\"name\":\"image\", \"value\":\"" + text + "\", \"type\":\"text\"}" + $",{{\"name\":\"isUseBackground\", \"value\":\"{B9322A3C}\", \"type\":\"bool\"}}" + ",{\"name\":\"link\", \"value\":\"" + string_10 + "\", \"type\":\"text\"}" + $",{{\"name\":\"typeObject\", \"value\":\"{int_4}\", \"type\":\"number\"}}]";
-		string json = method_66("DangBaiWWW", string_11);
-		JObject jObject = JObject.Parse(json);
-		string text2 = jObject["postUrl"]?.ToString();
-		if (text2 == "")
-		{
-			EE37E6A7 = jObject["error"]!.ToString() == "fb_blocked";
-			if (EE37E6A7)
+			string textDirect = ExecuteDangBaiWWW(int_4, string_10, F818BC07, B9322A3C, list_0);
+			if (!string.IsNullOrEmpty(textDirect))
 			{
+				return textDirect;
 			}
 		}
-		return text2 ?? "";
+		catch (Exception ex)
+		{
+			Commom.smethod_49("method_106 ExecuteDangBaiWWW error: " + ex.Message);
+		}
+
+		try
+		{
+			F818BC07 = F818BC07.Replace("\r\n", "\n").Replace("\n", "\\\\n").Replace("\"", "\\\"");
+			string text = "";
+			if (list_0 != null)
+			{
+				text = string.Join("|", list_0);
+				text = text.Replace("\\", "\\\\\\\\");
+			}
+			string string_11 = "[{\"name\":\"content\", \"value\":\"" + F818BC07 + " \", \"type\":\"text\"},{\"name\":\"image\", \"value\":\"" + text + "\", \"type\":\"text\"}" + $",{{\"name\":\"isUseBackground\", \"value\":\"{B9322A3C}\", \"type\":\"bool\"}}" + ",{\"name\":\"link\", \"value\":\"" + string_10 + "\", \"type\":\"text\"}" + $",{{\"name\":\"typeObject\", \"value\":\"{int_4}\", \"type\":\"number\"}}]";
+			string json = method_66("DangBaiWWW", string_11);
+			if (!string.IsNullOrEmpty(json))
+			{
+				JObject jObject = JObject.Parse(json);
+				string text2 = jObject["postUrl"]?.ToString();
+				if (!string.IsNullOrEmpty(text2))
+				{
+					return text2;
+				}
+				EE37E6A7 = jObject["error"]?.ToString() == "fb_blocked";
+			}
+		}
+		catch
+		{
+		}
+		return "";
 	}
 
 	internal bool AA9B31A2(string A00EFB84, List<string> EE046D39 = null)

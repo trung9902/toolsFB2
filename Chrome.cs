@@ -3555,14 +3555,7 @@ public class Chrome
 				}
 			}
 
-			string res1 = FacebookActionsHub.Execute(this, E93E6CA2, string_10);
-			if (!string.IsNullOrEmpty(res1)) return res1;
-
-			string res2 = FacebookGroupFriendHub.Execute(this, E93E6CA2, string_10);
-			if (!string.IsNullOrEmpty(res2)) return res2;
-
-			string res3 = AccountsCenterHub.Execute(this, E93E6CA2, string_10);
-			if (!string.IsNullOrEmpty(res3)) return res3;
+			// Hub dispatchers are handled below with JSON wrapping (lines 3693+)
 
 			if (E93E6CA2 == "CheckFbBlock")
 			{

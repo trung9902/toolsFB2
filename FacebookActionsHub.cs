@@ -1437,8 +1437,6 @@ public static class FacebookActionsHub
             "div[aria-label='Thích']",
             "[role='button'][aria-label*='React']",
             "[role='button'][aria-label*='Bày tỏ cảm xúc']",
-            "[role='button'][aria-label*='Bỏ thích']",
-            "[role='button'][aria-label*='Remove Like']",
             "[role='button'][aria-label*='Yêu thích']",
             "[role='button'][aria-label*='Thương thương']",
             "[role='button'][aria-label*='Haha']",
@@ -1457,6 +1455,10 @@ public static class FacebookActionsHub
                     var b = buttons[i];
                     var aria = (b.getAttribute('aria-label') || '').toLowerCase();
                     var txt = (b.innerText || '').trim().toLowerCase();
+                    if (aria.includes('bỏ thích') || aria.includes('remove like') || aria.includes('unlike') ||
+                        txt.includes('bỏ thích') || txt.includes('remove like') || txt.includes('unlike')) {
+                        continue; // Không bấm Bỏ thích
+                    }
                     if (aria === 'like' || aria === 'thích' || txt === 'like' || txt === 'thích' 
                         || aria.indexOf('thích') !== -1 || aria.indexOf('like') !== -1) {
                         return b;

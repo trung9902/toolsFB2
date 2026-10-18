@@ -7476,66 +7476,21 @@ public partial class fMain : Form
 							string_1 = "Fail (Empty Image)";
 							break;
 						}
-						if (num2 == 1 || num2 == 3)
+						// Luồng hiện đại Comet WWW qua AccountsCenterHub
+						try
 						{
-							if (num2 == 3 && flag2 && F50C9484.D7A424AE("#profile_cover_photo_container>a"))
+							string upResult = AccountsCenterHub.Execute(F50C9484, "UpCoverWWW", "{\"image\": \"" + text2.Replace("\\", "\\\\").Replace("\"", "\\\"") + "\"}");
+							bool isUpOk = !string.IsNullOrEmpty(upResult) && upResult.Contains("\"success\":true");
+							string_1 = isUpOk ? "Success" : "Fail";
+							if (isUpOk && flag)
 							{
-								string_1 = "Success";
-								break;
+								Commom.E10A40B6(text2);
 							}
-							bool flag5 = F50C9484.F30671BA("", text2);
-							string_1 = (flag5 ? "Success" : "Fail");
-							break;
 						}
-						int tickCount = Environment.TickCount;
-						do
+						catch
 						{
-							string text4 = F50C9484.method_15(0.0, new List<string> { "[data-sigil=\"timeline-cover\"] [data-store*=\"\\\\\\\\/profile\\\\\\\\/cover\\\\\\\\/choose_photo\"]" });
-							string text5 = text4;
-							string text6 = text5;
-							if (text6 == "[data-sigil=\"timeline-cover\"] [data-store*=\"\\\\\\\\/profile\\\\\\\\/cover\\\\\\\\/choose_photo\"]")
-							{
-								if (F50C9484.D7A424AE("[href^=\"/timeline/cover/dialog/\"]"))
-								{
-									F50C9484.method_21("[href^=\"/timeline/cover/dialog/\"]");
-								}
-								else if (F50C9484.D7A424AE("#nuxPicFileInput"))
-								{
-									text4 = "#nuxPicFileInput_preview";
-									if (!F50C9484.B9BE8807(text4, "style").Contains("blob"))
-									{
-										F50C9484.method_24("#nuxPicFileInput", text2);
-										F50C9484.F8091028(2.0);
-									}
-									else
-									{
-										text4 = "#nuxUploadPhotoButton button";
-										F50C9484.method_21(text4);
-										if (F50C9484.method_33(text4, 60))
-										{
-											F50C9484.F8091028(2.0);
-											string_1 = "Success";
-											if (flag)
-											{
-												Commom.E10A40B6(text2);
-											}
-											break;
-										}
-									}
-								}
-								else
-								{
-									if (flag2 && F50C9484.D7A424AE("[data-sigil=\"cover-photo\"]>a"))
-									{
-										string_1 = "Success";
-										break;
-									}
-									F50C9484.method_21(text4);
-								}
-							}
-							F50C9484.F8091028(2.0);
+							string_1 = "Fail";
 						}
-						while (Environment.TickCount - tickCount < 300000);
 						break;
 					}
 				}
@@ -11705,27 +11660,18 @@ public partial class fMain : Form
 
 	private int method_61(int E286DC1D, string D81077BE, Chrome chrome_0, GClass4 gclass4_0, string EA06CA8E)
 	{
-		int result = 1;
 		List<string> list = gclass4_0.method_1("txtTenPhu");
+		if (list == null || list.Count == 0) return 1;
+		string nickname = list[Base.rd.Next(0, list.Count)];
 		try
 		{
-			chrome_0.method_12("https://m.facebook.com/profile/edit/info/nicknames");
-			chrome_0.method_45(2, 3);
-			if (chrome_0.D7A424AE("[name=\"text\"]", 10.0))
-			{
-				chrome_0.method_22("[name=\"text\"]", list[Base.rd.Next(0, list.Count)]);
-				chrome_0.F8091028(1.0);
-				chrome_0.method_18("[data-sigil=\"profile-card edit-info-card\"] [data-sigil=\"touchable\"]");
-				chrome_0.F8091028(1.0);
-				chrome_0.method_18("[type=\"submit\"]");
-			}
+			bool ok = ProfileInfoHub.UpdateNickname(chrome_0, nickname);
+			return ok ? 1 : 0;
 		}
 		catch
 		{
-			result = 1;
-			return 1;
+			return 0;
 		}
-		return result;
 	}
 
 	private int method_62(int A7092A16, string string_1, Chrome chrome_0, GClass4 gclass4_0, string string_2)
@@ -16869,13 +16815,13 @@ public partial class fMain : Form
 				switch (num9)
 				{
 				case 1:
-					text3 = ((!flag8) ? chrome_0.method_15(0.0, new List<string> { "//div[@role='feed']//div[@role='article']", "//div[@role='main']//video/ancestor::div[@role='article']", "//video/ancestor::div[contains(@class,'x1yztbdb')]", "//*[@aria-posinset]", "//*[@role=\"complementary\"]", "//*[@id=\"watch_feed\"]/div/div[last()]/div[last()]/div/div/div" }) : "//*[@role=\"feed\"]//*[@role=\"article\"][.//span[@style=\"display: flex;\"]]");
+					text3 = ((!flag8) ? chrome_0.method_15(4.0, new List<string> { "//div[@role='feed']//div[@role='article']", "//div[@role='main']//video/ancestor::div[@role='article']", "//video/ancestor::div[contains(@class,'x1yztbdb')]", "//*[@aria-posinset]", "//*[@role=\"complementary\"]", "//*[@id=\"watch_feed\"]/div/div[last()]/div[last()]/div/div/div" }) : "//*[@role=\"feed\"]//*[@role=\"article\"][.//span[@style=\"display: flex;\"]]");
 					break;
 				case 2:
-					text3 = chrome_0.method_15(0.0, new List<string> { "//*[contains(@data-store, \"linkdata\")]", "//*[@id=\"MPhotoLowerContent\"]", "//*[@data-module-role=\"TOP_PUBLIC_POSTS\"]//*[@data-module-result-type=\"story\"]/div", "//*[contains(@data-sigil,\"feed-ufi-metadata\")]" });
+					text3 = chrome_0.method_15(3.0, new List<string> { "//*[contains(@data-store, \"linkdata\")]", "//*[@id=\"MPhotoLowerContent\"]", "//*[@data-module-role=\"TOP_PUBLIC_POSTS\"]//*[@data-module-result-type=\"story\"]/div", "//*[contains(@data-sigil,\"feed-ufi-metadata\")]" });
 					break;
 				case 3:
-					text3 = chrome_0.method_15(0.0, new List<string> { "//*[@id=\"BrowseResultsContainer\"]//article" });
+					text3 = chrome_0.method_15(3.0, new List<string> { "//*[@id=\"BrowseResultsContainer\"]//article" });
 					break;
 				}
 				if (text3 == "")

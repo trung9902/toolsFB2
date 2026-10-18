@@ -735,7 +735,6 @@ public partial class fMain : Form
 		ctmsTinhNangKhac.Visible = Base.bool_0;
         AddProfileSessionMenu();
         SetupAvatarFeatures();
-        InitModernUI();
 	}
 
 	private void EB201A06()
@@ -767,7 +766,6 @@ public partial class fMain : Form
 		method_137();
 		C5A7879A(1);
 		method_1(DC234E98());
-		RecalculateModernStats();
 		D39C9728.Cursor = Cursors.Hand;
 		F2A46D35();
 		Commom.DeleteTempFile();

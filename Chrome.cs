@@ -8303,31 +8303,7 @@ public class Chrome
 
 	internal void method_121(string A3A2853C)
 	{
-		method_12("https://www.facebook.com/profile.php?locale=en_US");
-		F8091028(2.0);
-		method_60();
-		int tickCount = Environment.TickCount;
-		int num = 300;
-		while (!E184CD03() && Environment.TickCount - tickCount <= num * 1000 && !CD930D04())
-		{
-			string text = method_15(0.0, new List<string> { "[aria-label=\"Edit bio\" i]", "[aria-label=\"Add bio\" i]", "textarea[aria-label]" });
-			switch (text)
-			{
-			case "[aria-label=\"Edit bio\" i]":
-			case "[aria-label=\"Add bio\" i]":
-				method_19(text);
-				break;
-			case "textarea[aria-label]":
-				EEB5149C(text);
-				method_22(text, A3A2853C);
-				F8091028(2.0);
-				method_19("[aria-label*=\"Save\" i]");
-				F8091028(2.0);
-				method_33("[aria-label*=\"Save\" i]", 60);
-				return;
-			}
-			F8091028(2.0);
-		}
+		ProfileInfoHub.UpdateBio(this, A3A2853C);
 	}
 
 	internal bool C018519D()

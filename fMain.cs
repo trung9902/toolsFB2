@@ -7038,10 +7038,7 @@ public partial class fMain : Form
 		if (flag)
 		{
 			method_130(int_3, text3 + "Bio...");
-			if (!ProfileInfoHub.UpdateBio(CEB22027, c8199D0D.smethod_8()))
-			{
-				CEB22027.method_121(c8199D0D.smethod_8());
-			}
+			ProfileInfoHub.UpdateBio(CEB22027, c8199D0D.smethod_8());
 		}
 		if (flag2)
 		{

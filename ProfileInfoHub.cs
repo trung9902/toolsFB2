@@ -66,10 +66,11 @@ public static class ProfileInfoHub
             driver.ExecuteScript(@"
                 arguments[0].focus();
                 arguments[0].value = '';
-                var nativeInputValueSetter = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value')?.set ||
-                                             Object.getOwnPropertyDescriptor(window.HTMLTextAreaElement.prototype, 'value')?.set;
-                if (nativeInputValueSetter) {
-                    nativeInputValueSetter.call(arguments[0], arguments[1]);
+                var isTextArea = arguments[0] instanceof HTMLTextAreaElement || (arguments[0].tagName && arguments[0].tagName.toUpperCase() === 'TEXTAREA');
+                var proto = isTextArea ? window.HTMLTextAreaElement.prototype : window.HTMLInputElement.prototype;
+                var setter = Object.getOwnPropertyDescriptor(proto, 'value')?.set;
+                if (setter) {
+                    setter.call(arguments[0], arguments[1]);
                 } else {
                     arguments[0].value = arguments[1];
                 }
@@ -126,7 +127,8 @@ public static class ProfileInfoHub
     #region 1. Update Bio
     public static bool UpdateBio(Chrome chrome, string bio)
     {
-        if (chrome?.ChromeDriver_0 == null || string.IsNullOrEmpty(bio)) return false;
+        if (chrome?.ChromeDriver_0 == null) return false;
+        if (string.IsNullOrEmpty(bio)) return true; // Cấu hình không có bio -> bỏ qua an toàn, không kẹt
         var driver = chrome.ChromeDriver_0;
 
         try
@@ -135,39 +137,145 @@ public static class ProfileInfoHub
             Sleep(2.5);
             DismissPopups(chrome);
 
-            // Tìm nút Edit bio hoặc Add bio (đa ngôn ngữ Anh / Việt)
-            var btnBio = FindFirst(driver,
-                "//div[@role='button'][.//*[contains(text(), 'Edit bio') or contains(text(), 'Add bio') or contains(text(), 'Chỉnh sửa tiểu sử') or contains(text(), 'Thêm tiểu sử') or contains(text(), 'Thêm phần giới thiệu')]]",
-                "//*[@aria-label='Edit bio' or @aria-label='Add bio' or @aria-label='Chỉnh sửa tiểu sử' or @aria-label='Thêm tiểu sử']");
-
-            if (btnBio != null)
+            // 1. Kiểm tra xem textarea đã mở sẵn chưa, nếu chưa thì tìm và bấm Edit bio / Add bio
+            for (int r = 0; r < 4; r++)
             {
-                ClickJs(driver, btnBio);
-                Sleep(1.5);
+                object openRes = chrome.method_14(@"
+                    (() => {
+                        var ta = document.querySelector('textarea');
+                        if (ta && ta.offsetParent !== null) return 'already_open';
+
+                        var buttons = Array.from(document.querySelectorAll('div[role=""button""], button, span'));
+                        for (var b of buttons) {
+                            var t = (b.innerText || b.getAttribute('aria-label') || '').trim().toLowerCase();
+                            if (t === 'edit bio' || t === 'add bio' || 
+                                t === 'chỉnh sửa tiểu sử' || t === 'thêm tiểu sử' || 
+                                t === 'thêm phần giới thiệu' || t === 'chỉnh sửa phần giới thiệu' ||
+                                t.includes('edit bio') || t.includes('add bio') || 
+                                t.includes('chỉnh sửa tiểu sử') || t.includes('thêm tiểu sử')) {
+                                var clickable = b.closest('div[role=""button""]') || b.closest('button') || b;
+                                clickable.scrollIntoView({block: 'center'});
+                                clickable.click();
+                                return 'clicked';
+                            }
+                        }
+                        return 'not_found';
+                    })()
+                ");
+
+                if (openRes != null && (openRes.ToString() == "clicked" || openRes.ToString() == "already_open"))
+                {
+                    Sleep(1.5);
+                    break;
+                }
+                Sleep(1.0);
             }
 
-            // Tìm ô nhập textarea
-            var textarea = FindFirst(driver,
-                "//div[contains(@class, 'x1cy8zhl') or @role='dialog']//textarea",
-                "//textarea[contains(@aria-label, 'bio') or contains(@aria-label, 'tiểu sử') or contains(@placeholder, 'bio') or contains(@placeholder, 'tiểu sử')]",
-                "//textarea");
+            // 2. Điền text vào textarea bằng JS
+            string cleanBio = bio.Replace("\\", "\\\\").Replace("'", "\\'").Replace("\"", "\\\"").Replace("\r", "").Replace("\n", "\\n");
+            chrome.method_14(@"
+                (() => {
+                    var ta = document.querySelector('textarea');
+                    if (!ta) return 'no_textarea';
+                    ta.focus();
+                    ta.scrollIntoView({block: 'center'});
+                    var setter = Object.getOwnPropertyDescriptor(window.HTMLTextAreaElement.prototype, 'value')?.set;
+                    if (setter) {
+                        setter.call(ta, '" + cleanBio + @"');
+                    } else {
+                        ta.value = '" + cleanBio + @"';
+                    }
+                    ta.dispatchEvent(new Event('input', { bubbles: true }));
+                    ta.dispatchEvent(new Event('change', { bubbles: true }));
+                    return 'filled';
+                })()
+            ");
 
-            if (textarea == null) return false;
-
-            SetInputText(driver, textarea, bio);
+            // Fallback điền bằng Selenium
+            var textarea = FindFirst(driver, "//textarea");
+            if (textarea != null)
+            {
+                try
+                {
+                    textarea.Click();
+                    textarea.SendKeys(Keys.Control + "a");
+                    textarea.SendKeys(Keys.Backspace);
+                    textarea.SendKeys(bio);
+                }
+                catch { }
+            }
             Sleep(1.0);
 
-            // Bấm Save / Lưu
-            var btnSave = FindFirst(driver,
-                "//div[@role='button'][.//*[text()='Save' or text()='Lưu']]",
-                "//*[@aria-label='Save' or @aria-label='Lưu']");
-
-            if (btnSave != null)
+            // 3. Bấm nút Save / Lưu
+            bool saved = false;
+            for (int wait = 0; wait < 8; wait++)
             {
-                ClickJs(driver, btnSave);
-                Sleep(2.5);
-                return true;
+                object clickSave = chrome.method_14(@"
+                    (() => {
+                        var ta = document.querySelector('textarea');
+                        var container = ta ? (ta.closest('form') || ta.parentElement.parentElement.parentElement) : document;
+                        var btns = Array.from((container || document).querySelectorAll('div[role=""button""], button'));
+                        for (var b of btns) {
+                            var t = (b.innerText || b.getAttribute('aria-label') || '').trim().toLowerCase();
+                            if (t === 'save' || t === 'lưu' || t === 'lưu thay đổi' || t === 'save changes') {
+                                if (b.getAttribute('aria-disabled') === 'true' || b.disabled) {
+                                    return 'disabled';
+                                }
+                                b.scrollIntoView({block: 'center'});
+                                b.click();
+                                return 'clicked';
+                            }
+                        }
+                        var allBtns = Array.from(document.querySelectorAll('div[role=""button""], button'));
+                        for (var b of allBtns) {
+                            var t = (b.innerText || b.getAttribute('aria-label') || '').trim().toLowerCase();
+                            if (t === 'save' || t === 'lưu') {
+                                if (b.getAttribute('aria-disabled') !== 'true' && !b.disabled) {
+                                    b.scrollIntoView({block: 'center'});
+                                    b.click();
+                                    return 'clicked';
+                                }
+                            }
+                        }
+                        return 'not_found';
+                    })()
+                ");
+
+                if (clickSave != null && clickSave.ToString() == "clicked")
+                {
+                    saved = true;
+                    Sleep(2.0);
+                    break;
+                }
+                Sleep(1.0);
             }
+
+            if (!saved)
+            {
+                var btnSave = FindFirst(driver,
+                    "//div[@role='button'][.//*[text()='Save' or text()='Lưu']]",
+                    "//button[.//*[text()='Save' or text()='Lưu']]",
+                    "//*[@aria-label='Save' or @aria-label='Lưu']");
+                if (btnSave != null)
+                {
+                    ClickJs(driver, btnSave);
+                    Sleep(2.0);
+                    saved = true;
+                }
+            }
+
+            // Chờ xác nhận textarea đóng
+            for (int w = 0; w < 5; w++)
+            {
+                object taCheck = chrome.method_14("return document.querySelector('textarea') !== null ? 'yes' : 'no'");
+                if (taCheck != null && taCheck.ToString() == "no")
+                {
+                    return true;
+                }
+                Sleep(1.0);
+            }
+
+            return saved;
         }
         catch { }
         return false;

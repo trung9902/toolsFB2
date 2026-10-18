@@ -1250,40 +1250,28 @@ public class fCauHinhChung : Form
 
 	private void F3BF3CA3(object sender, EventArgs e)
 	{
-		if (MsBoxHelper.D41C45AC("Bạn có muốn cập nhật ChromeDriver không?") != DialogResult.Yes)
+		if (MsBoxHelper.D41C45AC("Bạn có muốn cập nhật ChromeDriver khớp với phiên bản Google Chrome hiện tại không?") != DialogResult.Yes)
 		{
 			return;
 		}
 		try
 		{
-			Commom.KillProcess("chromedriver");
-			string text = Commom.smethod_70();
-			if (!(text == ""))
+			var result = ChromeDriverUpdater.UpdateChromeDriver();
+			if (result.success)
 			{
-				string text2 = "";
-				string input = new RequestXNet().E58EB99F("https://api.nuget.org/v3-flatcontainer/Selenium.WebDriver.ChromeDriver/index.json");
-				foreach (Match item in Regex.Matches(input, "\"(\\d+\\.0\\.\\d+\\.\\d+)\""))
-				{
-					if (item.Groups[1].Value == text || item.Groups[1].Value.StartsWith(text.Split('.')[0]))
-					{
-						text2 = item.Groups[1].Value;
-						break;
-					}
-				}
-				if (!(text2 == ""))
-				{
-					Commom.E10A40B6(Commom.smethod_95() + "\\chromedriver.exe");
-					string c03AA41C = "https://api.nuget.org/v3-flatcontainer/Selenium.WebDriver.ChromeDriver/" + text2 + "/selenium.webdriver.chromedriver." + text2 + ".nupkg";
-					Commom.smethod_14(c03AA41C);
-					MsBoxHelper.Show("Cập nhật ChromeDriver thành công!");
-					return;
-				}
+				MsBoxHelper.Show(result.message);
+				return;
+			}
+			else
+			{
+				MsBoxHelper.Show(result.message, 2);
+				return;
 			}
 		}
-		catch
+		catch (Exception ex)
 		{
+			MsBoxHelper.Show("Cập nhật ChromeDriver thất bại: " + ex.Message, 2);
 		}
-		MsBoxHelper.Show("Cập nhật ChromeDriver thất bại!", 2);
 	}
 
 	private void D63D63A3_LinkClicked(object sender, LinkLabelLinkClickedEventArgs e)

@@ -2083,12 +2083,26 @@ public class Commom
 
     internal static void DeleteCacheProfile(string text2)
     {
-        DeleteFolder(text2 + "\\Default\\Cache");
-        DeleteFolder(text2 + "\\Default\\Code Cache");
-        DeleteFolder(text2 + "\\OptimizationGuidePredictionModels");
-        DeleteFolder(text2 + "\\Default\\optimization_guide_prediction_model_downloads");
-        DeleteFolder(text2 + "\\SwReporter");
-        DeleteFolder(text2 + "\\pnacl");
+        try
+        {
+            DeleteFolder(text2 + "\\Default\\Cache");
+            DeleteFolder(text2 + "\\Default\\Code Cache");
+            DeleteFolder(text2 + "\\Default\\GPUCache");
+            DeleteFolder(text2 + "\\Default\\Service Worker\\CacheStorage");
+            DeleteFolder(text2 + "\\Default\\Service Worker\\ScriptCache");
+            DeleteFolder(text2 + "\\Default\\Crashpad");
+            DeleteFolder(text2 + "\\Default\\Media Cache");
+            DeleteFolder(text2 + "\\Default\\optimization_guide_prediction_model_downloads");
+            DeleteFolder(text2 + "\\OptimizationGuidePredictionModels");
+            DeleteFolder(text2 + "\\Crashpad");
+            DeleteFolder(text2 + "\\GrShaderCache");
+            DeleteFolder(text2 + "\\ShaderCache");
+            DeleteFolder(text2 + "\\SwReporter");
+            DeleteFolder(text2 + "\\pnacl");
+        }
+        catch
+        {
+        }
     }
 
     public static string F914B80B(string E897EAB4, string string_1)

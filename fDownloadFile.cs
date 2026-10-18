@@ -146,7 +146,12 @@ public class fDownloadFile : Form
 		{
 			ZipFile.ExtractToDirectory("./download/" + EAB70110, "./download/");
 			Commom.E10A40B6("./download/" + EAB70110);
-			if (File.Exists("download\\driver\\win32\\chromedriver.exe"))
+			string[] foundDrivers = Directory.GetFiles("./download", "chromedriver.exe", SearchOption.AllDirectories);
+			if (foundDrivers.Length > 0)
+			{
+				File.Copy(foundDrivers[0], "./chromedriver.exe", true);
+			}
+			else if (File.Exists("download\\driver\\win32\\chromedriver.exe"))
 			{
 				method_0("download\\driver\\win32", "./");
 			}

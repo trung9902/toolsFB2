@@ -723,11 +723,8 @@ public partial class fMain : Form
 		picLanguage.Visible = Base.AE177D31;
 		base.Icon = Class155.D596C6A5;
 		pictureBox1.Image = Class155.DD225F0D;
-		if (Base.bool_8)
-		{
-			Text = "LushCare Facebook";
-			B526D03A.Text = "LushCare Facebook - All-in-One Facebook Account Development and Management";
-		}
+		Text = "LushCare - Phần Mềm Quản Lý Và Chăm Sóc Tài Khoản Facebook";
+		B526D03A.Text = "LushCare - Phần Mềm Quản Lý Và Chăm Sóc Tài Khoản Facebook - LushCare v26.01 Pro";
 		string[] array = string_1.Split('|');
 		lblDateExpried.Text = Convert.ToDateTime(array[2]).ToString("dd/MM/yyyy");
 		lblKey.Text = array[3].Substring(0, 10) + "****";

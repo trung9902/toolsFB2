@@ -1139,6 +1139,7 @@ public class Chrome
 				String_5 = ChromeDriver_0.SessionId.ToString();
 				Int32_2 = chromeDriverService.Port;
 				Boolean_5 = false;
+				ApplyStealthCDP();
 				if (!Boolean_0)
 				{
 					A3A60133();
@@ -1243,12 +1244,52 @@ public class Chrome
 
 	private string method_1(int int_4, string string_10, int F71A5A9D, string string_11 = "", string string_12 = "")
 	{
-		string text = "http";
-		if (int_4 == 1)
+		string text = (int_4 == 1) ? "socks5" : "http";
+		return $"{{\"scheme\": \"{text}\", \"host\": \"{string_10}\", \"port\": \"{F71A5A9D}\", \"username\": \"{string_11}\", \"password\": \"{string_12}\"}}";
+	}
+
+	private void ApplyStealthCDP()
+	{
+		try
 		{
-			text = "socks5";
+			if (string.IsNullOrEmpty(String_5) || Int32_2 <= 0)
+			{
+				return;
+			}
+
+			string script = "try { Object.defineProperty(navigator, 'webdriver', { get: () => undefined }); delete navigator.__proto__.webdriver; } catch(e){} " +
+				"try { window.chrome = { runtime: {}, app: {}, csi: function() {}, loadTimes: function() {} }; } catch(e){} " +
+				"try { const dummyPlugins = [{ name: 'Chrome PDF Plugin', filename: 'internal-pdf-viewer', description: 'Portable Document Format' }, { name: 'Chrome PDF Viewer', filename: 'mhjfbmdgcfjbbpaeojofohoefgiehjai', description: '' }]; Object.defineProperty(navigator, 'plugins', { get: () => dummyPlugins }); } catch(e){} " +
+				"try { Object.defineProperty(navigator, 'languages', { get: () => ['vi-VN', 'vi', 'en-US', 'en'] }); } catch(e){} " +
+				"try { const origQuery = window.navigator.permissions.query; if (origQuery) { window.navigator.permissions.query = (parameters) => (parameters && parameters.name === 'notifications' ? Promise.resolve({ state: Notification.permission }) : origQuery(parameters)); } } catch(e){}";
+
+			JObject payload = new JObject
+			{
+				["cmd"] = "Page.addScriptToEvaluateOnNewDocument",
+				["params"] = new JObject
+				{
+					["source"] = script
+				}
+			};
+
+			string url = $"http://127.0.0.1:{Int32_2}/session/{String_5}/chromium/send_command_and_get_result";
+			HttpWebRequest request = (HttpWebRequest)WebRequest.Create(url);
+			request.Method = "POST";
+			request.ContentType = "application/json;charset=utf-8";
+			request.Timeout = 5000;
+			byte[] bytes = System.Text.Encoding.UTF8.GetBytes(payload.ToString());
+			request.ContentLength = bytes.Length;
+			using (Stream stream = request.GetRequestStream())
+			{
+				stream.Write(bytes, 0, bytes.Length);
+			}
+			using (HttpWebResponse response = (HttpWebResponse)request.GetResponse())
+			{
+			}
 		}
-		return $"{{\r\n            \"scheme\": \"{text}\",\r\n            \"host\": \"{string_10}\",\r\n            \"port\": \"{F71A5A9D}\",\r\n            \"username\": \"{string_11}\",\r\n            \"password\": \"{string_12}\"\r\n        }}";
+		catch
+		{
+		}
 	}
 
 	public void method_2()

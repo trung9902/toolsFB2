@@ -7038,37 +7038,59 @@ public partial class fMain : Form
 		if (flag)
 		{
 			method_130(int_3, text3 + "Bio...");
-			CEB22027.method_121(c8199D0D.smethod_8());
+			if (!ProfileInfoHub.UpdateBio(CEB22027, c8199D0D.smethod_8()))
+			{
+				CEB22027.method_121(c8199D0D.smethod_8());
+			}
 		}
 		if (flag2)
 		{
 			method_130(int_3, text3 + "Work...");
-			CEB22027.method_141(c8199D0D2.smethod_8(), int_4);
+			if (!ProfileInfoHub.UpdateWork(CEB22027, c8199D0D2.smethod_8(), int_4))
+			{
+				CEB22027.method_141(c8199D0D2.smethod_8(), int_4);
+			}
 		}
 		if (flag3)
 		{
 			method_130(int_3, text3 + "High School...");
-			CEB22027.method_142(c8199D0D3.smethod_8(), f000E1BD);
+			if (!ProfileInfoHub.UpdateHighSchool(CEB22027, c8199D0D3.smethod_8(), f000E1BD))
+			{
+				CEB22027.method_142(c8199D0D3.smethod_8(), f000E1BD);
+			}
 		}
 		if (flag4)
 		{
 			method_130(int_3, text3 + "College...");
-			CEB22027.B516A6BD(c8199D0D4.smethod_8(), c623D73F);
+			if (!ProfileInfoHub.UpdateCollege(CEB22027, c8199D0D4.smethod_8(), c623D73F))
+			{
+				CEB22027.B516A6BD(c8199D0D4.smethod_8(), c623D73F);
+			}
 		}
 		if (flag5)
 		{
 			method_130(int_3, text3 + "Current City...");
-			CEB22027.D60F4C83(c8199D0D5.smethod_8());
+			if (!ProfileInfoHub.UpdateCurrentCity(CEB22027, c8199D0D5.smethod_8()))
+			{
+				CEB22027.D60F4C83(c8199D0D5.smethod_8());
+			}
 		}
 		if (flag6)
 		{
 			method_130(int_3, text3 + "Hometown...");
-			CEB22027.method_144(c8199D0D6.smethod_8());
+			if (!ProfileInfoHub.UpdateHometown(CEB22027, c8199D0D6.smethod_8()))
+			{
+				CEB22027.method_144(c8199D0D6.smethod_8());
+			}
 		}
 		if (flag7)
 		{
 			method_130(int_3, text3 + "Relationship...");
-			CEB22027.method_149(text.Split(new char[1] { '|' }, StringSplitOptions.RemoveEmptyEntries).ToList().smethod_8());
+			string relVal = text.Split(new char[1] { '|' }, StringSplitOptions.RemoveEmptyEntries).ToList().smethod_8();
+			if (!ProfileInfoHub.UpdateRelationship(CEB22027, relVal))
+			{
+				CEB22027.method_149(relVal);
+			}
 		}
 		if (flag9)
 		{
@@ -7078,19 +7100,29 @@ public partial class fMain : Form
 			if (!string.IsNullOrEmpty(text4) && !string.IsNullOrEmpty(text5) && !string.IsNullOrEmpty(text6))
 			{
 				method_130(int_3, text3 + "Birthday...");
-				CEB22027.DC0DE395(text4, text5, text6);
+				if (!ProfileInfoHub.UpdateBirthday(CEB22027, text4, text5, text6))
+				{
+					CEB22027.DC0DE395(text4, text5, text6);
+				}
 			}
 		}
 		if (flag8)
 		{
 			method_130(int_3, text3 + "Gender...");
-			CEB22027.method_150(text2.Split(new char[1] { '|' }, StringSplitOptions.RemoveEmptyEntries).ToList().smethod_8());
+			string genderVal = text2.Split(new char[1] { '|' }, StringSplitOptions.RemoveEmptyEntries).ToList().smethod_8();
+			if (!ProfileInfoHub.UpdateGender(CEB22027, genderVal))
+			{
+				CEB22027.method_150(genderVal);
+			}
 		}
 		if (flag10)
 		{
 			method_130(int_3, text3 + "Nickname...");
 			string string_2 = c8199D0D7.smethod_8();
-			CEB22027.method_98(string_2);
+			if (!ProfileInfoHub.UpdateNickname(CEB22027, string_2))
+			{
+				CEB22027.method_98(string_2);
+			}
 		}
 		CEB22027.method_54();
 		return 1;

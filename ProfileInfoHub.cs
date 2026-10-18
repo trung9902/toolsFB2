@@ -1,0 +1,810 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text.RegularExpressions;
+using System.Threading;
+using OpenQA.Selenium;
+using OpenQA.Selenium.Chrome;
+
+public static class ProfileInfoHub
+{
+    private static void Sleep(double seconds)
+    {
+        try { Thread.Sleep((int)(seconds * 1000)); } catch { }
+    }
+
+    private static void DismissPopups(Chrome chrome)
+    {
+        try { chrome?.DismissFacebookPopups(); } catch { }
+    }
+
+    private static IWebElement FindFirst(ChromeDriver driver, params string[] xpaths)
+    {
+        if (driver == null) return null;
+        foreach (var xpath in xpaths)
+        {
+            try
+            {
+                var elements = driver.FindElements(By.XPath(xpath));
+                foreach (var el in elements)
+                {
+                    if (el.Displayed && el.Enabled) return el;
+                }
+            }
+            catch { }
+        }
+        return null;
+    }
+
+    private static bool ClickJs(ChromeDriver driver, IWebElement element)
+    {
+        if (driver == null || element == null) return false;
+        try
+        {
+            driver.ExecuteScript("arguments[0].scrollIntoView({block: 'center'});", element);
+            Sleep(0.3);
+            driver.ExecuteScript("arguments[0].click();", element);
+            return true;
+        }
+        catch
+        {
+            try
+            {
+                element.Click();
+                return true;
+            }
+            catch { return false; }
+        }
+    }
+
+    private static bool SetInputText(ChromeDriver driver, IWebElement input, string text)
+    {
+        if (driver == null || input == null) return false;
+        try
+        {
+            driver.ExecuteScript(@"
+                arguments[0].focus();
+                arguments[0].value = '';
+                var nativeInputValueSetter = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value')?.set ||
+                                             Object.getOwnPropertyDescriptor(window.HTMLTextAreaElement.prototype, 'value')?.set;
+                if (nativeInputValueSetter) {
+                    nativeInputValueSetter.call(arguments[0], arguments[1]);
+                } else {
+                    arguments[0].value = arguments[1];
+                }
+                arguments[0].dispatchEvent(new Event('input', { bubbles: true }));
+                arguments[0].dispatchEvent(new Event('change', { bubbles: true }));
+            ", input, text ?? "");
+            Sleep(0.5);
+            return true;
+        }
+        catch
+        {
+            try
+            {
+                input.Clear();
+                input.SendKeys(text ?? "");
+                return true;
+            }
+            catch { return false; }
+        }
+    }
+
+    private static bool HandlePasswordReauth(Chrome chrome, string password = "")
+    {
+        try
+        {
+            var driver = chrome?.ChromeDriver_0;
+            if (driver == null) return false;
+            string pass = !string.IsNullOrEmpty(password) ? password : chrome.C234EEAA;
+            if (string.IsNullOrEmpty(pass)) return false;
+
+            var pwdInputs = driver.FindElements(By.CssSelector("input[type='password']"));
+            foreach (var input in pwdInputs)
+            {
+                if (input.Displayed && input.Enabled)
+                {
+                    SetInputText(driver, input, pass);
+                    Sleep(0.5);
+                    var submitBtn = FindFirst(driver,
+                        "//div[@role='button'][.//*[contains(text(), 'Tiếp tục') or contains(text(), 'Continue') or contains(text(), 'Xác nhận') or contains(text(), 'Confirm') or contains(text(), 'Gửi') or contains(text(), 'Submit')]]",
+                        "//button[@type='submit']");
+                    if (submitBtn != null)
+                    {
+                        ClickJs(driver, submitBtn);
+                        Sleep(2.5);
+                        return true;
+                    }
+                }
+            }
+        }
+        catch { }
+        return false;
+    }
+
+    #region 1. Update Bio
+    public static bool UpdateBio(Chrome chrome, string bio)
+    {
+        if (chrome?.ChromeDriver_0 == null || string.IsNullOrEmpty(bio)) return false;
+        var driver = chrome.ChromeDriver_0;
+
+        try
+        {
+            chrome.method_12("https://www.facebook.com/me");
+            Sleep(2.5);
+            DismissPopups(chrome);
+
+            // Tìm nút Edit bio hoặc Add bio (đa ngôn ngữ Anh / Việt)
+            var btnBio = FindFirst(driver,
+                "//div[@role='button'][.//*[contains(text(), 'Edit bio') or contains(text(), 'Add bio') or contains(text(), 'Chỉnh sửa tiểu sử') or contains(text(), 'Thêm tiểu sử') or contains(text(), 'Thêm phần giới thiệu')]]",
+                "//*[@aria-label='Edit bio' or @aria-label='Add bio' or @aria-label='Chỉnh sửa tiểu sử' or @aria-label='Thêm tiểu sử']");
+
+            if (btnBio != null)
+            {
+                ClickJs(driver, btnBio);
+                Sleep(1.5);
+            }
+
+            // Tìm ô nhập textarea
+            var textarea = FindFirst(driver,
+                "//div[contains(@class, 'x1cy8zhl') or @role='dialog']//textarea",
+                "//textarea[contains(@aria-label, 'bio') or contains(@aria-label, 'tiểu sử') or contains(@placeholder, 'bio') or contains(@placeholder, 'tiểu sử')]",
+                "//textarea");
+
+            if (textarea == null) return false;
+
+            SetInputText(driver, textarea, bio);
+            Sleep(1.0);
+
+            // Bấm Save / Lưu
+            var btnSave = FindFirst(driver,
+                "//div[@role='button'][.//*[text()='Save' or text()='Lưu']]",
+                "//*[@aria-label='Save' or @aria-label='Lưu']");
+
+            if (btnSave != null)
+            {
+                ClickJs(driver, btnSave);
+                Sleep(2.5);
+                return true;
+            }
+        }
+        catch { }
+        return false;
+    }
+    #endregion
+
+    #region 2. Update Work
+    public static bool UpdateWork(Chrome chrome, string workName, int ifHaveAction)
+    {
+        if (chrome?.ChromeDriver_0 == null) return false;
+        var driver = chrome.ChromeDriver_0;
+
+        try
+        {
+            chrome.method_12("https://www.facebook.com/me/about_work_and_education");
+            Sleep(2.5);
+            DismissPopups(chrome);
+
+            // Nếu đã có thông tin: 1 = Không thêm nữa, 2 = Xóa thông tin cũ
+            bool hasWork = driver.FindElements(By.XPath("//*[contains(text(), 'Works at ') or contains(text(), 'Làm việc tại ') or contains(text(), 'Từng làm việc tại')]")).Any(e => e.Displayed);
+
+            if (hasWork && ifHaveAction == 1)
+            {
+                return true; // Bỏ qua nếu đã có
+            }
+
+            if (hasWork && ifHaveAction == 2)
+            {
+                // Xóa công việc cũ
+                DeleteWorkOrEduItem(driver, "Works at", "Làm việc tại", "Delete workplace", "Xóa nơi làm việc");
+            }
+
+            if (string.IsNullOrEmpty(workName)) return true;
+
+            // Bấm nút "Add a workplace" / "Thêm nơi làm việc"
+            var btnAdd = FindFirst(driver,
+                "//div[@role='button' or @role='link'][.//*[contains(text(), 'Add a workplace') or contains(text(), 'Thêm nơi làm việc') or contains(text(), 'Thêm công việc')]]",
+                "//*[text()='Add a workplace' or text()='Thêm nơi làm việc']");
+
+            if (btnAdd != null)
+            {
+                ClickJs(driver, btnAdd);
+                Sleep(1.5);
+            }
+
+            // Nhập tên công ty
+            var input = FindFirst(driver,
+                "//input[contains(@aria-label, 'Company') or contains(@aria-label, 'Công ty')]",
+                "//input[contains(@placeholder, 'What company') or contains(@placeholder, 'Công ty')]",
+                "//div[@role='dialog']//input[@type='text']");
+
+            if (input == null) return false;
+
+            SetInputText(driver, input, workName);
+            Sleep(1.5);
+
+            // Chọn gợi ý đầu tiên nếu có listbox
+            SelectFirstAutocompleteOption(driver);
+
+            // Bấm Lưu
+            return ClickSaveButton(driver);
+        }
+        catch { }
+        return false;
+    }
+    #endregion
+
+    #region 3. Update High School
+    public static bool UpdateHighSchool(Chrome chrome, string schoolName, int ifHaveAction)
+    {
+        if (chrome?.ChromeDriver_0 == null) return false;
+        var driver = chrome.ChromeDriver_0;
+
+        try
+        {
+            chrome.method_12("https://www.facebook.com/me/about_work_and_education");
+            Sleep(2.5);
+            DismissPopups(chrome);
+
+            bool hasSchool = driver.FindElements(By.XPath("//*[contains(text(), 'Went to ') or contains(text(), 'Từng học tại ') or contains(text(), 'Học tại ')]")).Any(e => e.Displayed);
+
+            if (hasSchool && ifHaveAction == 1) return true;
+            if (hasSchool && ifHaveAction == 2)
+            {
+                DeleteWorkOrEduItem(driver, "Went to", "Từng học tại", "Delete school", "Xóa trường học");
+            }
+
+            if (string.IsNullOrEmpty(schoolName)) return true;
+
+            var btnAdd = FindFirst(driver,
+                "//div[@role='button' or @role='link'][.//*[contains(text(), 'Add high school') or contains(text(), 'Thêm trường trung học')]]",
+                "//*[text()='Add high school' or text()='Thêm trường trung học']");
+
+            if (btnAdd != null)
+            {
+                ClickJs(driver, btnAdd);
+                Sleep(1.5);
+            }
+
+            var input = FindFirst(driver,
+                "//input[contains(@aria-label, 'School') or contains(@aria-label, 'Trường học')]",
+                "//div[@role='dialog']//input[@type='text']");
+
+            if (input == null) return false;
+
+            SetInputText(driver, input, schoolName);
+            Sleep(1.5);
+
+            SelectFirstAutocompleteOption(driver);
+            return ClickSaveButton(driver);
+        }
+        catch { }
+        return false;
+    }
+    #endregion
+
+    #region 4. Update College
+    public static bool UpdateCollege(Chrome chrome, string collegeName, int ifHaveAction)
+    {
+        if (chrome?.ChromeDriver_0 == null) return false;
+        var driver = chrome.ChromeDriver_0;
+
+        try
+        {
+            chrome.method_12("https://www.facebook.com/me/about_work_and_education");
+            Sleep(2.5);
+            DismissPopups(chrome);
+
+            bool hasCollege = driver.FindElements(By.XPath("//*[contains(text(), 'Studied at ') or contains(text(), 'Học đại học tại ') or contains(text(), 'Đã học tại ')]")).Any(e => e.Displayed);
+
+            if (hasCollege && ifHaveAction == 1) return true;
+            if (hasCollege && ifHaveAction == 2)
+            {
+                DeleteWorkOrEduItem(driver, "Studied at", "Học đại học tại", "Delete school", "Xóa trường học");
+            }
+
+            if (string.IsNullOrEmpty(collegeName)) return true;
+
+            var btnAdd = FindFirst(driver,
+                "//div[@role='button' or @role='link'][.//*[contains(text(), 'Add college') or contains(text(), 'Thêm trường đại học') or contains(text(), 'Thêm trường cao đẳng')]]",
+                "//*[text()='Add college' or text()='Thêm trường đại học']");
+
+            if (btnAdd != null)
+            {
+                ClickJs(driver, btnAdd);
+                Sleep(1.5);
+            }
+
+            var input = FindFirst(driver,
+                "//input[contains(@aria-label, 'School') or contains(@aria-label, 'Trường học')]",
+                "//div[@role='dialog']//input[@type='text']");
+
+            if (input == null) return false;
+
+            SetInputText(driver, input, collegeName);
+            Sleep(1.5);
+
+            SelectFirstAutocompleteOption(driver);
+            return ClickSaveButton(driver);
+        }
+        catch { }
+        return false;
+    }
+    #endregion
+
+    #region 5. Update Current City
+    public static bool UpdateCurrentCity(Chrome chrome, string cityName)
+    {
+        if (chrome?.ChromeDriver_0 == null || string.IsNullOrEmpty(cityName)) return false;
+        var driver = chrome.ChromeDriver_0;
+
+        try
+        {
+            chrome.method_12("https://www.facebook.com/me/about_places");
+            Sleep(2.5);
+            DismissPopups(chrome);
+
+            var btnAdd = FindFirst(driver,
+                "//div[@role='button' or @role='link'][.//*[contains(text(), 'Add current city') or contains(text(), 'Thêm thành phố hiện tại') or contains(text(), 'Thêm nơi ở hiện tại')]]",
+                "//div[@aria-label='Options' or @aria-label='Tùy chọn'][ancestor::*[contains(., 'Current city') or contains(., 'Thành phố hiện tại')]]");
+
+            if (btnAdd != null)
+            {
+                ClickJs(driver, btnAdd);
+                Sleep(1.5);
+
+                var editOption = FindFirst(driver, "//div[@role='menuitem'][.//*[contains(text(), 'Edit current city') or contains(text(), 'Chỉnh sửa')]]");
+                if (editOption != null)
+                {
+                    ClickJs(driver, editOption);
+                    Sleep(1.5);
+                }
+            }
+
+            var input = FindFirst(driver,
+                "//input[contains(@aria-label, 'Current city') or contains(@aria-label, 'Thành phố hiện tại') or contains(@aria-label, 'City')]",
+                "//div[@role='dialog']//input[@type='text']");
+
+            if (input == null) return false;
+
+            SetInputText(driver, input, cityName);
+            Sleep(1.5);
+
+            SelectFirstAutocompleteOption(driver);
+            return ClickSaveButton(driver);
+        }
+        catch { }
+        return false;
+    }
+    #endregion
+
+    #region 6. Update Hometown
+    public static bool UpdateHometown(Chrome chrome, string hometownName)
+    {
+        if (chrome?.ChromeDriver_0 == null || string.IsNullOrEmpty(hometownName)) return false;
+        var driver = chrome.ChromeDriver_0;
+
+        try
+        {
+            chrome.method_12("https://www.facebook.com/me/about_places");
+            Sleep(2.5);
+            DismissPopups(chrome);
+
+            var btnAdd = FindFirst(driver,
+                "//div[@role='button' or @role='link'][.//*[contains(text(), 'Add hometown') or contains(text(), 'Thêm quê quán')]]",
+                "//div[@aria-label='Options' or @aria-label='Tùy chọn'][ancestor::*[contains(., 'Hometown') or contains(., 'Quê quán')]]");
+
+            if (btnAdd != null)
+            {
+                ClickJs(driver, btnAdd);
+                Sleep(1.5);
+
+                var editOption = FindFirst(driver, "//div[@role='menuitem'][.//*[contains(text(), 'Edit hometown') or contains(text(), 'Chỉnh sửa quê quán')]]");
+                if (editOption != null)
+                {
+                    ClickJs(driver, editOption);
+                    Sleep(1.5);
+                }
+            }
+
+            var input = FindFirst(driver,
+                "//input[contains(@aria-label, 'Hometown') or contains(@aria-label, 'Quê quán')]",
+                "//div[@role='dialog']//input[@type='text']");
+
+            if (input == null) return false;
+
+            SetInputText(driver, input, hometownName);
+            Sleep(1.5);
+
+            SelectFirstAutocompleteOption(driver);
+            return ClickSaveButton(driver);
+        }
+        catch { }
+        return false;
+    }
+    #endregion
+
+    #region 7. Update Relationship
+    public static bool UpdateRelationship(Chrome chrome, string relCode)
+    {
+        if (chrome?.ChromeDriver_0 == null) return false;
+        var driver = chrome.ChromeDriver_0;
+
+        var map = new Dictionary<string, (string en, string vi)>
+        {
+            { "1", ("Single", "Độc thân") },
+            { "2", ("In a relationship", "Hẹn hò") },
+            { "3", ("In an open relationship", "Có mối quan hệ mở") },
+            { "4", ("Married", "Đã kết hôn") },
+            { "5", ("Engaged", "Đã đính hôn") },
+            { "6", ("It's complicated", "Mối quan hệ phức tạp") },
+            { "7", ("Widowed", "Góa") },
+            { "8", ("Separated", "Ly thân") },
+            { "9", ("Divorced", "Đã ly hôn") },
+            { "10", ("In a civil union", "Đăng ký chung sống") },
+            { "11", ("In a domestic partnership", "Chung sống như vợ chồng") }
+        };
+
+        if (string.IsNullOrEmpty(relCode) || relCode == "-1")
+        {
+            var keys = map.Keys.ToList();
+            relCode = keys[new Random().Next(keys.Count)];
+        }
+
+        if (!map.ContainsKey(relCode)) relCode = "1";
+        var pair = map[relCode];
+
+        try
+        {
+            chrome.method_12("https://www.facebook.com/me/about_family_and_relationships");
+            Sleep(2.5);
+            DismissPopups(chrome);
+
+            var btnAdd = FindFirst(driver,
+                "//div[@role='button' or @role='link'][.//*[contains(text(), 'Add a relationship status') or contains(text(), 'Thêm tình trạng quan hệ')]]",
+                "//div[contains(@aria-label, 'Edit relationship') or contains(@aria-label, 'Chỉnh sửa tình trạng quan hệ')]",
+                "//div[@aria-label='Options' or @aria-label='Tùy chọn'][ancestor::*[contains(., 'Relationship') or contains(., 'Tình trạng quan hệ')]]");
+
+            if (btnAdd != null)
+            {
+                ClickJs(driver, btnAdd);
+                Sleep(1.5);
+            }
+
+            // Click mở combobox
+            var combo = FindFirst(driver,
+                "//div[@role='combobox' or @aria-haspopup='listbox']",
+                "//div[@role='dialog']//div[@role='combobox']");
+
+            if (combo != null)
+            {
+                ClickJs(driver, combo);
+                Sleep(1.0);
+
+                var option = FindFirst(driver,
+                    $"//div[@role='option'][.//*[contains(text(), '{pair.en}') or contains(text(), '{pair.vi}')]]",
+                    $"//*[text()='{pair.en}' or text()='{pair.vi}']");
+
+                if (option != null)
+                {
+                    ClickJs(driver, option);
+                    Sleep(1.0);
+                }
+            }
+
+            return ClickSaveButton(driver);
+        }
+        catch { }
+        return false;
+    }
+    #endregion
+
+    #region 8. Update Gender
+    public static bool UpdateGender(Chrome chrome, string genderCode)
+    {
+        if (chrome?.ChromeDriver_0 == null) return false;
+        var driver = chrome.ChromeDriver_0;
+
+        string targetEn = (genderCode == "2") ? "Male" : "Female";
+        string targetVi = (genderCode == "2") ? "Nam" : "Nữ";
+
+        if (genderCode == "-1" || string.IsNullOrEmpty(genderCode))
+        {
+            if (new Random().Next(2) == 0) { targetEn = "Male"; targetVi = "Nam"; }
+            else { targetEn = "Female"; targetVi = "Nữ"; }
+        }
+
+        try
+        {
+            chrome.method_12("https://www.facebook.com/me/about_contact_and_basic_info");
+            Sleep(2.5);
+            DismissPopups(chrome);
+
+            var btnEdit = FindFirst(driver,
+                "//div[@role='button'][.//*[contains(text(), 'Edit') or contains(text(), 'Chỉnh sửa')] and ancestor::*[contains(., 'Gender') or contains(., 'Giới tính')]]",
+                "//div[contains(@aria-label, 'Edit gender') or contains(@aria-label, 'Chỉnh sửa giới tính') or contains(@aria-label, 'Add your gender') or contains(@aria-label, 'Thêm giới tính')]",
+                "//span[contains(text(), 'Add your gender') or contains(text(), 'Thêm giới tính')]");
+
+            if (btnEdit != null)
+            {
+                ClickJs(driver, btnEdit);
+                Sleep(1.5);
+
+                var combo = FindFirst(driver, "//div[@role='combobox' or @aria-haspopup='listbox']");
+                if (combo != null)
+                {
+                    ClickJs(driver, combo);
+                    Sleep(1.0);
+                }
+
+                var genderOption = FindFirst(driver,
+                    $"//div[@role='option'][.//*[contains(text(), '{targetEn}') or contains(text(), '{targetVi}')]]",
+                    $"//label[.//*[contains(text(), '{targetEn}') or contains(text(), '{targetVi}')]]",
+                    $"//input[@type='radio'][ancestor::*[contains(., '{targetEn}') or contains(., '{targetVi}')]]");
+
+                if (genderOption != null)
+                {
+                    ClickJs(driver, genderOption);
+                    Sleep(1.0);
+                }
+
+                return ClickSaveButton(driver);
+            }
+        }
+        catch { }
+        return false;
+    }
+    #endregion
+
+    #region 9. Update Birthday (Accounts Center + Reauth Protection)
+    public static bool UpdateBirthday(Chrome chrome, string day, string month, string year)
+    {
+        if (chrome?.ChromeDriver_0 == null) return false;
+        var driver = chrome.ChromeDriver_0;
+
+        var monthMap = new Dictionary<string, string>
+        {
+            { "1", "January" }, { "2", "February" }, { "3", "March" }, { "4", "April" },
+            { "5", "May" }, { "6", "June" }, { "7", "July" }, { "8", "August" },
+            { "9", "September" }, { "10", "October" }, { "11", "November" }, { "12", "December" }
+        };
+
+        day = (day ?? "").Trim();
+        month = (month ?? "").Trim();
+        year = (year ?? "").Trim();
+
+        string monthName = monthMap.ContainsKey(month) ? monthMap[month] : "January";
+
+        try
+        {
+            chrome.method_12("https://accountscenter.facebook.com/personal_info/birthday/?locale=en_US");
+            Sleep(3.0);
+            DismissPopups(chrome);
+
+            // Kiểm tra và xử lý popup đòi lại mật khẩu
+            HandlePasswordReauth(chrome);
+
+            // Tìm nút Edit
+            var btnEdit = FindFirst(driver,
+                "//div[@role='button'][.//*[text()='Edit' or text()='Chỉnh sửa']]",
+                "//*[@role='button'][.//*[contains(text(), 'Birthday') or contains(text(), 'Ngày sinh')]]");
+
+            if (btnEdit != null)
+            {
+                ClickJs(driver, btnEdit);
+                Sleep(2.0);
+                HandlePasswordReauth(chrome);
+            }
+
+            // Chọn Month
+            var comboMonth = FindFirst(driver, "//div[@role='combobox'][.//*[contains(text(), 'Month') or contains(text(), 'Tháng')]]");
+            if (comboMonth != null)
+            {
+                ClickJs(driver, comboMonth);
+                Sleep(1.0);
+                var optMonth = FindFirst(driver, $"//div[@role='option'][.//*[contains(text(), '{monthName}') or contains(text(), 'Tháng {month}')]]");
+                if (optMonth != null) ClickJs(driver, optMonth);
+                Sleep(0.5);
+            }
+
+            // Chọn Day
+            var comboDay = FindFirst(driver, "//div[@role='combobox'][.//*[contains(text(), 'Day') or contains(text(), 'Ngày')]]");
+            if (comboDay != null)
+            {
+                ClickJs(driver, comboDay);
+                Sleep(1.0);
+                var optDay = FindFirst(driver, $"//div[@role='option'][.//*[text()='{day}']]");
+                if (optDay != null) ClickJs(driver, optDay);
+                Sleep(0.5);
+            }
+
+            // Chọn Year
+            var comboYear = FindFirst(driver, "//div[@role='combobox'][.//*[contains(text(), 'Year') or contains(text(), 'Năm')]]");
+            if (comboYear != null)
+            {
+                ClickJs(driver, comboYear);
+                Sleep(1.0);
+                var optYear = FindFirst(driver, $"//div[@role='option'][.//*[text()='{year}']]");
+                if (optYear != null) ClickJs(driver, optYear);
+                Sleep(0.5);
+            }
+
+            // Bấm Save
+            var btnSave = FindFirst(driver,
+                "//div[@role='button'][.//*[text()='Save' or text()='Lưu']]",
+                "//button[contains(text(), 'Save') or contains(text(), 'Lưu')]");
+
+            if (btnSave != null)
+            {
+                ClickJs(driver, btnSave);
+                Sleep(2.0);
+
+                // Xác nhận Confirm modal
+                var btnConfirm = FindFirst(driver,
+                    "//div[@role='dialog']//div[@role='button'][.//*[text()='Confirm' or text()='Xác nhận']]",
+                    "//div[@role='button'][.//*[text()='Confirm' or text()='Xác nhận']]");
+
+                if (btnConfirm != null)
+                {
+                    ClickJs(driver, btnConfirm);
+                    Sleep(2.5);
+                }
+
+                HandlePasswordReauth(chrome);
+                return true;
+            }
+        }
+        catch { }
+        return false;
+    }
+    #endregion
+
+    #region 10. Update Nickname (Profile Nickname + Username Fallback)
+    public static bool UpdateNickname(Chrome chrome, string nickname)
+    {
+        if (chrome?.ChromeDriver_0 == null || string.IsNullOrEmpty(nickname)) return false;
+        var driver = chrome.ChromeDriver_0;
+
+        try
+        {
+            // 1. Ưu tiên đặt Biệt danh hiển thị trên trang cá nhân (Other names / Nickname)
+            chrome.method_12("https://www.facebook.com/me/about_details");
+            Sleep(2.5);
+            DismissPopups(chrome);
+
+            var btnAddNick = FindFirst(driver,
+                "//div[@role='button' or @role='link'][.//*[contains(text(), 'Add a nickname') or contains(text(), 'Thêm biệt danh') or contains(text(), 'Thêm tên thường gọi')]]",
+                "//*[contains(text(), 'Add a nickname') or contains(text(), 'Thêm biệt danh')]");
+
+            if (btnAddNick != null)
+            {
+                ClickJs(driver, btnAddNick);
+                Sleep(1.5);
+
+                var input = FindFirst(driver,
+                    "//input[contains(@aria-label, 'Name') or contains(@aria-label, 'Tên')]",
+                    "//input[contains(@placeholder, 'What is your nickname') or contains(@placeholder, 'Biệt danh')]",
+                    "//div[@role='dialog']//input[@type='text']");
+
+                if (input != null)
+                {
+                    SetInputText(driver, input, nickname);
+                    Sleep(1.0);
+
+                    // Tích checkbox hiển thị đầu trang cá nhân nếu có
+                    var ckbShow = FindFirst(driver, "//input[@type='checkbox']");
+                    if (ckbShow != null && !ckbShow.Selected)
+                    {
+                        ClickJs(driver, ckbShow);
+                        Sleep(0.5);
+                    }
+
+                    return ClickSaveButton(driver);
+                }
+            }
+
+            // 2. Fallback: Nếu không đặt được ở profile, đặt Username qua Accounts Center
+            string uid = chrome.FB94939A();
+            if (!string.IsNullOrEmpty(uid))
+            {
+                chrome.method_12($"https://accountscenter.facebook.com/profiles/{uid}/username/?entrypoint=fb_account_center&locale=en_US");
+                Sleep(2.5);
+                HandlePasswordReauth(chrome);
+
+                var userInput = FindFirst(driver, "//input[./following-sibling::*[contains(text(), 'Username')]]", "//input[@name='username' or @type='text']");
+                if (userInput != null)
+                {
+                    SetInputText(driver, userInput, nickname);
+                    Sleep(1.5);
+
+                    var btnDone = FindFirst(driver, "//div[@role='button'][.//*[text()='Done' or text()='Xong']]");
+                    if (btnDone != null && btnDone.Enabled)
+                    {
+                        ClickJs(driver, btnDone);
+                        Sleep(2.5);
+                        HandlePasswordReauth(chrome);
+                        return true;
+                    }
+                }
+            }
+        }
+        catch { }
+        return false;
+    }
+    #endregion
+
+    #region Helper Functions
+    private static void SelectFirstAutocompleteOption(ChromeDriver driver)
+    {
+        try
+        {
+            var option = FindFirst(driver,
+                "//div[@role='listbox']//div[@role='option']",
+                "//ul[@role='listbox']//li",
+                "//div[@role='listbox']//div[@role='button']",
+                "//div[@role='listbox']//div[contains(@class, 'x1i10hfl')]");
+
+            if (option != null)
+            {
+                ClickJs(driver, option);
+                Sleep(1.5);
+            }
+        }
+        catch { }
+    }
+
+    private static bool ClickSaveButton(ChromeDriver driver)
+    {
+        try
+        {
+            var btnSave = FindFirst(driver,
+                "//div[@role='button'][.//*[text()='Save' or text()='Lưu']]",
+                "//button[contains(text(), 'Save') or contains(text(), 'Lưu')]",
+                "//*[@aria-label='Save' or @aria-label='Lưu']");
+
+            if (btnSave != null)
+            {
+                ClickJs(driver, btnSave);
+                Sleep(2.5);
+                return true;
+            }
+        }
+        catch { }
+        return false;
+    }
+
+    private static void DeleteWorkOrEduItem(ChromeDriver driver, string enAnchor, string viAnchor, string enDelete, string viDelete)
+    {
+        try
+        {
+            var menuBtn = FindFirst(driver,
+                $"//div[@aria-label='Options' or @aria-label='Tùy chọn'][ancestor::*[contains(., '{enAnchor}') or contains(., '{viAnchor}')]]",
+                $"//div[@role='button'][.//*[contains(@class, 'x1i10hfl')] and ancestor::*[contains(., '{enAnchor}') or contains(., '{viAnchor}')]]");
+
+            if (menuBtn != null)
+            {
+                ClickJs(driver, menuBtn);
+                Sleep(1.5);
+
+                var deleteItem = FindFirst(driver,
+                    $"//div[@role='menuitem'][.//*[contains(text(), '{enDelete}') or contains(text(), '{viDelete}') or contains(text(), 'Delete') or contains(text(), 'Xóa')]]");
+
+                if (deleteItem != null)
+                {
+                    ClickJs(driver, deleteItem);
+                    Sleep(1.5);
+
+                    var confirmBtn = FindFirst(driver,
+                        "//div[@role='dialog']//div[@role='button'][.//*[contains(text(), 'Confirm') or contains(text(), 'Xác nhận') or contains(text(), 'Delete') or contains(text(), 'Xóa')]]");
+                    if (confirmBtn != null)
+                    {
+                        ClickJs(driver, confirmBtn);
+                        Sleep(2.0);
+                    }
+                }
+            }
+        }
+        catch { }
+    }
+    #endregion
+}

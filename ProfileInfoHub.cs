@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using System.Text.RegularExpressions;
 using System.Threading;
@@ -805,6 +806,355 @@ public static class ProfileInfoHub
             }
         }
         catch { }
+    }
+    #endregion
+
+    #region Action 11: UploadAvatar (Meta Comet WWW & mbasic)
+    public static bool UploadAvatar(Chrome chrome, string imagePath, bool skipIfHave = false, bool preferMbasic = false, Action<string> log = null)
+    {
+        if (chrome == null)
+        {
+            log?.Invoke("Lỗi: Chrome chưa khởi tạo!");
+            return false;
+        }
+
+        if (string.IsNullOrEmpty(imagePath) || !File.Exists(imagePath))
+        {
+            log?.Invoke("Lỗi: File ảnh không tồn tại: " + imagePath);
+            return false;
+        }
+
+        try
+        {
+            // 1. Nếu ưu tiên mbasic, thử chạy qua mbasic trước
+            if (preferMbasic)
+            {
+                log?.Invoke("Đang tải ảnh qua mbasic...");
+                if (UploadAvatarMbasic(chrome, imagePath, log))
+                {
+                    log?.Invoke("Up avatar mbasic thành công!");
+                    return true;
+                }
+                log?.Invoke("mbasic không khả dụng, chuyển sang Meta Comet WWW...");
+            }
+
+            // 2. Tải ảnh qua Meta Comet WWW (facebook.com/me)
+            return UploadAvatarWWW(chrome, imagePath, skipIfHave, log);
+        }
+        catch (Exception ex)
+        {
+            log?.Invoke("Ngoại lệ Up Avatar: " + ex.Message);
+            return false;
+        }
+    }
+
+    private static bool UploadAvatarWWW(Chrome chrome, string imagePath, bool skipIfHave, Action<string> log)
+    {
+        log?.Invoke("Mở trang cá nhân...");
+        chrome.method_12("https://www.facebook.com/me");
+        Sleep(3.5);
+        DismissPopups(chrome);
+
+        // 1. Kiểm tra nếu đã có avatar và người dùng chọn bỏ qua
+        if (skipIfHave)
+        {
+            log?.Invoke("Kiểm tra avatar hiện tại...");
+            try
+            {
+                object hasAvt = chrome.method_14(@"
+                    (() => {
+                        var img = document.querySelector('svg image, div[aria-label*=""đại diện""] img, div[aria-label*=""profile""] img');
+                        if (img) {
+                            var src = img.getAttribute('xlink:href') || img.getAttribute('href') || img.src || '';
+                            if (src && !src.includes('rsrc.php') && !src.includes('silhouette') && (src.includes('scontent') || src.includes('fbcdn.net'))) {
+                                return 'yes';
+                            }
+                        }
+                        return 'no';
+                    })()
+                ");
+                if (hasAvt != null && hasAvt.ToString() == "yes")
+                {
+                    log?.Invoke("Tài khoản đã có avatar, bỏ qua...");
+                    return true;
+                }
+            }
+            catch { }
+        }
+
+        // 2. Mở popup / menu đổi ảnh đại diện
+        log?.Invoke("Mở hộp thoại chọn avatar...");
+        object clickCam = chrome.method_14(@"
+            (() => {
+                var buttons = Array.from(document.querySelectorAll('div[role=""button""], button'));
+                for (var b of buttons) {
+                    var aria = (b.getAttribute('aria-label') || '').toLowerCase();
+                    if (aria.includes('cập nhật ảnh đại diện') || aria.includes('update profile picture') || 
+                        aria.includes('chỉnh sửa ảnh đại diện') || aria.includes('edit profile picture') ||
+                        aria.includes('hành động với ảnh đại diện') || aria.includes('profile picture actions')) {
+                        b.click();
+                        return 'clicked_aria';
+                    }
+                }
+                var svgs = document.querySelectorAll('svg');
+                for (var s of svgs) {
+                    var btn = s.closest('div[role=""button""]');
+                    if (btn) {
+                        var rect = btn.getBoundingClientRect();
+                        if (rect.top > 20 && rect.top < 650 && rect.left > 0 && rect.left < 800) {
+                            var text = (btn.getAttribute('aria-label') || '').toLowerCase();
+                            if (text.includes('ảnh') || text.includes('photo') || text.includes('picture') || text.includes('avatar')) {
+                                btn.click();
+                                return 'clicked_svg';
+                            }
+                        }
+                    }
+                }
+                return 'not_found';
+            })()
+        ");
+
+        Sleep(2.0);
+
+        // 2b. Nếu mở ra menu (chọn ảnh đại diện / xem ảnh đại diện)
+        chrome.method_14(@"
+            (() => {
+                var items = Array.from(document.querySelectorAll('div[role=""menuitem""], div[role=""button""], span'));
+                for (var it of items) {
+                    var text = (it.innerText || '').toLowerCase();
+                    if (text.includes('chọn ảnh đại diện') || text.includes('choose profile picture') || 
+                        text.includes('cập nhật ảnh đại diện') || text.includes('update profile picture') ||
+                        text.includes('tải ảnh lên') || text.includes('upload photo')) {
+                        var clickable = it.closest('div[role=""menuitem""]') || it.closest('div[role=""button""]') || it;
+                        clickable.click();
+                        return 'clicked_menu';
+                    }
+                }
+                return 'none';
+            })()
+        ");
+        Sleep(2.0);
+
+        // 3. Hiển thị input[type='file'] để tương tác qua Selenium
+        log?.Invoke("Đang tải ảnh lên...");
+        chrome.method_14(@"
+            (() => {
+                var inputs = document.querySelectorAll('input[type=""file""]');
+                for (var i = 0; i < inputs.length; i++) {
+                    inputs[i].style.display = 'block';
+                    inputs[i].style.visibility = 'visible';
+                    inputs[i].style.opacity = '1';
+                    inputs[i].style.position = 'fixed';
+                    inputs[i].style.top = '10px';
+                    inputs[i].style.left = '10px';
+                    inputs[i].style.width = '120px';
+                    inputs[i].style.height = '40px';
+                    inputs[i].style.zIndex = '9999999';
+                }
+            })()
+        ");
+
+        // Nếu chưa có file input, thử bấm nút "Tải ảnh lên"
+        int fileCount = 0;
+        int.TryParse(chrome.method_14("return document.querySelectorAll('input[type=\"file\"]').length")?.ToString(), out fileCount);
+        if (fileCount == 0)
+        {
+            chrome.method_14(@"
+                (() => {
+                    var btns = Array.from(document.querySelectorAll('div[role=""dialog""] div[role=""button""], div[role=""dialog""] button, div[role=""dialog""] span'));
+                    for (var b of btns) {
+                        var t = (b.innerText || '').toLowerCase();
+                        if (t.includes('tải ảnh lên') || t.includes('upload photo') || t.includes('tải ảnh') || t.includes('upload')) {
+                            var clickable = b.closest('div[role=""button""]') || b;
+                            clickable.click();
+                            return 'clicked';
+                        }
+                    }
+                    return 'none';
+                })()
+            ");
+            Sleep(1.5);
+            chrome.method_14(@"
+                (() => {
+                    var inputs = document.querySelectorAll('input[type=""file""]');
+                    for (var i = 0; i < inputs.length; i++) {
+                        inputs[i].style.display = 'block';
+                        inputs[i].style.visibility = 'visible';
+                        inputs[i].style.opacity = '1';
+                        inputs[i].style.position = 'fixed';
+                        inputs[i].style.top = '10px';
+                        inputs[i].style.left = '10px';
+                        inputs[i].style.width = '120px';
+                        inputs[i].style.height = '40px';
+                        inputs[i].style.zIndex = '9999999';
+                    }
+                })()
+            ");
+        }
+
+        var driver = chrome.ChromeDriver_0;
+        if (driver == null)
+        {
+            log?.Invoke("Lỗi: Không tìm thấy ChromeDriver!");
+            return false;
+        }
+
+        var fileInputs = driver.FindElements(By.CssSelector("div[role='dialog'] input[type='file'], input[type='file'][accept*='image'], input[type='file']"));
+        if (fileInputs.Count == 0)
+        {
+            log?.Invoke("Không tìm thấy ô chọn file ảnh!");
+            return false;
+        }
+
+        try
+        {
+            IWebElement targetInput = fileInputs[fileInputs.Count - 1];
+            for (int i = fileInputs.Count - 1; i >= 0; i--)
+            {
+                try
+                {
+                    var parent = fileInputs[i].FindElement(By.XPath("ancestor::div[@role='dialog']"));
+                    if (parent != null)
+                    {
+                        targetInput = fileInputs[i];
+                        break;
+                    }
+                }
+                catch { }
+            }
+            targetInput.SendKeys(imagePath);
+        }
+        catch (Exception ex)
+        {
+            try
+            {
+                fileInputs[0].SendKeys(imagePath);
+            }
+            catch
+            {
+                log?.Invoke("Lỗi gửi đường dẫn ảnh: " + ex.Message);
+                return false;
+            }
+        }
+
+        log?.Invoke("Chờ xử lý ảnh & bấm Lưu...");
+        Sleep(4.0);
+
+        // 4. Bấm nút Lưu / Save trong popup Cắt ảnh đại diện
+        bool clickedSave = false;
+        for (int i = 0; i < 15; i++)
+        {
+            object res = chrome.method_14(@"
+                (() => {
+                    var dialogs = document.querySelectorAll('div[role=""dialog""]');
+                    for (var d of dialogs) {
+                        var btns = Array.from(d.querySelectorAll('div[role=""button""], button'));
+                        for (var b of btns) {
+                            var t = (b.innerText || b.getAttribute('aria-label') || '').trim().toLowerCase();
+                            if (t === 'lưu' || t === 'save' || t === 'lưu thay đổi' || t === 'save changes' || t === 'xong' || t === 'done') {
+                                b.click();
+                                return 'clicked_dialog';
+                            }
+                        }
+                    }
+                    var allBtns = Array.from(document.querySelectorAll('div[role=""button""], button'));
+                    for (var b of allBtns) {
+                        var t = (b.innerText || b.getAttribute('aria-label') || '').trim().toLowerCase();
+                        if (t === 'lưu' || t === 'save' || t === 'lưu thay đổi' || t === 'save changes') {
+                            b.click();
+                            return 'clicked_all';
+                        }
+                    }
+                    return 'waiting';
+                })()
+            ");
+
+            if (res != null && res.ToString().StartsWith("clicked"))
+            {
+                clickedSave = true;
+                log?.Invoke("Đã bấm Lưu avatar, chờ xử lý...");
+                Sleep(3.0);
+                break;
+            }
+
+            Sleep(1.5);
+        }
+
+        // 5. Chờ modal đóng xác nhận hoàn tất
+        for (int wait = 0; wait < 10; wait++)
+        {
+            int openDialogCount = 0;
+            int.TryParse(chrome.method_14("return document.querySelectorAll('div[role=\"dialog\"]').length")?.ToString(), out openDialogCount);
+            if (openDialogCount == 0)
+            {
+                log?.Invoke("Cập nhật Avatar thành công!");
+                return true;
+            }
+            Sleep(1.0);
+        }
+
+        if (clickedSave)
+        {
+            log?.Invoke("Cập nhật Avatar thành công!");
+            return true;
+        }
+
+        log?.Invoke("Không tìm thấy nút Lưu avatar.");
+        return false;
+    }
+
+    private static bool UploadAvatarMbasic(Chrome chrome, string imagePath, Action<string> log)
+    {
+        try
+        {
+            chrome.method_12("https://mbasic.facebook.com/profile.php");
+            Sleep(2.5);
+
+            object clickRes = chrome.method_14(@"
+                (() => {
+                    var links = Array.from(document.querySelectorAll('a'));
+                    for (var a of links) {
+                        var h = (a.getAttribute('href') || '').toLowerCase();
+                        if (h.includes('/photos/upload/?profile_pic') || h.includes('/profile_picture/') || h.includes('view_profile_pic')) {
+                            a.click();
+                            return 'clicked';
+                        }
+                    }
+                    return 'none';
+                })()
+            ");
+
+            Sleep(2.0);
+
+            var driver = chrome.ChromeDriver_0;
+            if (driver == null) return false;
+
+            var fileInputs = driver.FindElements(By.CssSelector("input[type='file'][name='pic'], input[type='file']"));
+            if (fileInputs.Count == 0) return false;
+
+            fileInputs[0].SendKeys(imagePath);
+            Sleep(1.5);
+
+            var submitBtns = driver.FindElements(By.CssSelector("input[type='submit']"));
+            if (submitBtns.Count > 0)
+            {
+                submitBtns[0].Click();
+                Sleep(3.0);
+
+                var confirmBtns = driver.FindElements(By.CssSelector("input[type='submit']"));
+                if (confirmBtns.Count > 0)
+                {
+                    confirmBtns[0].Click();
+                    Sleep(2.0);
+                }
+                return true;
+            }
+            return false;
+        }
+        catch
+        {
+            return false;
+        }
     }
     #endregion
 }

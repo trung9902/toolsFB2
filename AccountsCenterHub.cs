@@ -68,6 +68,9 @@ public static class AccountsCenterHub
                 case "UpAvatar":
                     return ExecuteUpAvatarWWW(chrome, paramJson);
 
+                case "UpAvatarMbasic":
+                    return ExecuteUpAvatarMbasic(chrome, paramJson);
+
                 case "UpCoverWWW":
                 case "UpCover":
                     return ExecuteUpCoverWWW(chrome, paramJson);
@@ -724,56 +727,22 @@ public static class AccountsCenterHub
             return ErrorJson("image_file_not_found: " + imagePath);
         }
 
-        var driver = chrome.ChromeDriver_0;
-        Navigate(chrome, "https://www.facebook.com/me", 4);
-        chrome.DismissFacebookPopups();
+        bool ok = ProfileInfoHub.UploadAvatar(chrome, imagePath, false, false);
+        return ok ? SuccessJson() : ErrorJson("upload_avatar_failed");
+    }
 
-        // 1. Click avatar camera button to reveal upload modal if needed
-        var camButtons = driver.FindElements(By.XPath("//div[@aria-label='Cập nhật ảnh đại diện' or @aria-label='Update profile picture' or contains(@aria-label, 'ảnh đại diện') or contains(@aria-label, 'profile picture')][@role='button']"));
-        if (camButtons.Count > 0)
+    private static string ExecuteUpAvatarMbasic(Chrome chrome, string paramJson)
+    {
+        var p = ParseParams(paramJson);
+        string imagePath = GetParam(p, "image", "imagePath", "path", "file", "value");
+
+        if (string.IsNullOrEmpty(imagePath) || !File.Exists(imagePath))
         {
-            ClickElement(driver, camButtons[0]);
-            Sleep(2.0);
+            return ErrorJson("image_file_not_found: " + imagePath);
         }
 
-        // 2. Unhide file inputs
-        UnhideFileInputs(driver);
-
-        // 3. Find input[type='file']
-        var fileInputs = driver.FindElements(By.CssSelector("input[type='file'][accept*='image'], input[type='file']"));
-        if (fileInputs.Count == 0)
-        {
-            return ErrorJson("file_input_not_found");
-        }
-
-        // Upload image via SendKeys directly
-        fileInputs[0].SendKeys(imagePath);
-        Sleep(4.0);
-
-        // 4. Wait for Crop modal and click Save / Lưu
-        var saveBtns = driver.FindElements(By.XPath("//div[contains(@aria-label, 'Lưu') or contains(@aria-label, 'Save') or @aria-label='Lưu' or @aria-label='Save'][@role='button'] | //div[@role='dialog']//div[@role='button'][.//*[text()='Lưu' or text()='Save']] | //button[@type='submit']"));
-        if (saveBtns.Count > 0)
-        {
-            ClickElement(driver, saveBtns[0]);
-            Sleep(4.0);
-        }
-        else
-        {
-            // Try JS click on Save button
-            driver.ExecuteScript(@"
-                var btns = Array.from(document.querySelectorAll('div[role=""button""]'));
-                for (var b of btns) {
-                    var t = (b.innerText || b.getAttribute('aria-label') || '').toLowerCase();
-                    if (t === 'lưu' || t === 'save' || t.includes('lưu thay đổi') || t.includes('save changes')) {
-                        b.click();
-                        return;
-                    }
-                }
-            ");
-            Sleep(4.0);
-        }
-
-        return SuccessJson();
+        bool ok = ProfileInfoHub.UploadAvatar(chrome, imagePath, false, true);
+        return ok ? SuccessJson() : ErrorJson("upload_avatar_mbasic_failed");
     }
 
     private static string ExecuteUpCoverWWW(Chrome chrome, string paramJson)

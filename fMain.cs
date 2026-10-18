@@ -7170,241 +7170,61 @@ public partial class fMain : Form
 					try
 					{
 						string text3 = "";
-						int num = 0;
-						int num2 = 5;
-						while (true)
+						if (flag)
 						{
-							num++;
-							if (num >= num2)
-							{
-								break;
-							}
-							if (flag4)
-							{
-								chrome_0.method_12("https://mbasic.facebook.com/profile.php");
-							}
-							else
-							{
-								chrome_0.method_12("https://m.facebook.com/profile.php");
-							}
-							int num3 = chrome_0.method_125();
-							if (num3 == 1)
-							{
-								continue;
-							}
-							if (new List<int> { -3, -2, -1, 2 }.Contains(num3))
-							{
-								break;
-							}
-							int num4 = chrome_0.method_61();
-							if (num4 == 1)
-							{
-								if (!flag5)
-								{
-									flag5 = true;
-									chrome_0.method_53();
-									if (chrome_0.method_49() == 1)
-									{
-										continue;
-									}
-								}
-								chrome_0.method_60();
-							}
-							else if (chrome_0.GetURL().Contains("facebook.com/si/actor_experience/actor_gateway"))
-							{
-								chrome_0.EC9B94B0();
-								continue;
-							}
-							if (flag)
-							{
-								lock (dictionary_22[string_2])
-								{
-									while (string.IsNullOrEmpty(text3) && dictionary_22[string_2].Count != 0)
-									{
-										text3 = dictionary_22[string_2].OrderBy((string string_0) => Guid.NewGuid()).FirstOrDefault();
-										dictionary_22[string_2].Remove(text3);
-										if (!File.Exists(text3))
-										{
-											text3 = "";
-										}
-									}
-								}
-							}
-							else
+							lock (dictionary_22[string_2])
 							{
 								while (string.IsNullOrEmpty(text3) && dictionary_22[string_2].Count != 0)
 								{
-									text3 = dictionary_22[string_2].OrderBy((string C7A9E50E) => Guid.NewGuid()).FirstOrDefault();
+									text3 = dictionary_22[string_2].OrderBy((string string_0) => Guid.NewGuid()).FirstOrDefault();
+									dictionary_22[string_2].Remove(text3);
 									if (!File.Exists(text3))
 									{
-										dictionary_22[string_2].Remove(text3);
 										text3 = "";
 									}
 								}
 							}
-							if (!string.IsNullOrEmpty(text3))
-							{
-								if (num4 != 1 && num4 != 3)
-								{
-									if (num4 == 2)
-									{
-										int tickCount = Environment.TickCount;
-										while (true)
-										{
-											string text4 = chrome_0.method_15(0.0, new List<string> { "[data-sigil=\"timeline-cover\"] [data-store*=\"\\\\\\\\/timeline\\\\\\\\/profilepic\\\\\\\\/chooser\"]" });
-											string text5 = text4;
-											string text6 = text5;
-											if (!(text6 == "[data-sigil=\"timeline-cover\"] [data-store*=\"\\\\\\\\/timeline\\\\\\\\/profilepic\\\\\\\\/chooser\"]"))
-											{
-												goto IL_04ce;
-											}
-											if (chrome_0.D7A424AE("#nuxPicFileInput"))
-											{
-												text4 = "#nuxPicFileInput_preview";
-												if (!chrome_0.B9BE8807(text4, "style").Contains("blob"))
-												{
-													if (chrome_0.method_14("return document.querySelector('#nuxPicFileInput').value").ToString() != "")
-													{
-														break;
-													}
-													chrome_0.method_24("#nuxPicFileInput", text3);
-													chrome_0.F8091028(2.0);
-												}
-												else
-												{
-													text4 = "#nuxUploadPhotoButton button";
-													chrome_0.method_21(text4);
-													chrome_0.F8091028(2.0);
-													chrome_0.method_82();
-													if (chrome_0.method_33(text4, 60))
-													{
-														chrome_0.F8091028(2.0);
-														gClass.method_4("success", true);
-														goto IL_05bb;
-													}
-												}
-												goto IL_04ce;
-											}
-											if (!flag3 || !chrome_0.D7A424AE("[data-sigil=\"timeline-cover\"]>div:nth-child(2)>div a"))
-											{
-												chrome_0.method_21(text4);
-												goto IL_04ce;
-											}
-											gClass.method_4("success", true);
-											goto end_IL_01b3;
-											IL_04ce:
-											chrome_0.F8091028(2.0);
-											if (Environment.TickCount - tickCount < 300000)
-											{
-												continue;
-											}
-											goto IL_05bb;
-										}
-										continue;
-									}
-								}
-								else
-								{
-									bool flag6 = chrome_0.F91638A4("", text3);
-									gClass.method_4("success", flag6);
-								}
-								goto IL_05bb;
-							}
-							gClass.method_4("error", "Empty Image)");
-							break;
-							IL_05bb:
-							if (gClass.method_3("success") && flag)
-							{
-								Commom.E10A40B6(text3);
-							}
-							if (!flag2)
-							{
-								break;
-							}
-							while (true)
-							{
-								chrome_0.method_12("https://m.facebook.com/profile.php");
-								int num5 = chrome_0.method_125();
-								if (num5 == 1)
-								{
-									continue;
-								}
-								if (new List<int> { -3, -2, -1, 2 }.Contains(num5))
-								{
-									break;
-								}
-								int num6 = chrome_0.method_61();
-								if (num6 == 1)
-								{
-									if (!flag5)
-									{
-										flag5 = true;
-										chrome_0.method_53();
-										if (chrome_0.method_49() == 1)
-										{
-											continue;
-										}
-									}
-									chrome_0.method_60();
-								}
-								else if (chrome_0.GetURL().Contains("facebook.com/si/actor_experience/actor_gateway"))
-								{
-									chrome_0.EC9B94B0();
-									continue;
-								}
-								if (num6 == 1)
-								{
-									chrome_0.method_109("");
-									break;
-								}
-								int tickCount2 = Environment.TickCount;
-								do
-								{
-									string text7 = chrome_0.method_15(0.0, new List<string> { "[data-sigil=\"timeline-cover\"] [data-store*=\"\\\\\\\\/timeline\\\\\\\\/profilepic\\\\\\\\/chooser\"]", "form[action*=\"/a/profile_pic/?pp_source=timeline\"] [type=\"submit\"]" });
-									string text8 = text7;
-									string text9 = text8;
-									if (text9 == "[data-sigil=\"timeline-cover\"] [data-store*=\"\\\\\\\\/timeline\\\\\\\\/profilepic\\\\\\\\/chooser\"]")
-									{
-										if (chrome_0.D7A424AE("[href*=\"/profile/picture/photo_sets/see_more\"]"))
-										{
-											chrome_0.method_21("[href*=\"/profile/picture/photo_sets/see_more\"]");
-										}
-										else if (chrome_0.D7A424AE("[href*=\"/profile/picture/confirmation/?overlay_id=\"]"))
-										{
-											int num7 = chrome_0.method_30("[href*=\"/profile/picture/confirmation/?overlay_id=\"]");
-											chrome_0.method_21("[href*=\"/profile/picture/confirmation/?overlay_id=\"]|" + chrome_0.method_50(0, num7 - 1));
-										}
-										else
-										{
-											if (chrome_0.D7A424AE("form[action*=\"/a/profile_pic/?pp_source=timeline\"] [type=\"submit\"]"))
-											{
-												string text10 = chrome_0.GetURL();
-												chrome_0.method_21("form[action*=\"/a/profile_pic/?pp_source=timeline\"] [type=\"submit\"]");
-												for (int i = 0; i < 60; i++)
-												{
-													if (text10 != chrome_0.GetURL())
-													{
-														break;
-													}
-													chrome_0.F8091028(1.0);
-												}
-												chrome_0.F8091028(2.0);
-												break;
-											}
-											chrome_0.method_21(text7);
-										}
-									}
-									chrome_0.F8091028(2.0);
-								}
-								while (Environment.TickCount - tickCount2 < 300000);
-								break;
-							}
-							break;
 						}
-						end_IL_01b3:;
+						else
+						{
+							while (string.IsNullOrEmpty(text3) && dictionary_22[string_2].Count != 0)
+							{
+								text3 = dictionary_22[string_2].OrderBy((string C7A9E50E) => Guid.NewGuid()).FirstOrDefault();
+								if (!File.Exists(text3))
+								{
+									dictionary_22[string_2].Remove(text3);
+									text3 = "";
+								}
+							}
+						}
+						if (string.IsNullOrEmpty(text3))
+						{
+							gClass.method_4("error", "Empty Image)");
+						}
+						else
+						{
+							bool flag6 = ProfileInfoHub.UploadAvatar(chrome_0, text3, flag3, flag4, (msg) => method_130(int_3, text2 + msg));
+							gClass.method_4("success", flag6);
+							if (flag6)
+							{
+								if (flag)
+								{
+									Commom.E10A40B6(text3);
+								}
+								if (flag2)
+								{
+									method_130(int_3, text2 + "Meta đã khai tử khung avatar, bỏ qua an toàn...");
+								}
+							}
+							else
+							{
+								gClass.method_4("error", "Upload failed");
+							}
+						}
 					}
-					catch
+					catch (Exception ex)
 					{
+						gClass.method_4("error", ex.Message);
 					}
 				}
 			}

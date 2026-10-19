@@ -6018,7 +6018,7 @@ public partial class fMain : Form
 				chrome.method_12("https://www.facebook.com/?locale=en_US");
 				chrome.F8091028(2.0);
 				int tickCount = Environment.TickCount;
-				for (int num = 300; !Base.smethod_5() && !chrome.CD930D04() && Environment.TickCount - tickCount <= num * 1000; chrome.F8091028(2.0))
+				for (int num = 60; !Base.smethod_5() && !chrome.CD930D04() && Environment.TickCount - tickCount <= num * 1000; chrome.F8091028(2.0))
 				{
 					string text = chrome.method_15(0.0, new List<string> { "a[href*=\"facebook.com/recover/initiate/?privacy_mutation_token=\"]", "#identify_email", "[name=\"tryanotherway\"]", "button[name=\"reset_action\"]", "[href=\"/help/121104481304395\"]", "[href*=\"/help/contact/571927962827151\"]", "[href*=\"/help/177066345680802\"]" });
 					string text2 = text;
@@ -8044,43 +8044,10 @@ public partial class fMain : Form
 			}
 			else if (num == 4)
 			{
-				string text17 = F6061E95(int_3, "cPassword");
-				if (text17 == "")
+				string text19 = DD3E9B2E(int_3, string_3, chrome_0, text12);
+				if (text19 != "true")
 				{
-					string_1 = "Fail (No pass)";
-					break;
-				}
-				chrome_0.method_12("https://mbasic.facebook.com/profile.php?eav=&v=info&ref_component=mbasic_home_header&ref_page=%2Fwap%2Fhome.php&refid=8&paipv=0");
-				chrome_0.F8091028(2.0);
-				if (!chrome_0.method_21("[href^=\"/settings/email/\"]") || !chrome_0.method_21("[href^=\"/settings/email/add\"]"))
-				{
-					break;
-				}
-				if (chrome_0.D7A424AE("[name=\"email\"]", 30.0))
-				{
-					chrome_0.F8091028(1.0);
-					chrome_0.method_22("[name=\"email\"]", text12);
-					chrome_0.F8091028(1.0);
-					if (chrome_0.D7A424AE("[name=\"save_password\"]"))
-					{
-						chrome_0.method_22("[name=\"save_password\"]", text17);
-						chrome_0.F8091028(1.0);
-					}
-					chrome_0.method_18("[name=\"save\"]");
-					chrome_0.method_33("[name=\"email\"]", 60);
-					chrome_0.F8091028(2.0);
-					if (chrome_0.D7A424AE("[name=\"pass\"]"))
-					{
-						string_1 = "Fail (Sai pass)";
-						E589F93F(int_3, "Changed pass");
-						break;
-					}
-				}
-				string text18 = "";
-				text18 = ((num != 4) ? chrome_0.C604C58C("https://m.facebook.com/ntdelegatescreen/?params=%7B%22entry-point%22%3A%22settings%22%7D&path=%2Fcontacts%2Fmanagement%2F") : chrome_0.C604C58C("https://mbasic.facebook.com/settings/email/"));
-				if (!text18.ToLower().Contains(text12.smethod_3()))
-				{
-					string_1 = "Fail";
+					string_1 = "Fail (" + text19 + ")";
 					break;
 				}
 			}
@@ -8490,7 +8457,7 @@ public partial class fMain : Form
 			{
 				bool flag = false;
 				int tickCount = Environment.TickCount;
-				int num2 = 300;
+				int num2 = 45;
 				while (true)
 				{
 					string text = E5053B9E.method_15(0.0, new List<string> { "[value=\"someone_accessed\"]", "[name=\"submit[Get Started]\"],[aria-label=\"Get started\"]", "[name=\"submit[Go to News Feed]\"]", "button[name=\"submit[Continue]\"],[aria-label=\"Continue\"]", "[aria-label=\"Enter new password\" i] input", "[aria-label=\"Skip\"]", "[name=\"submit[Add New Email]\"]", "[name=\"new_cp\"]", "[name=\"code\"]" });
@@ -8633,7 +8600,7 @@ public partial class fMain : Form
 					}
 					goto IL_0323;
 					IL_0323:
-					if (Environment.TickCount - tickCount <= num2 * 1000)
+					if (!Base.smethod_5() && !E5053B9E.CD930D04() && Environment.TickCount - tickCount <= num2 * 1000)
 					{
 						E5053B9E.F8091028(2.0);
 						continue;
@@ -8683,7 +8650,7 @@ public partial class fMain : Form
 				bool flag = false;
 				bool flag2 = false;
 				int tickCount = Environment.TickCount;
-				int num2 = 300;
+				int num2 = 45;
 				while (true)
 				{
 					string text = chrome_0.method_15(0.0, new List<string> { "[value=\"someone_accessed\"]", "[name=\"submit[Get Started]\"]", "[name=\"submit[Go to News Feed]\"]", "button[name=\"submit[Continue]\"]", "[name=\"new_cp\"]", "[name=\"code\"]" });
@@ -8766,7 +8733,7 @@ public partial class fMain : Form
 							break;
 						}
 						IL_00b3:
-						if (Environment.TickCount - tickCount <= num2 * 1000)
+						if (!Base.smethod_5() && !chrome_0.CD930D04() && Environment.TickCount - tickCount <= num2 * 1000)
 						{
 							goto IL_00c9;
 						}
@@ -8809,7 +8776,7 @@ public partial class fMain : Form
 			{
 				bool flag = false;
 				int tickCount = Environment.TickCount;
-				int num2 = 300;
+				int num2 = 45;
 				while (true)
 				{
 					string text = CF042DA5.method_15(0.0, new List<string> { "[value=\"someone_accessed\"]", "[name=\"submit[Get Started]\"]", "[name=\"submit[Go to News Feed]\"]", "button[name=\"submit[Continue]\"]" });
@@ -8873,7 +8840,7 @@ public partial class fMain : Form
 					case "[name=\"submit[Go to News Feed]\"]":
 						break;
 						IL_00b0:
-						if (Environment.TickCount - tickCount <= num2 * 1000)
+						if (!Base.smethod_5() && !CF042DA5.CD930D04() && Environment.TickCount - tickCount <= num2 * 1000)
 						{
 							goto IL_00c5;
 						}
@@ -8921,7 +8888,23 @@ public partial class fMain : Form
 			{
 			case 0:
 			{
-				method_130(BEA14AB3, CE12EF90 + Language.GetValue("Đang") + " " + string_1 + "...");
+				method_130(BEA14AB3, CE12EF90 + Language.GetValue("Đang") + " " + string_1 + " (Accounts Center)...");
+				string paramJson = "[{\"name\":\"password\", \"value\":\"" + text2.Replace("\"", "\\\"") + "\"},{\"name\":\"new_password\", \"value\":\"" + text4.Replace("\"", "\\\"") + "\"}]";
+				string acRes = AccountsCenterHub.Execute(E9879629, "ChangePass", paramJson);
+				if (AccountsCenterHub.IsSuccess(acRes))
+				{
+					D72C270F = "Success";
+					F0A81525(string_2, "pass", BEA14AB3, "cPassword", text4);
+					E9879629.C234EEAA = text4;
+					E9879629.F8091028(2.0);
+					break;
+				}
+				if (acRes == "wrong_password")
+				{
+					D72C270F = "Fail (Sai pass)";
+					E589F93F(BEA14AB3, "Changed pass");
+					break;
+				}
 				string string_3 = "https://m.facebook.com/nt/screen/?params={\"module\":\"password_change\",\"initial_screen_id\":\"[\\\"security_checkup_start_screen\\\",null]\",\"walkthrough_modules\":[\"password_change\",\"two_factor\",\"login_alerts\"],\"source\":\"unknown\",\"entry_point\":\"topic_selection\"}&path=security-checkup/modules/&state";
 				E9879629.method_12(string_3);
 				E9879629.F8091028(2.0);
@@ -8980,7 +8963,7 @@ public partial class fMain : Form
 					}
 					E9879629.F8091028(1.0);
 				}
-				while (Environment.TickCount - tickCount < 300000);
+				while (Environment.TickCount - tickCount < 30000 && !Base.smethod_5() && !E9879629.CD930D04());
 				break;
 			}
 			case 1:
@@ -10410,7 +10393,7 @@ public partial class fMain : Form
 			}
 			bool flag5 = false;
 			int tickCount3 = Environment.TickCount;
-			int num6 = 300;
+			int num6 = 45;
 			while (true)
 			{
 				string text13 = chrome_0.method_15(0.0, new List<string> { "[value=\"someone_accessed\"]", "[name=\"submit[Get Started]\"]", "[name=\"submit[Continue]\"]", "[name=\"new_cp\"]", "[name=\"code\"]", "[name=\"submit[Go to News Feed]\"]" });
@@ -10465,7 +10448,7 @@ public partial class fMain : Form
 					method_130(int_3, "Đăng nhập thành công!");
 					return true;
 				}
-				if (Environment.TickCount - tickCount3 > num6 * 1000)
+				if (Base.smethod_5() || chrome_0.CD930D04() || Environment.TickCount - tickCount3 > num6 * 1000)
 				{
 					break;
 				}
@@ -15886,15 +15869,15 @@ public partial class fMain : Form
 						case 3:
 						{
 							int tickCount = Environment.TickCount;
-							int num7 = 300;
+							int num7 = 45;
 							int num8 = 0;
 							num3 = 0;
 							method_130(int_3, text + $"({num4 + 1}/{num5})...");
 							while (Environment.TickCount - tickCount <= num7 * 1000 && !Base.smethod_5() && !chrome_0.CD930D04())
 							{
-								if (!chrome_0.GetURL().Contains("facebook.com/friends/center/requests/"))
+								if (!chrome_0.GetURL().Contains("facebook.com/friends"))
 								{
-									chrome_0.method_12("https://mbasic.facebook.com/friends/center/requests/all");
+									chrome_0.method_12("https://www.facebook.com/friends/requests");
 									num8 = 0;
 								}
 								num8++;
@@ -15909,6 +15892,20 @@ public partial class fMain : Form
 								int num9 = chrome_0.method_30("//*[@id=\"friends_center_main\"]//table[@role=\"presentation\"][.//a[contains(@href,\"confirm\")]]");
 								if (num9 == 0)
 								{
+									var confirmBtns = chrome_0.ChromeDriver_0 != null ? chrome_0.ChromeDriver_0.FindElements(OpenQA.Selenium.By.XPath("//div[@role='button'][.//*[contains(text(),'Xác nhận') or contains(text(),'Confirm')]]")) : null;
+									if (confirmBtns != null && confirmBtns.Count > 0)
+									{
+										try
+										{
+											confirmBtns[0].Click();
+											num4++;
+											method_131(int_3, text + $"({num4}/{num5}), đợi {{time}}s...", int_4, int_5);
+											if (num4 >= num5) break;
+											tickCount = Environment.TickCount;
+											continue;
+										}
+										catch { }
+									}
 									break;
 								}
 								if (num8 > num9)

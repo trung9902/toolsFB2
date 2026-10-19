@@ -1827,12 +1827,93 @@ public class Chrome
 		{
 			string_11 = Commom.smethod_31(string_11);
 			IWebElement webElement = A022661F(string_10);
+			if (webElement == null)
+			{
+				return false;
+			}
+
+			string tagName = "";
+			string isCe = "";
+			try
+			{
+				tagName = (webElement.TagName ?? "").ToLower();
+				isCe = (webElement.GetAttribute("contenteditable") ?? "").ToLower();
+			}
+			catch { }
+
+			if (isCe == "true" || tagName == "div")
+			{
+				bool pasted = false;
+				try
+				{
+					webElement.Click();
+					F8091028(0.2);
+					webElement.SendKeys(OpenQA.Selenium.Keys.Control + "a");
+					F8091028(0.1);
+
+					Thread staThread = new Thread(() =>
+					{
+						try
+						{
+							Clipboard.Clear();
+							Clipboard.SetDataObject(string_11, true, 5, 100);
+						}
+						catch { }
+					});
+					staThread.SetApartmentState(ApartmentState.STA);
+					staThread.IsBackground = true;
+					staThread.Start();
+					staThread.Join(1000);
+
+					webElement.SendKeys(OpenQA.Selenium.Keys.Control + "v");
+					F8091028(0.3);
+					pasted = true;
+				}
+				catch { }
+
+				if (!pasted && ChromeDriver_0 != null)
+				{
+					ChromeDriver_0.ExecuteScript(@"
+						var el = arguments[0];
+						var val = arguments[1];
+						el.focus();
+						if (document.queryCommandSupported && document.queryCommandSupported('insertText')) {
+							document.execCommand('insertText', false, val);
+						} else {
+							el.innerText = val;
+							el.dispatchEvent(new Event('input', { bubbles: true }));
+							el.dispatchEvent(new Event('change', { bubbles: true }));
+						}
+					", webElement, string_11);
+				}
+				return true;
+			}
+
 			if (Commom.A01DE9AB(string_11))
 			{
 				method_18(string_10);
-				string_11 = string_11.Replace("\r\n", "*rr*nn").Replace("\n", "*rr*nn");
-				string_11 = string_11.Replace("*rr*nn", "\\r\\n").Replace("\"", "\\\"");
-				method_14(A7B8E3A5(string_10) + ".value=\"" + string_11 + "\"");
+				if (ChromeDriver_0 != null)
+				{
+					ChromeDriver_0.ExecuteScript(@"
+						var el = arguments[0];
+						var val = arguments[1];
+						var proto = (el.tagName === 'TEXTAREA') ? window.HTMLTextAreaElement.prototype : window.HTMLInputElement.prototype;
+						var desc = Object.getOwnPropertyDescriptor(proto, 'value');
+						if (desc && desc.set) {
+							desc.set.call(el, val);
+						} else {
+							el.value = val;
+						}
+						el.dispatchEvent(new Event('input', { bubbles: true }));
+						el.dispatchEvent(new Event('change', { bubbles: true }));
+					", webElement, string_11);
+				}
+				else
+				{
+					string_11 = string_11.Replace("\r\n", "*rr*nn").Replace("\n", "*rr*nn");
+					string_11 = string_11.Replace("*rr*nn", "\\r\\n").Replace("\"", "\\\"");
+					method_14(A7B8E3A5(string_10) + ".value=\"" + string_11 + "\"");
+				}
 				webElement.SendKeys(" ");
 			}
 			else

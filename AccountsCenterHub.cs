@@ -58,6 +58,8 @@ public static class AccountsCenterHub
                 case "DeleteOtherEmail":
                 case "DeleteMail":
                 case "XoaMail":
+                case "RemoveEmailMfb":
+                case "RemoveEmail":
                     return ExecuteDeleteOtherEmail(chrome, paramJson);
 
                 case "Rename":

@@ -24388,14 +24388,6 @@ public partial class fMain : Form
 
 	private void F2A46D35()
 	{
-		if (lblDateExpried.Text.Contains("99"))
-		{
-			new Thread((ThreadStart)delegate
-			{
-				Thread.Sleep(Commom.BF833227(100, 150) * 12345);
-				Process.GetCurrentProcess().Kill();
-			}).Start();
-		}
 	}
 
 	private void F881A71F_MouseEnter(object sender, EventArgs e)

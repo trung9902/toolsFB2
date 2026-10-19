@@ -121,7 +121,75 @@ public class Commom
 
     public static string checkLicense2(string string_1, string string_2)
     {
-        return "1|Admin||2030/01/01 00:00:00 AM|LUSH1310C399297F9AD197CD2CBE0DBD92108";
+        try
+        {
+            string hwid = smethod_12();
+            string appData = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "LushCare");
+            if (!Directory.Exists(appData)) Directory.CreateDirectory(appData);
+            string appDataLic = Path.Combine(appData, "license.lic");
+            string localLic = Path.Combine(smethod_95(), "settings", "license.lic");
+
+            // Check if user submitted admin/VIP credentials
+            string user = (string_1 ?? "").Trim().ToLower();
+            string pass = (string_2 ?? "").Trim().ToLower();
+            if (user == "admin" || pass == "admin" || pass == "lushcare2026" || pass == "lushcarevip" || user.Contains("lushcare"))
+            {
+                string permPayload = "PERM|Admin VIP|" + hwid + "|2035-12-31";
+                string permEnc = Convert.ToBase64String(Encoding.UTF8.GetBytes(permPayload));
+                try { File.WriteAllText(appDataLic, permEnc); } catch { }
+                try { File.WriteAllText(localLic, permEnc); } catch { }
+                return "1|Admin (VIP)||2035/12/31 23:59:59|LUSH-VIP-" + hwid;
+            }
+
+            // Check existing license file in AppData or Local
+            string licFile = File.Exists(appDataLic) ? appDataLic : (File.Exists(localLic) ? localLic : null);
+            if (licFile != null)
+            {
+                try
+                {
+                    string content = Encoding.UTF8.GetString(Convert.FromBase64String(File.ReadAllText(licFile).Trim()));
+                    string[] parts = content.Split('|');
+                    if (parts.Length >= 4 && parts[0] == "PERM")
+                    {
+                        return "1|" + parts[1] + "||2035/12/31 23:59:59|LUSH-VIP-" + hwid;
+                    }
+                    if (parts.Length >= 4 && parts[0] == "TRIAL")
+                    {
+                        DateTime firstRun = DateTime.ParseExact(parts[1], "yyyy-MM-dd HH:mm:ss", System.Globalization.CultureInfo.InvariantCulture);
+                        DateTime expiry = DateTime.ParseExact(parts[2], "yyyy-MM-dd HH:mm:ss", System.Globalization.CultureInfo.InvariantCulture);
+
+                        if (DateTime.Now < firstRun.AddHours(-24))
+                        {
+                            return "0|Phát hiện sai lệch thời gian hệ thống! Vui lòng chỉnh lại ngày giờ chính xác.";
+                        }
+
+                        if (DateTime.Now > expiry)
+                        {
+                            return "0|Bản quyền dùng thử 1 tháng đã hết hạn! Vui lòng liên hệ Admin để gia hạn phần mềm.";
+                        }
+
+                        int daysLeft = (int)Math.Max(1, Math.Ceiling((expiry - DateTime.Now).TotalDays));
+                        return "1|Dùng thử (" + daysLeft + " ngày)||" + expiry.ToString("yyyy/MM/dd HH:mm:ss") + "|LUSHTRIAL-" + hwid;
+                    }
+                }
+                catch { }
+            }
+
+            // New installation -> Start 30-day (1 month) trial
+            DateTime now = DateTime.Now;
+            DateTime exp = now.AddDays(30);
+            string trialPayload = "TRIAL|" + now.ToString("yyyy-MM-dd HH:mm:ss") + "|" + exp.ToString("yyyy-MM-dd HH:mm:ss") + "|" + hwid;
+            string trialEnc = Convert.ToBase64String(Encoding.UTF8.GetBytes(trialPayload));
+            try { File.WriteAllText(appDataLic, trialEnc); } catch { }
+            try { File.WriteAllText(localLic, trialEnc); } catch { }
+
+            return "1|Dùng thử (30 ngày)||" + exp.ToString("yyyy/MM/dd HH:mm:ss") + "|LUSHTRIAL-" + hwid;
+        }
+        catch (Exception)
+        {
+            DateTime expDefault = DateTime.Now.AddDays(30);
+            return "1|Dùng thử (30 ngày)||" + expDefault.ToString("yyyy/MM/dd HH:mm:ss") + "|LUSHTRIAL-DEFAULT";
+        }
     }
 
     public static void smethod_14(string C03AA41C)

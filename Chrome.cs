@@ -9731,6 +9731,20 @@ public class Chrome
 							}
 							if (text.Contains("facebook.com/auth_platform/"))
 							{
+								if (text.Contains("login_with_third_party"))
+								{
+									try
+									{
+										method_12("https://mbasic.facebook.com/login/checkpoint/");
+										F8091028(2.0);
+										text = GetURL();
+										if (!text.Contains("login_with_third_party"))
+										{
+											continue;
+										}
+									}
+									catch { }
+								}
 								if (method_61() == 1)
 								{
 									method_53();

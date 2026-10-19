@@ -49,9 +49,13 @@ public class C5034B95
 	public static string smethod_2()
 	{
 		string text = smethod_0("configGeneral").BDB80B23("txbPathProfile").Trim();
-		if (text == "") text = "profiles";
+		if (text == "" || !Directory.Exists(text)) text = "profiles";
 		if (!Path.IsPathRooted(text)) text = Path.Combine(Commom.smethod_95(), text);
-		// Keep the configured location even before its first profile is created.
+		try
+		{
+			if (!Directory.Exists(text)) Directory.CreateDirectory(text);
+		}
+		catch { }
 		return Path.GetFullPath(text);
 	}
 

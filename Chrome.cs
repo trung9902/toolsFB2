@@ -1019,7 +1019,7 @@ public class Chrome
 					Commom.PatchChromeDriverCdc(Commom.smethod_95() + "\\chromedriver.exe");
 				}
 				catch {}
-				ChromeDriverService chromeDriverService = ChromeDriverService.CreateDefaultService();
+				ChromeDriverService chromeDriverService = ChromeDriverService.CreateDefaultService(Commom.smethod_95());
 				if (!string.IsNullOrEmpty(chromeOptions.BinaryLocation))
 				{
 					string directoryName = Path.GetDirectoryName(chromeOptions.BinaryLocation);
@@ -1216,8 +1216,24 @@ public class Chrome
 				if (PreserveSession && (ex3.Message.IndexOf("user data directory is already in use", StringComparison.OrdinalIgnoreCase) >= 0
                     || ex3.Message.IndexOf("Chrome has crashed", StringComparison.OrdinalIgnoreCase) >= 0))
                     return (false, "Profile đang mở hoặc Chrome chưa đóng hoàn toàn. Đóng cửa sổ của profile rồi thử lại.");
-				if (ex3.ToString().Contains("This version of ChromeDriver only supports Chrome version"))
+				if (ex3.ToString().Contains("This version of ChromeDriver only supports Chrome version") ||
+					(ex3.ToString().Contains("session not created") && ex3.ToString().Contains("Chrome version")))
 				{
+					try
+					{
+						var updateRes = ChromeDriverUpdater.UpdateChromeDriver(Commom.smethod_95());
+						if (updateRes.success)
+						{
+							num--;
+							if (num > 0)
+							{
+								A4B307B3(10);
+								Thread.Sleep(1500);
+								continue;
+							}
+						}
+					}
+					catch { }
 					return (item, "Update chromedriver");
 				}
 				if (!ex3.ToString().Contains("ChromeDriver is assuming that Chrome has crashed") && !ex3.ToString().Contains("user data directory is already in use"))

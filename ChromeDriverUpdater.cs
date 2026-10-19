@@ -8,6 +8,61 @@ using Microsoft.Win32;
 
 public static class ChromeDriverUpdater
 {
+    private static readonly object syncLock = new object();
+
+    public static (bool success, string message) EnsureMatchingChromeDriver(string targetDir = "")
+    {
+        lock (syncLock)
+        {
+            try
+            {
+                if (string.IsNullOrEmpty(targetDir))
+                {
+                    targetDir = Commom.smethod_95();
+                }
+
+                string chromeVersion = GetInstalledChromeVersion();
+                if (string.IsNullOrEmpty(chromeVersion))
+                {
+                    return (false, "Không tìm thấy Chrome.");
+                }
+
+                int chromeMajor = 0;
+                string[] parts = chromeVersion.Split('.');
+                if (!int.TryParse(parts[0], out chromeMajor) || chromeMajor <= 0)
+                {
+                    return (false, "Không parse được version Chrome: " + chromeVersion);
+                }
+
+                string driverPath = Path.Combine(targetDir, "chromedriver.exe");
+                int driverMajor = 0;
+                if (File.Exists(driverPath))
+                {
+                    try
+                    {
+                        var vi = FileVersionInfo.GetVersionInfo(driverPath);
+                        if (!string.IsNullOrEmpty(vi.FileVersion))
+                        {
+                            int.TryParse(vi.FileVersion.Split('.')[0], out driverMajor);
+                        }
+                    }
+                    catch { }
+                }
+
+                if (driverMajor != chromeMajor)
+                {
+                    return UpdateChromeDriver(targetDir);
+                }
+
+                return (true, "ChromeDriver đã khớp phiên bản Chrome " + chromeMajor);
+            }
+            catch (Exception ex)
+            {
+                return (false, "Lỗi kiểm tra ChromeDriver: " + ex.Message);
+            }
+        }
+    }
+
     public static string GetInstalledChromeVersion(string customBinaryPath = "")
     {
         try
@@ -66,6 +121,11 @@ public static class ChromeDriverUpdater
     {
         try
         {
+            try
+            {
+                ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12 | SecurityProtocolType.Tls11 | SecurityProtocolType.Tls;
+            }
+            catch { }
             if (string.IsNullOrEmpty(targetDir))
             {
                 targetDir = AppDomain.CurrentDomain.BaseDirectory;
@@ -200,6 +260,7 @@ public static class ChromeDriverUpdater
             }
 
             File.Copy(sourceDriver, destDriver, true);
+            try { Commom.PatchChromeDriverCdc(destDriver); } catch { }
 
             // Also copy to bin/Debug/net48 and bin/Release/net48 if in project directory
             try

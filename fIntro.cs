@@ -57,6 +57,18 @@ public class fIntro : Form
 					return;
 				}
 				text3 = text3.Substring(2);
+				try
+				{
+					new System.Threading.Thread((System.Threading.ThreadStart)delegate
+					{
+						try
+						{
+							ChromeDriverUpdater.EnsureMatchingChromeDriver(Commom.smethod_95());
+						}
+						catch { }
+					}) { IsBackground = true }.Start();
+				}
+				catch { }
 				Hide();
 				try
 				{

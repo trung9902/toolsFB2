@@ -13493,14 +13493,29 @@ public partial class fMain : Form
 						return -1;
 					}
 					int tickCount = Environment.TickCount;
-					int num9 = 300;
+					int num9 = 60;
 					while (true)
 					{
-						string text2 = chrome_0.method_15(0.0, new List<string> { "form input[type=\"file\"]", "form [aria-label=\"Publish\"]:not([aria-disabled])", "[aria-label=\"Next\"]:not([aria-disabled=\"true\"])" });
+						if (chrome_0.D6BBEDA3())
+						{
+							return -4;
+						}
+						string text2 = chrome_0.method_15(0.0, new List<string> { 
+							"form input[type=\"file\"]", 
+							"input[type=\"file\"][accept*=\"video\"]", 
+							"input[type=\"file\"]",
+							"form [aria-label=\"Publish\"]:not([aria-disabled])", 
+							"[aria-label=\"Publish\"]:not([aria-disabled])", 
+							"[aria-label=\"Đăng\"]:not([aria-disabled])", 
+							"[aria-label=\"Next\"]:not([aria-disabled=\"true\"])",
+							"[aria-label=\"Tiếp\"]:not([aria-disabled=\"true\"])" 
+						});
 						string text3;
 						switch (text2)
 						{
 						case "form input[type=\"file\"]":
+						case "input[type=\"file\"][accept*=\"video\"]":
+						case "input[type=\"file\"]":
 						{
 							List<string> list3 = (from AB35260B in Directory.GetFiles(path)
 								where !AB35260B.EndsWith(".txt")
@@ -13515,7 +13530,7 @@ public partial class fMain : Form
 								text4 = list3.OrderBy((string string_0) => Guid.NewGuid()).FirstOrDefault();
 								list3.Remove(text4);
 								chrome_0.method_14("HTMLInputElement.prototype.click = function() { if(this.type !== 'file') HTMLElement.prototype.click.call(this); };");
-								chrome_0.method_18("//form//input[@type=\"file\"]/parent::*");
+								chrome_0.method_18("//form//input[@type=\"file\"]/parent::* | //input[@type=\"file\"]/parent::*");
 								chrome_0.F8091028(1.0);
 								chrome_0.method_22(text2, text4);
 								chrome_0.F8091028(2.0);
@@ -13524,7 +13539,7 @@ public partial class fMain : Form
 								{
 									Commom.E10A40B6(text4);
 								}
-								chrome_0.method_18("[aria-label=\"Next\"]");
+								chrome_0.method_18("[aria-label=\"Next\"], [aria-label=\"Tiếp\"], //div[@role=\"button\"][.//*[text()=\"Next\" or text()=\"Tiếp\"]]");
 								chrome_0.F8091028(2.0);
 							}
 							goto IL_0338;
@@ -13541,11 +13556,14 @@ public partial class fMain : Form
 							}
 							goto end_IL_01ac;
 						case "[aria-label=\"Next\"]:not([aria-disabled=\"true\"])":
+						case "[aria-label=\"Tiếp\"]:not([aria-disabled=\"true\"])":
 							chrome_0.method_18(text2);
 							goto IL_0338;
 						case "form [aria-label=\"Publish\"]:not([aria-disabled])":
+						case "[aria-label=\"Publish\"]:not([aria-disabled])":
+						case "[aria-label=\"Đăng\"]:not([aria-disabled])":
 							{
-								if (chrome_0.D7A424AE("form [role=\"textbox\"]") && flag)
+								if ((chrome_0.D7A424AE("form [role=\"textbox\"]") || chrome_0.D7A424AE("[role=\"textbox\"][contenteditable=\"true\"]")) && flag)
 								{
 									text3 = "";
 									if (!flag2)
@@ -15630,100 +15648,36 @@ public partial class fMain : Form
 	private int method_89(int int_3, string string_1, Chrome chrome_0, GClass4 gclass4_0, string string_2)
 	{
 		int result = 0;
-		bool flag = false;
 		try
 		{
 			string string_3 = gclass4_0.BDB80B23("txtPathAnh");
 			List<string> list = Commom.smethod_76(string_3);
-			while (true)
+			if (list == null || list.Count == 0)
 			{
-				chrome_0.method_12("https://m.facebook.com/");
-				chrome_0.F8091028(2.0);
-				int num = chrome_0.method_125();
-				if (num == 1)
-				{
-					continue;
-				}
-				if (new List<int> { -3, -2, -1, 2 }.Contains(num))
-				{
-					break;
-				}
-				int num2 = chrome_0.method_61();
-				if (num2 == 1)
-				{
-					if (!flag)
-					{
-						flag = true;
-						chrome_0.method_53(1000);
-						if (chrome_0.method_49() == 1)
-						{
-							continue;
-						}
-					}
-					chrome_0.method_60();
-				}
-				string text = list[int_3 % list.Count];
-				if (num2 == 1)
-				{
-					chrome_0.CC3EF93A(text);
-					break;
-				}
+				return 0;
+			}
+			string text = list[int_3 % list.Count];
+			if (!File.Exists(text))
+			{
+				text = list.OrderBy((string s) => Guid.NewGuid()).FirstOrDefault();
+			}
+			if (string.IsNullOrEmpty(text) || !File.Exists(text))
+			{
+				return 0;
+			}
+
+			string paramJson = new Newtonsoft.Json.Linq.JObject(new Newtonsoft.Json.Linq.JProperty("imagePath", text)).ToString();
+			string res = AccountsCenterHub.ExecuteDangStoryWWW(chrome_0, paramJson);
+			if (AccountsCenterHub.IsSuccess(res))
+			{
+				result = 1;
 				string text2 = F6061E95(int_3, "cUid");
 				string text3 = F6061E95(int_3, "cEmail");
-				string text4 = "#";
-				text4 = chrome_0.method_14("var link='#';var x=document.querySelector('#m-stories-owner-bucket');if(x.hasAttribute('data-href')) link=x.getAttribute('data-href'); link=link.split('?')[0]; return link").ToString();
-				if ((text4 == "#" || text4 == "") && chrome_0.D7A424AE("#m-stories-production-input"))
-				{
-					chrome_0.method_24("#m-stories-production-input", text);
-					chrome_0.F8091028(3.0);
-					chrome_0.method_18("[data-sigil=\"touchable m-stories-production-share-button\"]");
-					chrome_0.F8091028(3.0);
-					for (int i = 0; i < 10; i++)
-					{
-						text4 = chrome_0.method_14("var link='#';var x=document.querySelector('#m-stories-owner-bucket');if(x.hasAttribute('data-href')) link=x.getAttribute('data-href'); link=link.split('?')[0]; return link").ToString();
-						if (text4 != "" && text4 != "#")
-						{
-							break;
-						}
-						chrome_0.F8091028(3.0);
-						chrome_0.method_13();
-					}
-					if (text4 != "" && text4 != "#")
-					{
-						chrome_0.method_12("https://m.facebook.com/stories/settings/");
-						if (chrome_0.D7A424AE("[value=\"public\"]", 5.0))
-						{
-							chrome_0.F8091028(2.0);
-							string text5 = chrome_0.GetURL();
-							chrome_0.method_14("document.querySelector('[value=\"public\"]').click()");
-							chrome_0.F8091028(2.0);
-							chrome_0.method_14("document.querySelector('[data-sigil=\"touchable m-stories-privacy-selector-change-confirm\"]').click()");
-							chrome_0.F8091028(2.0);
-							chrome_0.method_14("document.querySelector('[data-sigil=\"m-stories-settings-back-button\"]').click()");
-							for (int j = 0; j < 10; j++)
-							{
-								if (!(chrome_0.GetURL() != text5))
-								{
-									chrome_0.F8091028(1.0);
-									continue;
-								}
-								chrome_0.F8091028(3.0);
-								break;
-							}
-						}
-					}
-				}
-				text4 = ((text4 != "#") ? ("https://m.facebook.com" + text4) : "");
-				File.AppendAllText("LinkStory.txt", text2 + "|" + text3 + "|" + text4 + "\r\n");
-				break;
+				File.AppendAllText("LinkStory.txt", text2 + "|" + text3 + "|success\r\n");
 			}
 		}
 		catch
 		{
-		}
-		if (flag)
-		{
-			chrome_0.method_54();
 		}
 		return result;
 	}

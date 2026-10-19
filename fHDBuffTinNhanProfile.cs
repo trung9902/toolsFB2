@@ -203,6 +203,7 @@ public class fHDBuffTinNhanProfile : Form
 			}
 			ckbSendAnh.Checked = D493212A.method_3("ckbSendAnh");
 			C1139C0F.Text = D493212A.BDB80B23("txtAnh");
+			Commom.AttachFolderPicker(C1139C0F);
 			E0A0AD8A.Checked = D493212A.method_3("ckbTuongTacKhiNhanTin");
 			cbbTuongTac.SelectedIndex = D493212A.method_2("typeTuongTacKhiNhanTin");
 			ckbTuDongXoaUid.Checked = D493212A.method_3("ckbTuDongXoaUid");

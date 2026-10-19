@@ -2285,6 +2285,57 @@ public class Commom
         return result;
     }
 
+    public static void AttachFolderPicker(TextBox txt, bool addBtn = true)
+    {
+        if (txt == null) return;
+        txt.Cursor = Cursors.Hand;
+        txt.DoubleClick += (sender, e) =>
+        {
+            string folder = smethod_96();
+            if (!string.IsNullOrEmpty(folder))
+            {
+                txt.Text = folder;
+            }
+        };
+
+        if (!addBtn || txt.Parent == null) return;
+        try
+        {
+            string btnName = "btnPick_" + txt.Name;
+            if (txt.Parent.Controls.ContainsKey(btnName)) return;
+
+            int btnWidth = 54;
+            int spacing = 4;
+            if (txt.Width > 120)
+            {
+                txt.Width -= (btnWidth + spacing);
+            }
+
+            Button btn = new Button();
+            btn.Name = btnName;
+            btn.Text = "Chọn";
+            btn.Cursor = Cursors.Hand;
+            btn.Size = new System.Drawing.Size(btnWidth, txt.Height);
+            btn.Location = new System.Drawing.Point(txt.Right + spacing, txt.Top);
+            btn.Font = new System.Drawing.Font(txt.Font.FontFamily, 8.5f, System.Drawing.FontStyle.Regular);
+            btn.UseVisualStyleBackColor = true;
+            btn.Click += (sender, e) =>
+            {
+                string folder = smethod_96();
+                if (!string.IsNullOrEmpty(folder))
+                {
+                    txt.Text = folder;
+                }
+            };
+
+            txt.Parent.Controls.Add(btn);
+            btn.BringToFront();
+        }
+        catch
+        {
+        }
+    }
+
     public static string smethod_97(string string_1 = "Chọn File txt", string string_2 = "C:\\", string string_3 = "txt Files (*.txt)|*.txt|All files (*.*)|*.*")
     {
         string result = "";

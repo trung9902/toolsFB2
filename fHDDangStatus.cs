@@ -178,6 +178,7 @@ public class fHDDangStatus : Form
 			nudSoLuongAnhFrom.Value = gclass4_0.method_2("nudSoLuongAnhFrom", 1);
 			nudSoLuongAnhTo.Value = gclass4_0.method_2("nudSoLuongAnhTo", 1);
 			txtPathAnh.Text = gclass4_0.BDB80B23("txtPathAnh");
+			Commom.AttachFolderPicker(txtPathAnh);
 			cbbTuyChonNoiDung.SelectedIndex = gclass4_0.method_2("typeNganCach");
 			if (gclass4_0.method_2("typeUidTag") == 0)
 			{

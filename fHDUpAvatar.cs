@@ -105,6 +105,7 @@ public class fHDUpAvatar : Form
 		try
 		{
 			F3826B23.Text = gclass4_0.BDB80B23("txtPathFolder");
+			Commom.AttachFolderPicker(F3826B23);
 			EA895D92.Checked = gclass4_0.method_3("ckbXoaAnhDaDung");
 			ckbThemKhungAvatar.Checked = gclass4_0.method_3("ckbThemKhungAvatar");
 			ckbSkipIfHave.Checked = gclass4_0.method_3("ckbSkipIfHave");

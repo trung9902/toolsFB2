@@ -178,6 +178,7 @@ public class fHDDangStatusV2 : Form
 			AC09AF85.Value = gclass4_0.method_2("nudSoLuongAnhFrom", 1);
 			BD11B82C.Value = gclass4_0.method_2("nudSoLuongAnhTo", 1);
 			txtPathAnh.Text = gclass4_0.BDB80B23("txtPathAnh");
+			Commom.AttachFolderPicker(txtPathAnh);
 			cbbTuyChonNoiDung.SelectedIndex = gclass4_0.method_2("typeNganCach");
 			ckbTag.Checked = gclass4_0.method_3("ckbTag");
 			B6B3DE84.Value = gclass4_0.method_2("nudUidFrom", 1);

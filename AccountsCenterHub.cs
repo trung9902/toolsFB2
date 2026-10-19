@@ -815,7 +815,7 @@ public static class AccountsCenterHub
     #endregion
 
     #region Action 7: DangStoryWWW
-    private static string ExecuteDangStoryWWW(Chrome chrome, string paramJson)
+    public static string ExecuteDangStoryWWW(Chrome chrome, string paramJson)
     {
         var p = ParseParams(paramJson);
         string imagePath = GetParam(p, "image", "imagePath", "path", "file", "value");
@@ -1156,6 +1156,11 @@ public static class AccountsCenterHub
             ");
         }
         catch { }
+    }
+
+    public static bool IsSuccess(string json)
+    {
+        return !string.IsNullOrEmpty(json) && json.IndexOf("\"success\": true", StringComparison.OrdinalIgnoreCase) >= 0;
     }
 
     private static string SuccessJson()

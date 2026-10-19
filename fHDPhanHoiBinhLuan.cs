@@ -214,6 +214,7 @@ public class fHDPhanHoiBinhLuan : Form
 			ckbUuTienMbasic.Checked = A8B991BC.method_3("ckbUuTienMbasic");
 			ckbSendAnh.Checked = A8B991BC.method_3("ckbSendAnh");
 			txtAnh.Text = A8B991BC.BDB80B23("txtAnh");
+			Commom.AttachFolderPicker(txtAnh);
 			cbbTuyChonNoiDung.SelectedIndex = A8B991BC.method_2("typeNganCach");
 			if (A8B991BC.method_2("typeComment") == 1)
 			{

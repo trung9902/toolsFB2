@@ -4199,16 +4199,16 @@ public class Chrome
 		}
 		else
 		{
-			string string_13 = "input[aria-label^=\"Category\"]";
+			string string_13 = "input[aria-label^=\"Category\"], input[aria-label*=\"Hạng mục\"]";
 			string string_14 = "[role=\"listbox\"] [role=\"option\"]";
-			string string_15 = "[aria-label=\"Create Page\"]";
-			string f939F = "[aria-label=\"Create Page\"] [role=\"progressbar\"], [aria-label=\"Create Page\"] [data-visualcompletion=\"loading-state\"]";
+			string string_15 = "[aria-label=\"Create Page\"], [aria-label=\"Tạo Trang\"], [aria-label*=\"Create\"], [aria-label*=\"Tạo\"]";
+			string f939F = "[aria-label=\"Create Page\"] [role=\"progressbar\"], [aria-label=\"Tạo Trang\"] [role=\"progressbar\"], [role=\"progressbar\"]";
 			method_49();
 			method_53();
 			while (true)
 			{
 				IL_0434:
-				method_12("https://www.facebook.com/pages/?category=your_pages&ref=bookmarks");
+				method_12("https://www.facebook.com/pages/creation/");
 				F8091028(2.0);
 				int num = method_125();
 				if (num == 1)
@@ -4220,17 +4220,11 @@ public class Chrome
 					break;
 				}
 				List<string> second = BE0C6B9C();
-				if (!GetURL().StartsWith("https://www.facebook.com"))
-				{
-					method_12("https://www.facebook.com/pages/?category=your_pages&ref=bookmarks");
-					F8091028(2.0);
-					method_82();
-				}
 				int tickCount = Environment.TickCount;
 				int num2 = 60;
 				while (true)
 				{
-					string text5 = method_15(0.0, new List<string> { "input[aria-label^=\"Page name\"]", "span + [type=\"text\"]", "[href^=\"/pages/creation/\"],[aria-label^=\"Create new \" i]" });
+					string text5 = method_15(0.0, new List<string> { "input[aria-label^=\"Page name\"]", "input[aria-label*=\"Tên Trang\"]", "span + [type=\"text\"]", "[href^=\"/pages/creation/\"],[aria-label^=\"Create new \" i]" });
 					switch (text5)
 					{
 					case "[href^=\"/pages/creation/\"],[aria-label^=\"Create new \" i]":
@@ -4242,7 +4236,7 @@ public class Chrome
 						{
 							method_18("//*[text()=\"Public Page\"]");
 							F8091028(1.0);
-							method_19("[aria-label=\"Next\"]");
+							method_19("[aria-label=\"Next\"], [aria-label=\"Tiếp\"]");
 						}
 						else
 						{
@@ -4261,6 +4255,8 @@ public class Chrome
 							break;
 						}
 						goto IL_0294;
+					case "input[aria-label^=\"Page name\"]":
+					case "input[aria-label*=\"Tên Trang\"]":
 					case "[aria-label^=\"Page name\"] input":
 					case "span + [type=\"text\"]":
 						{
@@ -8477,8 +8473,21 @@ public class Chrome
 	public bool method_124()
 	{
 		string text = GetURL();
-		List<string> f3259A2A = new List<string> { "facebook.com/checkpoint/828281030927956", "facebook.com/checkpoint/1501092823525282", "facebook.com/checkpoint/465803052217681", "facebook.com/checkpoint/588324129567771", "facebook.com/x/checkpoint/", "facebook.com/checkpoint/block" };
+		List<string> f3259A2A = new List<string> { 
+			"facebook.com/checkpoint/828281030927956", 
+			"facebook.com/checkpoint/1501092823525282", 
+			"facebook.com/checkpoint/465803052217681", 
+			"facebook.com/checkpoint/588324129567771", 
+			"facebook.com/x/checkpoint/", 
+			"facebook.com/checkpoint/block",
+			"facebook.com/checkpoint/disabled",
+			"/accounts/suspended"
+		};
 		if (Commom.smethod_89(text, f3259A2A))
+		{
+			return true;
+		}
+		if (text.Contains("/checkpoint/") && !text.Contains("/login/checkpoint") && !D7A424AE("input[name='approvals_code']") && !D7A424AE("input[autocomplete='one-time-code']"))
 		{
 			return true;
 		}
@@ -8487,7 +8496,26 @@ public class Chrome
 			return true;
 		}
 		string text2 = AFACE5B4();
-		List<string> f3259A2A2 = new List<string> { "verification_method", "send_code", "/checkpoint/dyi", "facebook.com/communitystandards/", "help/121104481304395", "help/166863010078512", "help/117450615006715", "checkpoint/1501092823525282", "checkpoint/828281030927956", "name=\"code_1\"" };
+		List<string> f3259A2A2 = new List<string> { 
+			"verification_method", 
+			"send_code", 
+			"/checkpoint/dyi", 
+			"facebook.com/communitystandards/", 
+			"help/121104481304395", 
+			"help/166863010078512", 
+			"help/117450615006715", 
+			"checkpoint/1501092823525282", 
+			"checkpoint/828281030927956", 
+			"name=\"code_1\"",
+			"We suspended your account",
+			"Chúng tôi đã đình chỉ tài khoản của bạn",
+			"180 days left to disagree",
+			"180 ngày để phản đối",
+			"disagree with decision",
+			"phản đối quyết định",
+			"Tài khoản của bạn đã bị vô hiệu hóa",
+			"Your account has been disabled"
+		};
 		if (Commom.smethod_89(text2, f3259A2A2))
 		{
 			return true;
@@ -9659,6 +9687,56 @@ public class Chrome
 										if (D7A424AE("input[name='approvals_code']")) otpSelector = "input[name='approvals_code']";
 										else if (D7A424AE("input[autocomplete='one-time-code']")) otpSelector = "input[autocomplete='one-time-code']";
 										else if (D7A424AE("input[type='text']") && !D7A424AE("#arkose-captcha")) otpSelector = "input[type='text']";
+
+										if (string.IsNullOrEmpty(otpSelector) && !string.IsNullOrEmpty(string_3))
+										{
+											try
+											{
+												bool clickedTryAnother = Convert.ToBoolean(method_14(@"
+													(() => {
+														var els = Array.from(document.querySelectorAll('a, button, div[role=""button""], span'));
+														for (var el of els) {
+															var t = (el.innerText || el.getAttribute('aria-label') || '').toLowerCase().trim();
+															if (t === 'thử cách khác' || t === 'try another way' || t === 'need another way to authenticate?' || t.includes('cách khác') || t.includes('another way')) {
+																el.click();
+																return true;
+															}
+														}
+														return false;
+													})()
+												"));
+												if (clickedTryAnother)
+												{
+													F8091028(2.0);
+													method_14(@"
+														(() => {
+															var items = Array.from(document.querySelectorAll('label, div[role=""radio""], div[role=""button""], span'));
+															for (var it of items) {
+																var t = (it.innerText || '').toLowerCase();
+																if (t.includes('ứng dụng xác thực') || t.includes('authentication app') || t.includes('authenticator app')) {
+																	it.click();
+																	break;
+																}
+															}
+															setTimeout(() => {
+																var btns = Array.from(document.querySelectorAll('button, div[role=""button""]'));
+																for (var b of btns) {
+																	var bt = (b.innerText || b.getAttribute('aria-label') || '').toLowerCase().trim();
+																	if (bt === 'tiếp tục' || bt === 'continue') {
+																		b.click();
+																		break;
+																	}
+																}
+															}, 500);
+														})()
+													");
+													F8091028(2.5);
+													if (D7A424AE("input[name='approvals_code']")) otpSelector = "input[name='approvals_code']";
+													else if (D7A424AE("input[autocomplete='one-time-code']")) otpSelector = "input[autocomplete='one-time-code']";
+												}
+											}
+											catch { }
+										}
 
 										if (otpSelector != "" && !string.IsNullOrEmpty(string_3))
 										{

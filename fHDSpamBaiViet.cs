@@ -252,6 +252,7 @@ public class fHDSpamBaiViet : Form
 			ckbAutoDeleteComment.Checked = gclass4_0.method_3("ckbAutoDeleteComment");
 			ckbSendAnh.Checked = gclass4_0.method_3("ckbSendAnh");
 			txtAnh.Text = gclass4_0.BDB80B23("txtAnh");
+			Commom.AttachFolderPicker(txtAnh);
 			DCBA7C9B.Checked = gclass4_0.method_3("ckbTuDongXoaUid");
 			A404060A.Checked = gclass4_0.method_3("ckbKhongCommentTrungBaiCu");
 			ckbBoQua.Checked = gclass4_0.method_3("ckbBoQua");

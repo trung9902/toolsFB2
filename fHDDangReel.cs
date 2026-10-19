@@ -199,6 +199,9 @@ public class fHDDangReel : Form
 			txtKhoNoiDung.Text = gclass4_0.BDB80B23("txtKhoNoiDung");
 			ckbThuMucMedia.Checked = gclass4_0.method_3("ckbThuMucMedia");
 			txtThuMucMedia.Text = gclass4_0.BDB80B23("txtThuMucMedia");
+			Commom.AttachFolderPicker(txtPathAnh);
+			Commom.AttachFolderPicker(txtKhoNoiDung);
+			Commom.AttachFolderPicker(txtThuMucMedia);
 		}
 		catch (Exception)
 		{

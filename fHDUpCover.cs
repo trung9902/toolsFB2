@@ -103,6 +103,7 @@ public class fHDUpCover : Form
 		try
 		{
 			txtPathFolder.Text = gclass4_0.BDB80B23("txtPathFolder");
+			Commom.AttachFolderPicker(txtPathFolder);
 			ckbXoaAnhDaDung.Checked = gclass4_0.method_3("ckbXoaAnhDaDung");
 			ckbSkipIfHave.Checked = gclass4_0.method_3("ckbSkipIfHave");
 			ckbUuTienMbasic.Checked = gclass4_0.method_3("ckbUuTienMbasic");

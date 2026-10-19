@@ -97,6 +97,7 @@ public class fHDDangStory : Form
 		try
 		{
 			txtPathAnh.Text = F33F4E89.BDB80B23("txtPathAnh");
+			Commom.AttachFolderPicker(txtPathAnh);
 		}
 		catch (Exception)
 		{

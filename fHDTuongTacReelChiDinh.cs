@@ -235,6 +235,7 @@ public class fHDTuongTacReelChiDinh : Form
 			ckbAutoDeleteComment.Checked = gclass4_0.method_3("ckbAutoDeleteComment");
 			ckbSendAnh.Checked = gclass4_0.method_3("ckbSendAnh");
 			txtAnh.Text = gclass4_0.BDB80B23("txtAnh");
+			Commom.AttachFolderPicker(txtAnh);
 			ckbShareWall.Checked = gclass4_0.method_3("ckbShareWall");
 			txtContentShare.Text = gclass4_0.BDB80B23("txtContentShare");
 			cbbTuyChonNoiDungShare.SelectedIndex = gclass4_0.method_2("cbbTuyChonNoiDungShare");

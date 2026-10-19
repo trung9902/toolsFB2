@@ -355,6 +355,7 @@ public class fHDBuffLikeComment : Form
 			A606D2B4.Checked = gclass4_0.method_3("ckbChiTagTenViet");
 			ckbSendAnh.Checked = gclass4_0.method_3("ckbSendAnh");
 			txtAnh.Text = gclass4_0.BDB80B23("txtAnh");
+			Commom.AttachFolderPicker(txtAnh);
 			if (gclass4_0.method_2("typeComment") == 1)
 			{
 				rbCommentNgauNhien.Checked = true;

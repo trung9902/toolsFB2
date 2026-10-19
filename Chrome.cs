@@ -985,6 +985,7 @@ public class Chrome
 					chromeOptions.AddArgument("--user-agent=" + String_0);
 				}
 				string text3 = "";
+				string proxyAuthExtensionDir = "";
 				A3A32284 = A3A32284.Trim().TrimEnd(':');
 				if (!string.IsNullOrEmpty(A3A32284))
 				{
@@ -992,18 +993,15 @@ public class Chrome
 					{
 						A3A32284 = "127.0.0.1:" + A3A32284;
 					}
-					if (C5034B95.smethod_0("configGeneral").method_3("ckbUseExtensionProxy"))
+					if (A3A32284.Split(':').Length == 4)
+					{
+						string[] arrayProxy = A3A32284.Split(':');
+						proxyAuthExtensionDir = CreateProxyAuthExtension(arrayProxy[0], Convert.ToInt32(arrayProxy[1]), arrayProxy[2], arrayProxy[3], Int32_1);
+					}
+					else if (C5034B95.smethod_0("configGeneral").method_3("ckbUseExtensionProxy") && Directory.Exists(Commom.smethod_95() + "\\extension\\Proxy"))
 					{
 						chromeOptions.AddArgument("--load-extension=" + Commom.smethod_95() + "\\extension\\Proxy");
-						switch (A3A32284.Split(':').Length)
-						{
-						case 4:
-							text3 = method_1(Int32_1, A3A32284.Split(':')[0], Convert.ToInt32(A3A32284.Split(':')[1]), A3A32284.Split(':')[2], A3A32284.Split(':')[3]);
-							break;
-						case 2:
-							text3 = method_1(Int32_1, A3A32284.Split(':')[0], Convert.ToInt32(A3A32284.Split(':')[1]));
-							break;
-						}
+						text3 = method_1(Int32_1, A3A32284.Split(':')[0], Convert.ToInt32(A3A32284.Split(':')[1]));
 					}
 					else
 					{
@@ -1085,10 +1083,17 @@ public class Chrome
 					}
 					if (!C5034B95.smethod_0("configGeneral").method_3("ckbUseExtensionProxy") && A3A32284.Split(':').Length == 4)
 					{
-						chromeOptions.AddExtension("extension\\proxy2.crx");
+						if (File.Exists("extension\\proxy2.crx"))
+						{
+							try { chromeOptions.AddExtension("extension\\proxy2.crx"); } catch {}
+						}
 					}
 				}
 				List<string> list2 = new List<string>();
+				if (!string.IsNullOrEmpty(proxyAuthExtensionDir) && Directory.Exists(proxyAuthExtensionDir))
+				{
+					list2.Add(proxyAuthExtensionDir);
+				}
 				if (C5034B95.smethod_0("configGeneral").method_3("ckbExtensionOmoCaptcha") && Directory.Exists("extension\\omocaptcha"))
 				{
 					list2.Add(Commom.smethod_95() + "\\extension\\omocaptcha");
@@ -1171,36 +1176,40 @@ public class Chrome
 				}
 				else if (A3A32284.Split(':').Length == 4)
 				{
-					while (true)
+					if (string.IsNullOrEmpty(proxyAuthExtensionDir))
 					{
-						method_14("document.title=\"proxyauth=" + A3A32284 + "\"");
-						int num2 = C5034B95.smethod_0("configGeneral").method_2("nudDelayCheckIP");
-						F8091028((num2 >= 3) ? num2 : 3);
-						method_12("https://ifconfig.co/ip");
-						if (!(AFACE5B4() == "<html><head></head><body></body></html>"))
+						while (true)
 						{
-							break;
+							method_14("document.title=\"proxyauth=" + A3A32284 + "\"");
+							int num2 = C5034B95.smethod_0("configGeneral").method_2("nudDelayCheckIP");
+							F8091028((num2 >= 3) ? num2 : 3);
+							method_12("https://ifconfig.co/ip");
+							if (!(AFACE5B4() == "<html><head></head><body></body></html>"))
+							{
+								break;
+							}
+							method_12("chrome://extensions/");
+							string text9 = "document.querySelector('extensions-manager').shadowRoot.querySelector('#toolbar').shadowRoot.querySelector('#devMode')";
+							if (method_14("return " + text9 + ".checked").ToLower() == "false")
+							{
+								method_14(text9 + ".click()");
+							}
+							string text10 = "document.querySelector('extensions-manager').shadowRoot.querySelector('#items-list').shadowRoot.querySelector('extensions-item').shadowRoot.querySelector('#enableToggle')";
+							if (method_14("return " + text10 + ".checked").ToLower() == "false")
+							{
+								method_14(text10 + ".click()");
+								continue;
+							}
+							A4B307B3(60);
+							num--;
+							if (num <= 0)
+							{
+								return (item, "Proxy yêu cầu User/Pass!");
+							}
+							goto end_IL_00d4;
 						}
-						method_12("chrome://extensions/");
-						string text9 = "document.querySelector('extensions-manager').shadowRoot.querySelector('#toolbar').shadowRoot.querySelector('#devMode')";
-						if (method_14("return " + text9 + ".checked").ToLower() == "false")
-						{
-							method_14(text9 + ".click()");
-						}
-						string text10 = "document.querySelector('extensions-manager').shadowRoot.querySelector('#items-list').shadowRoot.querySelector('extensions-item').shadowRoot.querySelector('#enableToggle')";
-						if (method_14("return " + text10 + ".checked").ToLower() == "false")
-						{
-							method_14(text10 + ".click()");
-							continue;
-						}
-						A4B307B3(60);
-						num--;
-						if (num <= 0)
-						{
-							return (item, "Proxy yêu cầu User/Pass!");
-						}
-						goto end_IL_00d4;
 					}
+					item = true;
 				}
 				if (C5034B95.smethod_0("configGeneral").method_3("ckbExtensionOmoCaptcha"))
 				{
@@ -1265,6 +1274,29 @@ public class Chrome
 	{
 		string text = (int_4 == 1) ? "socks5" : "http";
 		return $"{{\"scheme\": \"{text}\", \"host\": \"{string_10}\", \"port\": \"{F71A5A9D}\", \"username\": \"{string_11}\", \"password\": \"{string_12}\"}}";
+	}
+
+	private string CreateProxyAuthExtension(string host, int port, string user, string pass, int proxyType = 0)
+	{
+		try
+		{
+			string scheme = (proxyType == 1) ? "socks5" : "http";
+			string safeHost = host.Replace(".", "_").Replace(":", "_");
+			string extDir = Path.Combine(Commom.smethod_95(), "extension", "auth_" + safeHost + "_" + port);
+			if (!Directory.Exists(extDir))
+			{
+				Directory.CreateDirectory(extDir);
+			}
+			string manifest = "{\n  \"version\": \"1.0.0\",\n  \"manifest_version\": 2,\n  \"name\": \"LushCare Proxy Auth\",\n  \"permissions\": [\"proxy\", \"tabs\", \"unlimitedStorage\", \"storage\", \"<all_urls>\", \"webRequest\", \"webRequestBlocking\"],\n  \"background\": { \"scripts\": [\"background.js\"] },\n  \"minimum_chrome_version\": \"22.0.0\"\n}";
+			string bg = "var config = {\n  mode: 'fixed_servers',\n  rules: {\n    singleProxy: {\n      scheme: '" + scheme + "',\n      host: '" + host + "',\n      port: parseInt(" + port + ")\n    },\n    bypassList: ['localhost', '127.0.0.1']\n  }\n};\nchrome.proxy.settings.set({value: config, scope: 'regular'}, function() {});\nchrome.webRequest.onAuthRequired.addListener(\n  function(details) {\n    return {\n      authCredentials: {\n        username: '" + user + "',\n        password: '" + pass + "'\n      }\n    };\n  },\n  {urls: ['<all_urls>']},\n  ['blocking']\n);\n";
+			File.WriteAllText(Path.Combine(extDir, "manifest.json"), manifest);
+			File.WriteAllText(Path.Combine(extDir, "background.js"), bg);
+			return extDir;
+		}
+		catch
+		{
+			return "";
+		}
 	}
 
 	private void ApplyStealthCDP()
@@ -8443,13 +8475,34 @@ public class Chrome
 	{
 		if (A3A32284.Split(':').Length > 1)
 		{
-			method_12("https://ifconfig.co/ip");
-			F8091028(1.0);
-			string text = method_6("body").Trim();
-			if (text.Split('.').Length != 4 && text.Split(':').Length != 8)
+			string[] checkUrls = new string[]
 			{
-				return false;
+				"https://api.ipify.org",
+				"https://icanhazip.com",
+				"https://ifconfig.me/ip",
+				"https://ifconfig.co/ip"
+			};
+			foreach (string url in checkUrls)
+			{
+				try
+				{
+					method_12(url);
+					F8091028(1.0);
+					string text = method_6("body").Trim();
+					if (System.Net.IPAddress.TryParse(text, out _))
+					{
+						return true;
+					}
+					if (text.Split('.').Length == 4 || text.Split(':').Length >= 3)
+					{
+						return true;
+					}
+				}
+				catch
+				{
+				}
 			}
+			return false;
 		}
 		return true;
 	}

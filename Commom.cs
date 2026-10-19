@@ -1157,14 +1157,15 @@ public class Commom
             {
                 "http://api.ipify.org",
                 "http://checkip.amazonaws.com",
-                "https://api.ipify.org"
+                "https://api.ipify.org",
+                "https://icanhazip.com"
             };
             foreach (string url in checkUrls)
             {
                 try
                 {
                     string ip = req.E58EB99F(url).Trim();
-                    if (!string.IsNullOrEmpty(ip) && Regex.IsMatch(ip, @"^\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}$"))
+                    if (!string.IsNullOrEmpty(ip) && (IPAddress.TryParse(ip, out _) || Regex.IsMatch(ip, @"^\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}$")))
                     {
                         return ip;
                     }

@@ -3074,6 +3074,28 @@ public class Chrome
 		catch
 		{
 		}
+		if (list.Count == 0)
+		{
+			try
+			{
+				method_12("https://www.facebook.com/groups/joins/");
+				F8091028(2.5);
+				string jsonGroups = method_14("try { var links = Array.from(document.querySelectorAll('a[href*=\"/groups/\"]')); var gids = []; var seen = new Set(); for (var a of links) { var href = a.getAttribute('href') || ''; var m = href.match(/\\/groups\\/([0-9]{8,}|[a-zA-Z0-9.\\-_]+)/); if (m && m[1] && !seen.has(m[1])) { var slug = m[1].toLowerCase(); if (!['feed', 'discover', 'joins', 'create', 'categories', 'notifications'].includes(slug)) { seen.add(m[1]); gids.push(m[1]); } } } return JSON.stringify(gids); } catch(e) { return '[]'; }");
+				if (!string.IsNullOrEmpty(jsonGroups) && jsonGroups.StartsWith("["))
+				{
+					JArray jArr = JArray.Parse(jsonGroups);
+					foreach (var item in jArr)
+					{
+						string gid = item?.ToString();
+						if (!string.IsNullOrEmpty(gid))
+						{
+							list.Add(gid + "|Group|" + gid);
+						}
+					}
+				}
+			}
+			catch { }
+		}
 		return list;
 	}
 
@@ -3115,6 +3137,28 @@ public class Chrome
 		}
 		catch
 		{
+		}
+		if (list.Count == 0)
+		{
+			try
+			{
+				method_12("https://www.facebook.com/me/friends");
+				F8091028(2.5);
+				string jsonFriends = method_14("try { var links = Array.from(document.querySelectorAll('a[href*=\"/user/\"], a[href*=\"profile.php?id=\"], a[role=\"link\"][href*=\"facebook.com/\"]')); var uids = []; var seen = new Set(); for (var a of links) { var href = a.getAttribute('href') || ''; var m = href.match(/(?:profile\\.php\\?id=)([0-9]{8,})/); if (m && m[1] && !seen.has(m[1])) { seen.add(m[1]); uids.push(m[1]); } else { var m2 = href.match(/facebook\\.com\\/([a-zA-Z0-9.\\-_]+)/); if (m2 && m2[1] && !seen.has(m2[1])) { var slug = m2[1].toLowerCase(); if (!['friends', 'messages', 'notifications', 'groups', 'watch', 'marketplace', 'gaming', 'pages', 'bookmarks', 'reel', 'stories'].includes(slug)) { seen.add(m2[1]); uids.push(m2[1]); } } } } return JSON.stringify(uids); } catch(e) { return '[]'; }");
+				if (!string.IsNullOrEmpty(jsonFriends) && jsonFriends.StartsWith("["))
+				{
+					JArray jArr = JArray.Parse(jsonFriends);
+					foreach (var item in jArr)
+					{
+						string uid = item?.ToString();
+						if (!string.IsNullOrEmpty(uid) && !list.Contains(uid))
+						{
+							list.Add(uid);
+						}
+					}
+				}
+			}
+			catch { }
 		}
 		return list;
 	}

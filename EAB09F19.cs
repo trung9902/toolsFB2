@@ -206,16 +206,30 @@ public class EAB09F19
 				string string_ = E2A1ED2F(dataGridView_0, E12D0719, "cId");
 				Class87.smethod_1(string_, object_0.ToString());
 			}
-			try
+			if (dataGridView_0.IsHandleCreated)
 			{
-				dataGridView_0.Invoke((MethodInvoker)delegate
+				dataGridView_0.BeginInvoke((MethodInvoker)delegate
 				{
-					dataGridView_0.Rows[E12D0719].Cells[string_0].Value = object_0;
+					try
+					{
+						if (E12D0719 >= 0 && E12D0719 < dataGridView_0.Rows.Count)
+						{
+							dataGridView_0.Rows[E12D0719].Cells[string_0].Value = object_0;
+						}
+					}
+					catch {}
 				});
 			}
-			catch
+			else
 			{
-				dataGridView_0.Rows[E12D0719].Cells[string_0].Value = object_0;
+				try
+				{
+					if (E12D0719 >= 0 && E12D0719 < dataGridView_0.Rows.Count)
+					{
+						dataGridView_0.Rows[E12D0719].Cells[string_0].Value = object_0;
+					}
+				}
+				catch {}
 			}
 		}
 		catch

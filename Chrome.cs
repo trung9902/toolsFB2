@@ -979,7 +979,7 @@ public class Chrome
 				{
 					chromeOptions.AddArgument("--autoplay-policy=no-user-gesture-required");
 				}
-				chromeOptions.AddArguments("--disable-background-networking", "--disable-bundled-ppapi-flash", "--disable-client-side-phishing-detection", "--disable-default-apps", "--disable-hang-monitor", "--disable-prompt-on-repost", "--disable-sync", "--disable-notifications", "--disable-gpu", "--disable-dev-shm-usage", "--disable-rtc-smoothness-algorithm", "--disable-webrtc-hw-decoding", "--disable-webrtc-hw-encoding", "--disable-webrtc-multiple-routes", "--disable-webrtc-hw-vp8-encoding", "--enforce-webrtc-ip-permission-check", "--force-webrtc-ip-handling-policy", "--disable-infobars", "--disable-popup-blocking", "--no-default-browser-check", "--no-first-run", "--lang=en_US", "--hide-crash-restore-bubble", "--no-sandbox", "--ignore-certificate-errors", "--disable-blink-features=BlockCredentialedSubresources", "--enable-blink-features=ShadowDOMV0");
+				chromeOptions.AddArguments("--disable-background-networking", "--disable-bundled-ppapi-flash", "--disable-client-side-phishing-detection", "--disable-default-apps", "--disable-hang-monitor", "--disable-prompt-on-repost", "--disable-sync", "--disable-notifications", "--disable-dev-shm-usage", "--disable-rtc-smoothness-algorithm", "--disable-webrtc-hw-decoding", "--disable-webrtc-hw-encoding", "--disable-webrtc-multiple-routes", "--disable-webrtc-hw-vp8-encoding", "--enforce-webrtc-ip-permission-check", "--force-webrtc-ip-handling-policy=disable_non_proxied_udp", "--disable-infobars", "--disable-popup-blocking", "--no-default-browser-check", "--no-first-run", "--lang=en_US", "--hide-crash-restore-bubble", "--no-sandbox", "--ignore-certificate-errors", "--disable-blink-features=BlockCredentialedSubresources");
 				if (!string.IsNullOrEmpty(String_0) && !BF35E2B2 && !Boolean_6)
 				{
 					chromeOptions.AddArgument("--user-agent=" + String_0);
@@ -1014,6 +1014,11 @@ public class Chrome
 				{
 					chromeOptions.AddArgument("--use-fake-ui-for-media-stream");
 				}
+				try
+				{
+					Commom.PatchChromeDriverCdc(Commom.smethod_95() + "\\chromedriver.exe");
+				}
+				catch {}
 				ChromeDriverService chromeDriverService = ChromeDriverService.CreateDefaultService();
 				if (!string.IsNullOrEmpty(chromeOptions.BinaryLocation))
 				{
@@ -1074,8 +1079,6 @@ public class Chrome
 					chromeOptions.AddUserProfilePreference("webrtc.ip_handling_policy", "disable_non_proxied_udp");
 					chromeOptions.AddUserProfilePreference("webrtc.multiple_routes_enabled", false);
 					chromeOptions.AddUserProfilePreference("webrtc.nonproxied_udp_enabled", false);
-					chromeOptions.AddArgument("--disable-3d-apis");
-					chromeOptions.AddArgument("--disable-webgl");
 					if (String_1 != "")
 					{
 						Commom.E10A40B6(String_1 + "\\Default\\Preferences");
@@ -1257,10 +1260,10 @@ public class Chrome
 				return;
 			}
 
-			string script = "try { Object.defineProperty(navigator, 'webdriver', { get: () => undefined }); delete navigator.__proto__.webdriver; } catch(e){} " +
-				"try { window.chrome = { runtime: {}, app: {}, csi: function() {}, loadTimes: function() {} }; } catch(e){} " +
-				"try { const dummyPlugins = [{ name: 'Chrome PDF Plugin', filename: 'internal-pdf-viewer', description: 'Portable Document Format' }, { name: 'Chrome PDF Viewer', filename: 'mhjfbmdgcfjbbpaeojofohoefgiehjai', description: '' }]; Object.defineProperty(navigator, 'plugins', { get: () => dummyPlugins }); } catch(e){} " +
-				"try { Object.defineProperty(navigator, 'languages', { get: () => ['vi-VN', 'vi', 'en-US', 'en'] }); } catch(e){} " +
+			string script = "try { Object.defineProperty(navigator, 'webdriver', { get: () => undefined, configurable: true }); Object.defineProperty(Object.getPrototypeOf(navigator), 'webdriver', { get: () => undefined, configurable: true }); delete navigator.__proto__.webdriver; delete navigator.webdriver; } catch(e){} " +
+				"try { if (!window.chrome) { window.chrome = {}; } window.chrome.runtime = window.chrome.runtime || {}; window.chrome.app = window.chrome.app || {}; window.chrome.csi = window.chrome.csi || function() {}; window.chrome.loadTimes = window.chrome.loadTimes || function() {}; } catch(e){} " +
+				"try { const dummyPlugins = [{ name: 'Chrome PDF Plugin', filename: 'internal-pdf-viewer', description: 'Portable Document Format' }, { name: 'Chrome PDF Viewer', filename: 'mhjfbmdgcfjbbpaeojofohoefgiehjai', description: '' }]; Object.defineProperty(navigator, 'plugins', { get: () => dummyPlugins, configurable: true }); } catch(e){} " +
+				"try { Object.defineProperty(navigator, 'languages', { get: () => ['en-US', 'en', 'vi-VN', 'vi'], configurable: true }); } catch(e){} " +
 				"try { const origQuery = window.navigator.permissions.query; if (origQuery) { window.navigator.permissions.query = (parameters) => (parameters && parameters.name === 'notifications' ? Promise.resolve({ state: Notification.permission }) : origQuery(parameters)); } } catch(e){}";
 
 			JObject payload = new JObject

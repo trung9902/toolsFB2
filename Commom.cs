@@ -2225,6 +2225,48 @@ public class Commom
         return Path.GetDirectoryName(Application.ExecutablePath);
     }
 
+    public static void PatchChromeDriverCdc(string driverPath)
+    {
+        try
+        {
+            if (string.IsNullOrEmpty(driverPath) || !File.Exists(driverPath))
+            {
+                return;
+            }
+            byte[] bytes = File.ReadAllBytes(driverPath);
+            byte[] pattern = System.Text.Encoding.ASCII.GetBytes("cdc_");
+            byte[] replacement = System.Text.Encoding.ASCII.GetBytes("lush");
+            bool modified = false;
+            for (int i = 0; i <= bytes.Length - pattern.Length; i++)
+            {
+                bool match = true;
+                for (int j = 0; j < pattern.Length; j++)
+                {
+                    if (bytes[i + j] != pattern[j])
+                    {
+                        match = false;
+                        break;
+                    }
+                }
+                if (match)
+                {
+                    for (int j = 0; j < replacement.Length; j++)
+                    {
+                        bytes[i + j] = replacement[j];
+                    }
+                    modified = true;
+                }
+            }
+            if (modified)
+            {
+                File.WriteAllBytes(driverPath, bytes);
+            }
+        }
+        catch
+        {
+        }
+    }
+
     public static string smethod_96()
     {
         string result = "";

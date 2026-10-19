@@ -735,6 +735,13 @@ public partial class fMain : Form
 		ctmsTinhNangKhac.Visible = Base.bool_0;
         AddProfileSessionMenu();
         SetupAvatarFeatures();
+		try
+		{
+			typeof(DataGridView).InvokeMember("DoubleBuffered",
+				System.Reflection.BindingFlags.SetProperty | System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic,
+				null, F5325785, new object[] { true });
+		}
+		catch { }
 	}
 
 	private void EB201A06()
@@ -1768,6 +1775,7 @@ public partial class fMain : Form
 																this.list_0.RemoveAt(num21--);
 															}
 														}
+														Thread.Sleep(50);
 													}
 												}
 											}
@@ -2094,6 +2102,7 @@ public partial class fMain : Form
 														this.list_0.RemoveAt(num13--);
 													}
 												}
+												Thread.Sleep(50);
 											}
 										}
 									}
@@ -4366,6 +4375,15 @@ public partial class fMain : Form
 				{
 					Commom.smethod_57(chrome, ex2, "RunAccountThread");
 					method_130(int_3, string_3 + Language.GetValue("Lỗi: ") + ex2.Message);
+					try
+					{
+						if (chrome3 != null)
+						{
+							chrome3.A4B307B3();
+						}
+						method_55(int_3, string_3, chrome);
+					}
+					catch {}
 					method_26(xproxyproxy_, shopLike_, minProxyVN_, obcProxy_);
 				}
 				catch

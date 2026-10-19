@@ -117,11 +117,19 @@ public class fViewChrome : Form
 	public void method_1(int int_0)
 	{
 		Control F402A93 = panelListDevice.Controls["dv" + int_0];
-		panelListDevice.Invoke((MethodInvoker)delegate
+		if (F402A93 != null)
 		{
-			panelListDevice.Controls.Remove(F402A93);
-		});
-		method_4();
+			panelListDevice.Invoke((MethodInvoker)delegate
+			{
+				try
+				{
+					panelListDevice.Controls.Remove(F402A93);
+					F402A93.Dispose();
+				}
+				catch {}
+			});
+			method_4();
+		}
 	}
 
 	public void method_2(int int_0, int int_1, int int_2)

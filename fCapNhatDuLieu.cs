@@ -169,6 +169,9 @@ public class fCapNhatDuLieu : Form
 	public fCapNhatDuLieu()
 	{
 		InitializeComponent();
+		base.Icon = Class155.D596C6A5;
+		pictureBox1.Image = Class155.DD225F0D;
+		pictureBox2.Image = Class155.DD225F0D;
 		DE96248A = new List<ComboBox>
 		{
 			B1319289, cbbDinhDang2, cbbDinhDang3, cbbDinhDang4, cbbDinhDang5, cbbDinhDang6, cbbDinhDang7, cbbDinhDang8, cbbDinhDang9, cbbDinhDang10,
@@ -856,7 +859,7 @@ public class fCapNhatDuLieu : Form
 		pictureBox2.TabIndex = 79;
 		pictureBox2.TabStop = false;
 		pictureBox1.Cursor = System.Windows.Forms.Cursors.Default;
-		pictureBox1.Image = (System.Drawing.Image)resources.GetObject("pictureBox1.Image");
+		pictureBox1.Image = Class155.DD225F0D;
 		pictureBox1.Location = new System.Drawing.Point(-156, 2);
 		pictureBox1.Name = "pictureBox1";
 		pictureBox1.Size = new System.Drawing.Size(34, 27);

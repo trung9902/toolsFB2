@@ -186,6 +186,8 @@ public class fHDReport : Form
 	public fHDReport(string FD9721A7, string string_2 = "")
 	{
 		InitializeComponent();
+		base.Icon = Class155.D596C6A5;
+		pictureBox1.Image = Class155.DD225F0D;
 		C4B4CD84 = false;
 		string_0 = FD9721A7;
 		F3A92E11 = string_2;
@@ -479,7 +481,7 @@ public class fHDReport : Form
 		A4374B28.UseVisualStyleBackColor = true;
 		A4374B28.Click += new System.EventHandler(F2BAC72D);
 		pictureBox1.Cursor = System.Windows.Forms.Cursors.Default;
-		pictureBox1.Image = (System.Drawing.Image)resources.GetObject("pictureBox1.Image");
+		pictureBox1.Image = Class155.DD225F0D;
 		pictureBox1.Location = new System.Drawing.Point(3, 2);
 		pictureBox1.Name = "pictureBox1";
 		pictureBox1.Size = new System.Drawing.Size(34, 27);

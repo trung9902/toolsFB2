@@ -912,6 +912,7 @@ public class fTaiKhoanDaXoa : Form
 	{
 		InitializeComponent();
 		Language.CD21F0A9(this);
+		base.Icon = Class155.D596C6A5;
 		Language.smethod_0(EB8F3614);
 		txbSearch.AF8ADE0B();
 	}

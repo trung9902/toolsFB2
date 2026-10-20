@@ -36,6 +36,8 @@ public class fCauHinhBackupGroup : Form
 	{
 		InitializeComponent();
 		Language.CD21F0A9(this);
+		base.Icon = Class155.D596C6A5;
+		pictureBox1.Image = Class155.DD225F0D;
 	}
 
 	private void E03CB10C(object sender, EventArgs e)
@@ -122,7 +124,7 @@ public class fCauHinhBackupGroup : Form
 		pnlHeader.Size = new System.Drawing.Size(444, 32);
 		pnlHeader.TabIndex = 9;
 		pictureBox1.Cursor = System.Windows.Forms.Cursors.Default;
-		pictureBox1.Image = (System.Drawing.Image)resources.GetObject("pictureBox1.Image");
+		pictureBox1.Image = Class155.DD225F0D;
 		pictureBox1.Location = new System.Drawing.Point(3, 2);
 		pictureBox1.Name = "pictureBox1";
 		pictureBox1.Size = new System.Drawing.Size(34, 27);

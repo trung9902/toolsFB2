@@ -240,6 +240,8 @@ public class fThemHanhDong : Form
 		DA05193F.Visible = Base.bool_0;
 		button6.Visible = !Base.bool_0;
 		btnReport.Visible = Base.bool_8;
+		base.Icon = Class155.D596C6A5;
+		E83F5DA0.Image = Class155.DD225F0D;
 	}
 
 	private bool method_0(Form form_0)
@@ -1570,7 +1572,7 @@ public class fThemHanhDong : Form
 		button31.UseVisualStyleBackColor = true;
 		button31.Click += new System.EventHandler(button31_Click);
 		E83F5DA0.Cursor = System.Windows.Forms.Cursors.Default;
-		E83F5DA0.Image = (System.Drawing.Image)resources.GetObject("pictureBox9.Image");
+		E83F5DA0.Image = Class155.DD225F0D;
 		E83F5DA0.Location = new System.Drawing.Point(3, 2);
 		E83F5DA0.Name = "pictureBox9";
 		E83F5DA0.Size = new System.Drawing.Size(34, 27);

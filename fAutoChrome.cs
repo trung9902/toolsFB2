@@ -59,6 +59,7 @@ public class fAutoChrome : Form
 	public fAutoChrome(int A39FC6BE, string A6BCB39B)
 	{
 		InitializeComponent();
+		base.Icon = Class155.D596C6A5;
 		BB9837AF = A39FC6BE;
 		C822DCA2 = A6BCB39B;
 	}

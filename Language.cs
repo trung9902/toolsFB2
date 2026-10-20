@@ -108,9 +108,25 @@ public class Language
 
 	public static void CD21F0A9(Control control_0)
 	{
+		try
+		{
+			if (control_0 is Form form)
+			{
+				form.Icon = Class155.D596C6A5;
+			}
+		}
+		catch { }
 		IEnumerable<Control> enumerable = F1B10D96(control_0);
 		foreach (Control item in enumerable)
 		{
+			if (item is PictureBox pb && pb.Location.X <= 10 && pb.Location.Y <= 8 && (pb.Name.StartsWith("pictureBox") || pb.Parent?.Name == "pnlHeader" || pb.Parent?.Name == "A730AF01"))
+			{
+				try
+				{
+					pb.Image = Class155.DD225F0D;
+				}
+				catch { }
+			}
 			if (item is DataGridView)
 			{
 				foreach (DataGridViewColumn column in (item as DataGridView).Columns)

@@ -90,6 +90,7 @@ public class fViewChrome : Form
 	public fViewChrome()
 	{
 		InitializeComponent();
+		base.Icon = Class155.D596C6A5;
 		fViewChrome_0 = this;
 		Language.CD21F0A9(this);
 	}
@@ -97,6 +98,7 @@ public class fViewChrome : Form
 	public fViewChrome(fMain fMain_0)
 	{
 		InitializeComponent();
+		base.Icon = Class155.D596C6A5;
 		fViewChrome_0 = this;
 		F5140524 = fMain_0;
 		Language.CD21F0A9(this);

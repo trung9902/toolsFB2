@@ -735,7 +735,6 @@ public partial class fMain : Form
 		ctmsTinhNangKhac.Visible = Base.bool_0;
         AddProfileSessionMenu();
         SetupAvatarFeatures();
-		ApplyModernLightTheme();
 		try
 		{
 			typeof(DataGridView).InvokeMember("DoubleBuffered",
@@ -743,103 +742,6 @@ public partial class fMain : Form
 				null, F5325785, new object[] { true });
 		}
 		catch { }
-	}
-
-	private void ApplyModernLightTheme()
-	{
-		try
-		{
-			this.BackColor = Color.FromArgb(248, 250, 252);
-
-			if (FBA31BBA != null)
-			{
-				FBA31BBA.BackColor = Color.White;
-				B526D03A.ForeColor = Color.FromArgb(15, 23, 42);
-				B526D03A.Font = new Font("Segoe UI", 9.75f, FontStyle.Bold);
-			}
-
-			if (D39C9728 != null)
-			{
-				D39C9728.BackColor = Color.FromArgb(248, 250, 252);
-				D39C9728.ForeColor = Color.FromArgb(30, 41, 59);
-				D39C9728.Renderer = new ToolStripProfessionalRenderer(new ModernLightColorTable());
-			}
-
-			if (btnInteract != null)
-			{
-				btnInteract.BackColor = Color.FromArgb(37, 99, 235);
-				btnInteract.ForeColor = Color.White;
-				btnInteract.FlatStyle = FlatStyle.Flat;
-				btnInteract.FlatAppearance.BorderSize = 0;
-				btnInteract.Font = new Font("Segoe UI", 9f, FontStyle.Bold);
-				btnInteract.Cursor = Cursors.Hand;
-			}
-
-			if (F5325785 != null)
-			{
-				F5325785.BackgroundColor = Color.White;
-				F5325785.BorderStyle = BorderStyle.None;
-				F5325785.GridColor = Color.FromArgb(241, 245, 249);
-				F5325785.EnableHeadersVisualStyles = false;
-
-				DataGridViewCellStyle headerStyle = new DataGridViewCellStyle();
-				headerStyle.Alignment = DataGridViewContentAlignment.MiddleLeft;
-				headerStyle.BackColor = Color.FromArgb(241, 245, 249);
-				headerStyle.ForeColor = Color.FromArgb(30, 41, 59);
-				headerStyle.Font = new Font("Segoe UI", 9f, FontStyle.Bold);
-				headerStyle.SelectionBackColor = Color.FromArgb(241, 245, 249);
-				headerStyle.SelectionForeColor = Color.FromArgb(30, 41, 59);
-				headerStyle.Padding = new Padding(4, 6, 4, 6);
-				F5325785.ColumnHeadersDefaultCellStyle = headerStyle;
-				F5325785.ColumnHeadersHeight = 34;
-
-				DataGridViewCellStyle rowStyle = new DataGridViewCellStyle();
-				rowStyle.Alignment = DataGridViewContentAlignment.MiddleLeft;
-				rowStyle.BackColor = Color.White;
-				rowStyle.ForeColor = Color.FromArgb(15, 23, 42);
-				rowStyle.Font = new Font("Segoe UI", 9f, FontStyle.Regular);
-				rowStyle.SelectionBackColor = Color.FromArgb(219, 234, 254);
-				rowStyle.SelectionForeColor = Color.FromArgb(30, 58, 138);
-				F5325785.RowsDefaultCellStyle = rowStyle;
-
-				DataGridViewCellStyle altStyle = new DataGridViewCellStyle();
-				altStyle.BackColor = Color.FromArgb(248, 250, 252);
-				altStyle.ForeColor = Color.FromArgb(15, 23, 42);
-				altStyle.SelectionBackColor = Color.FromArgb(219, 234, 254);
-				altStyle.SelectionForeColor = Color.FromArgb(30, 58, 138);
-				F5325785.AlternatingRowsDefaultCellStyle = altStyle;
-				F5325785.RowTemplate.Height = 28;
-			}
-
-			if (statusStrip1 != null)
-			{
-				statusStrip1.BackColor = Color.FromArgb(248, 250, 252);
-				statusStrip1.ForeColor = Color.FromArgb(71, 85, 105);
-			}
-			if (F7121228 != null)
-			{
-				F7121228.BackColor = Color.FromArgb(248, 250, 252);
-				F7121228.ForeColor = Color.FromArgb(71, 85, 105);
-			}
-		}
-		catch { }
-	}
-
-	public class ModernLightColorTable : ProfessionalColorTable
-	{
-		public override Color ToolStripDropDownBackground => Color.White;
-		public override Color ImageMarginGradientBegin => Color.White;
-		public override Color ImageMarginGradientMiddle => Color.White;
-		public override Color ImageMarginGradientEnd => Color.White;
-		public override Color MenuBorder => Color.FromArgb(226, 232, 240);
-		public override Color MenuItemBorder => Color.FromArgb(191, 219, 254);
-		public override Color MenuItemSelected => Color.FromArgb(239, 246, 255);
-		public override Color MenuStripGradientBegin => Color.FromArgb(248, 250, 252);
-		public override Color MenuStripGradientEnd => Color.FromArgb(248, 250, 252);
-		public override Color MenuItemSelectedGradientBegin => Color.FromArgb(239, 246, 255);
-		public override Color MenuItemSelectedGradientEnd => Color.FromArgb(239, 246, 255);
-		public override Color MenuItemPressedGradientBegin => Color.FromArgb(219, 234, 254);
-		public override Color MenuItemPressedGradientEnd => Color.FromArgb(219, 234, 254);
 	}
 
 	private void EB201A06()

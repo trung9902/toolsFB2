@@ -3,7 +3,7 @@
 #define MyAppVersion "26.01"
 #define MyAppPublisher "LushCare Tech"
 #define MyAppExeName "LushCare.exe"
-#define SourceDir "D:\MaxCare_v25.05.08\bin\Release\net48"
+#define SourceDir "bin\Release\net48"
 
 [Setup]
 AppId={{8B5A24D9-6A10-4F2A-97C5-6D48F0953E2A}}
@@ -14,7 +14,7 @@ AppPublisher={#MyAppPublisher}
 DefaultDirName=C:\LushCare
 DefaultGroupName={#MyAppName}
 AllowNoIcons=yes
-OutputDir=D:\MaxCare_v25.05.08\Distributable
+OutputDir=Distributable
 OutputBaseFilename=LushCare_Setup_v26.01_Full_Trial1Thang
 SetupIconFile={#SourceDir}\icons\icon.ico
 Compression=lzma2/ultra64

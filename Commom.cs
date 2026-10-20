@@ -2011,6 +2011,17 @@ public class Commom
             {
                 return "true";
             }
+            if (string_1.StartsWith("DeepSeek"))
+            {
+                var args = ParseFunctionArguments(string_1);
+                if (args.Count >= 2)
+                {
+                    string apiKey = args[0];
+                    string prompt = args[1].Replace("\\n", "\n").Replace("\\r", "\r");
+                    string model = args.Count >= 3 ? args[2] : "deepseek-chat";
+                    return CallDeepSeekApi(apiKey, prompt, model);
+                }
+            }
             if (string_1.StartsWith("Gemini") || string_1.StartsWith("ChatGPT"))
             {
                 var args = ParseFunctionArguments(string_1);
@@ -2019,6 +2030,10 @@ public class Commom
                     string apiKey = args[0];
                     string prompt = args[1].Replace("\\n", "\n").Replace("\\r", "\r");
                     string image = args.Count >= 3 ? args[2] : "";
+                    if (apiKey.StartsWith("sk-"))
+                    {
+                        return CallDeepSeekApi(apiKey, prompt, "deepseek-chat");
+                    }
                     return CallGeminiApi(apiKey, prompt, image);
                 }
             }
@@ -2199,9 +2214,118 @@ public class Commom
     }
 
     /// <summary>
+    /// Gọi DeepSeek REST API trực tiếp (deepseek-chat hoặc deepseek-coder)
+    /// Endpoint: https://api.deepseek.com/chat/completions
+    /// </summary>
+    /// <param name="apiKey">DeepSeek API Key (bắt đầu bằng sk-)</param>
+    /// <param name="prompt">Nội dung prompt yêu cầu</param>
+    /// <param name="model">Tên model: deepseek-chat hoặc deepseek-coder (mặc định: deepseek-chat)</param>
+    /// <returns>Nội dung câu trả lời từ AI hoặc thông báo lỗi bắt đầu bằng 'Error:'</returns>
+    public static string CallDeepSeekApi(string apiKey, string prompt, string model = "deepseek-chat")
+    {
+        try
+        {
+            if (string.IsNullOrEmpty(apiKey))
+            {
+                return "Error: API Key không được để trống!";
+            }
+            if (string.IsNullOrEmpty(prompt))
+            {
+                return "";
+            }
+
+            ServicePointManager.SecurityProtocol |= SecurityProtocolType.Tls12 | SecurityProtocolType.Tls11 | SecurityProtocolType.Tls;
+
+            string apiUrl = "https://api.deepseek.com/chat/completions";
+
+            JObject requestBody = new JObject(
+                new JProperty("model", string.IsNullOrEmpty(model) ? "deepseek-chat" : model.Trim()),
+                new JProperty("messages", new JArray(
+                    new JObject(
+                        new JProperty("role", "user"),
+                        new JProperty("content", prompt)
+                    )
+                )),
+                new JProperty("temperature", 0.7),
+                new JProperty("stream", false)
+            );
+
+            string payloadString = requestBody.ToString(Formatting.None);
+            byte[] payloadBytes = Encoding.UTF8.GetBytes(payloadString);
+
+            HttpWebRequest request = (HttpWebRequest)WebRequest.Create(apiUrl);
+            request.Method = "POST";
+            request.ContentType = "application/json; charset=utf-8";
+            request.Accept = "application/json";
+            request.Headers["Authorization"] = "Bearer " + apiKey.Trim();
+            request.ContentLength = payloadBytes.Length;
+            request.Timeout = 60000;
+            request.ReadWriteTimeout = 60000;
+
+            using (Stream reqStream = request.GetRequestStream())
+            {
+                reqStream.Write(payloadBytes, 0, payloadBytes.Length);
+            }
+
+            using (HttpWebResponse response = (HttpWebResponse)request.GetResponse())
+            using (Stream resStream = response.GetResponseStream())
+            using (StreamReader reader = new StreamReader(resStream, Encoding.UTF8))
+            {
+                string jsonResponse = reader.ReadToEnd();
+                JObject parsed = JObject.Parse(jsonResponse);
+                JToken choices = parsed["choices"];
+                if (choices != null && choices.HasValues)
+                {
+                    JToken content = choices[0]?["message"]?["content"];
+                    if (content != null)
+                    {
+                        return content.ToString().Trim();
+                    }
+                }
+                return "";
+            }
+        }
+        catch (WebException webEx)
+        {
+            string errorDetail = "";
+            if (webEx.Response != null)
+            {
+                try
+                {
+                    using (Stream errStream = webEx.Response.GetResponseStream())
+                    using (StreamReader reader = new StreamReader(errStream, Encoding.UTF8))
+                    {
+                        string errBody = reader.ReadToEnd();
+                        try
+                        {
+                            JObject errJson = JObject.Parse(errBody);
+                            string msg = errJson["error"]?["message"]?.ToString();
+                            errorDetail = !string.IsNullOrEmpty(msg) ? msg : errBody;
+                        }
+                        catch
+                        {
+                            errorDetail = errBody;
+                        }
+                    }
+                }
+                catch { }
+            }
+            if (string.IsNullOrEmpty(errorDetail))
+            {
+                errorDetail = webEx.Message;
+            }
+            return "Error: " + errorDetail;
+        }
+        catch (Exception ex)
+        {
+            return "Error: " + ex.Message;
+        }
+    }
+
+    /// <summary>
     /// Sinh nội dung bài viết / status Facebook theo chủ đề
     /// </summary>
-    /// <param name="apiKey">Google Gemini API Key</param>
+    /// <param name="apiKey">Google Gemini API Key hoặc DeepSeek API Key</param>
     /// <param name="topic">Chủ đề bài viết cần tạo</param>
     /// <param name="tone">Giọng điệu bài viết (tự nhiên, hào hứng, chuyên nghiệp, tâm sự...)</param>
     /// <param name="keywords">Từ khóa hoặc sản phẩm cần nhắc đến (tuỳ chọn)</param>
@@ -2238,7 +2362,7 @@ public class Commom
         promptBuilder.AppendLine("6. TUYỆT ĐỐI KHÔNG viết lời chào mở bài/kết bài của AI (không có 'Chào bạn', 'Dưới đây là bài viết...', 'Hy vọng bài viết này giúp ích...').");
         promptBuilder.AppendLine("7. CHỈ TRẢ VỀ DUY NHẤT TOÀN BỘ NỘI DUNG BÀI ĐĂNG FACEBOOK.");
 
-        string result = CallGeminiApi(apiKey, promptBuilder.ToString());
+        string result = apiKey.StartsWith("sk-") ? CallDeepSeekApi(apiKey, promptBuilder.ToString()) : CallGeminiApi(apiKey, promptBuilder.ToString());
         if (result.StartsWith("Error:")) return result;
 
         return CleanMarkdownCodeFences(result).Trim();
@@ -2247,7 +2371,7 @@ public class Commom
     /// <summary>
     /// Sinh bình luận (comment) thông minh dựa trên nội dung bài viết gốc
     /// </summary>
-    /// <param name="apiKey">Google Gemini API Key</param>
+    /// <param name="apiKey">Google Gemini API Key hoặc DeepSeek API Key</param>
     /// <param name="postContent">Nội dung bài viết gốc cần comment</param>
     /// <param name="commentStyle">Phong cách comment (khen ngợi, đồng tình, đặt câu hỏi, chia sẻ cảm xúc, hỏi mua hàng...)</param>
     /// <param name="extraContext">Ngữ cảnh hoặc thông tin bổ sung (tuỳ chọn)</param>
@@ -2278,7 +2402,7 @@ public class Commom
         promptBuilder.AppendLine("5. TUYỆT ĐỐI KHÔNG để trong dấu ngoặc kép (\"...\") và KHÔNG có lời giải thích.");
         promptBuilder.AppendLine("6. CHỈ TRẢ VỀ DUY NHẤT NỘI DUNG CÂU BÌNH LUẬN.");
 
-        string result = CallGeminiApi(apiKey, promptBuilder.ToString());
+        string result = apiKey.StartsWith("sk-") ? CallDeepSeekApi(apiKey, promptBuilder.ToString()) : CallGeminiApi(apiKey, promptBuilder.ToString());
         if (result.StartsWith("Error:")) return result;
 
         result = CleanMarkdownCodeFences(result).Trim();

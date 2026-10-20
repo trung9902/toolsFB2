@@ -642,7 +642,6 @@ internal class CommonRequest
 			list.Add(item["id"]!.ToString());
 		}
 		list = list.Distinct().ToList();
-		File.WriteAllText("D:\\test.txt", string.Join("\n", list));
 	}
 
 	public static string B20D9E0B(string string_0, string F2A72F87, string string_1, int int_0)

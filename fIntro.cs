@@ -48,7 +48,7 @@ public class fIntro : Form
 		base.StartPosition = FormStartPosition.CenterScreen;
 		base.ShowInTaskbar = false;
 		base.Opacity = 0.0;
-		this.BackColor = Color.FromArgb(15, 23, 42);
+		this.BackColor = Color.White;
 		this.DoubleBuffered = true;
 		base.Icon = Class155.D596C6A5;
 		this.Text = "LushCare Pro";
@@ -271,20 +271,20 @@ public class fIntro : Form
 		int w = this.Width;
 		int h = this.Height;
 
-		// 1. Background gradient (Slate 900 to Deep Indigo)
-		using (LinearGradientBrush bgBrush = new LinearGradientBrush(new Rectangle(0, 0, w, h), Color.FromArgb(15, 23, 42), Color.FromArgb(17, 24, 39), LinearGradientMode.Vertical))
+		// 1. Background gradient (Clean White to Soft Slate)
+		using (LinearGradientBrush bgBrush = new LinearGradientBrush(new Rectangle(0, 0, w, h), Color.FromArgb(255, 255, 255), Color.FromArgb(248, 250, 252), LinearGradientMode.Vertical))
 		{
 			g.FillRectangle(bgBrush, 0, 0, w, h);
 		}
 
-		// 2. Ambient top glow effect (Cyan/Indigo)
-		using (LinearGradientBrush glowBrush = new LinearGradientBrush(new Rectangle(0, 0, w, 140), Color.FromArgb(35, 14, 165, 233), Color.FromArgb(0, 15, 23, 42), LinearGradientMode.Vertical))
+		// 2. Ambient top glow effect (Soft Blue)
+		using (LinearGradientBrush glowBrush = new LinearGradientBrush(new Rectangle(0, 0, w, 140), Color.FromArgb(25, 59, 130, 246), Color.FromArgb(0, 59, 130, 246), LinearGradientMode.Vertical))
 		{
 			g.FillRectangle(glowBrush, 0, 0, w, 140);
 		}
 
 		// 3. Subtle Card Border
-		using (Pen borderPen = new Pen(Color.FromArgb(51, 65, 85), 1.5f))
+		using (Pen borderPen = new Pen(Color.FromArgb(226, 232, 240), 1.5f))
 		{
 			using (GraphicsPath bPath = GetRoundedRectanglePath(new Rectangle(0, 0, w - 1, h - 1), 20))
 			{
@@ -298,11 +298,11 @@ public class fIntro : Form
 		int iconY = 32;
 
 		// Ambient halo ring behind icon
-		using (SolidBrush haloBrush = new SolidBrush(Color.FromArgb(20, 56, 189, 248)))
+		using (SolidBrush haloBrush = new SolidBrush(Color.FromArgb(15, 59, 130, 246)))
 		{
 			g.FillEllipse(haloBrush, iconX - 10, iconY - 10, iconSize + 20, iconSize + 20);
 		}
-		using (Pen haloPen = new Pen(Color.FromArgb(55, 56, 189, 248), 1.5f))
+		using (Pen haloPen = new Pen(Color.FromArgb(40, 59, 130, 246), 1.5f))
 		{
 			g.DrawEllipse(haloPen, iconX - 10, iconY - 10, iconSize + 20, iconSize + 20);
 		}
@@ -318,7 +318,10 @@ public class fIntro : Form
 			string title = "LUSHCARE PRO";
 			SizeF titleSize = g.MeasureString(title, titleFont);
 			float titleX = (w - titleSize.Width) / 2f;
-			g.DrawString(title, titleFont, Brushes.White, titleX, 114);
+			using (SolidBrush titleBrush = new SolidBrush(Color.FromArgb(15, 23, 42)))
+			{
+				g.DrawString(title, titleFont, titleBrush, titleX, 114);
+			}
 		}
 
 		// 6. Subtitle
@@ -327,7 +330,7 @@ public class fIntro : Form
 			string subtitle = "Facebook Multi-Account Automation Platform";
 			SizeF subSize = g.MeasureString(subtitle, subFont);
 			float subX = (w - subSize.Width) / 2f;
-			using (SolidBrush subBrush = new SolidBrush(Color.FromArgb(148, 163, 184)))
+			using (SolidBrush subBrush = new SolidBrush(Color.FromArgb(100, 116, 139)))
 			{
 				g.DrawString(subtitle, subFont, subBrush, subX, 154);
 			}
@@ -345,16 +348,16 @@ public class fIntro : Form
 
 			using (GraphicsPath badgePath = GetRoundedRectanglePath(new Rectangle(badgeX, badgeY, badgeW, badgeH), badgeH / 2))
 			{
-				using (SolidBrush badgeBg = new SolidBrush(Color.FromArgb(30, 41, 59)))
+				using (SolidBrush badgeBg = new SolidBrush(Color.FromArgb(241, 245, 249)))
 				{
 					g.FillPath(badgeBg, badgePath);
 				}
-				using (Pen badgePen = new Pen(Color.FromArgb(56, 189, 248), 1f))
+				using (Pen badgePen = new Pen(Color.FromArgb(59, 130, 246), 1f))
 				{
 					g.DrawPath(badgePen, badgePath);
 				}
 			}
-			using (SolidBrush badgeFg = new SolidBrush(Color.FromArgb(56, 189, 248)))
+			using (SolidBrush badgeFg = new SolidBrush(Color.FromArgb(59, 130, 246)))
 			{
 				g.DrawString(badgeText, badgeFont, badgeFg, badgeX + 10, badgeY + 3.5f);
 			}
@@ -370,14 +373,14 @@ public class fIntro : Form
 		using (Font statusFont = new Font("Segoe UI", 9.25f, FontStyle.Regular))
 		using (Font pctFont = new Font("Segoe UI", 9.25f, FontStyle.Bold))
 		{
-			using (SolidBrush statusBrush = new SolidBrush(Color.FromArgb(226, 232, 240)))
+			using (SolidBrush statusBrush = new SolidBrush(Color.FromArgb(51, 65, 85)))
 			{
 				g.DrawString(currentStatus, statusFont, statusBrush, barX, barY - 24);
 			}
 
 			string pctStr = ((int)displayProgress).ToString() + "%";
 			SizeF pctSize = g.MeasureString(pctStr, pctFont);
-			using (SolidBrush pctBrush = new SolidBrush(Color.FromArgb(56, 189, 248)))
+			using (SolidBrush pctBrush = new SolidBrush(Color.FromArgb(59, 130, 246)))
 			{
 				g.DrawString(pctStr, pctFont, pctBrush, barX + barW - pctSize.Width, barY - 24);
 			}
@@ -386,23 +389,23 @@ public class fIntro : Form
 		// Track (background capsule)
 		using (GraphicsPath trackPath = GetRoundedRectanglePath(new Rectangle(barX, barY, barW, barH), barH / 2))
 		{
-			using (SolidBrush trackBrush = new SolidBrush(Color.FromArgb(30, 41, 59)))
+			using (SolidBrush trackBrush = new SolidBrush(Color.FromArgb(226, 232, 240)))
 			{
 				g.FillPath(trackBrush, trackPath);
 			}
-			using (Pen trackPen = new Pen(Color.FromArgb(51, 65, 85), 1f))
+			using (Pen trackPen = new Pen(Color.FromArgb(203, 213, 225), 1f))
 			{
 				g.DrawPath(trackPen, trackPath);
 			}
 		}
 
-		// Progress Fill (Cyan to Indigo gradient)
+		// Progress Fill (Blue to Indigo gradient)
 		int fillW = (int)(barW * (displayProgress / 100f));
 		if (fillW > 7)
 		{
 			using (GraphicsPath fillPath = GetRoundedRectanglePath(new Rectangle(barX, barY, fillW, barH), barH / 2))
 			{
-				using (LinearGradientBrush fillBrush = new LinearGradientBrush(new Rectangle(barX, barY, fillW, barH), Color.FromArgb(6, 182, 212), Color.FromArgb(99, 102, 241), LinearGradientMode.Horizontal))
+				using (LinearGradientBrush fillBrush = new LinearGradientBrush(new Rectangle(barX, barY, fillW, barH), Color.FromArgb(59, 130, 246), Color.FromArgb(99, 102, 241), LinearGradientMode.Horizontal))
 				{
 					g.FillPath(fillBrush, fillPath);
 				}
@@ -412,7 +415,7 @@ public class fIntro : Form
 		// 9. Footer
 		using (Font footFont = new Font("Segoe UI", 8.25f, FontStyle.Regular))
 		{
-			using (SolidBrush footBrush = new SolidBrush(Color.FromArgb(100, 116, 139)))
+			using (SolidBrush footBrush = new SolidBrush(Color.FromArgb(148, 163, 184)))
 			{
 				g.DrawString("LushCare Automation Engine • High-Performance", footFont, footBrush, barX, h - 32);
 				string copy = "© 2026 LushCare Inc.";

@@ -44,8 +44,7 @@ public class ucContact : UserControl
 			string[] searchPaths = new string[]
 			{
 				Path.Combine(Application.StartupPath, "image_baner", "lush_baner.png"),
-				Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "image_baner", "lush_baner.png"),
-				@"D:\MaxCare_v25.05.08\image_baner\lush_baner.png"
+				Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "image_baner", "lush_baner.png")
 			};
 			foreach (string text in searchPaths)
 			{

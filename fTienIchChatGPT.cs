@@ -84,19 +84,26 @@ public class fTienIchChatGPT : Form
 			return;
 		}
 		string string_0 = txtApiKey.Text.Trim();
-		string B31A9806 = txtContent.Text.Trim();
+		string rawContent = txtContent.Text.Trim();
 		Thread thread = new Thread((ThreadStart)delegate
 		{
 			method_0(F03FF037: true);
 			string string_ = "";
 			try
 			{
-				B31A9806 = B31A9806.Replace("\r\n", "\n").Replace("\n", "\\\\n").Replace("\"", "\\\"")
-					.Replace("'", "\\'");
-				string_ = Commom.smethod_85("Gemini('" + string_0 + "', '" + B31A9806 + "')");
+				if (string_0.StartsWith("sk-"))
+				{
+					string_ = Commom.CallDeepSeekApi(string_0, rawContent, "deepseek-chat");
+				}
+				else
+				{
+					string safeContent = rawContent.Replace("\r\n", "\n").Replace("\n", "\\\\n").Replace("\"", "\\\"").Replace("'", "\\'");
+					string_ = Commom.smethod_85("Gemini('" + string_0 + "', '" + safeContent + "')");
+				}
 			}
-			catch
+			catch (Exception ex)
 			{
+				string_ = "Error: " + ex.Message;
 			}
 			method_0(F03FF037: false);
 			C2810926.Invoke((MethodInvoker)delegate
@@ -161,7 +168,7 @@ public class fTienIchChatGPT : Form
 		bunifuCards1.BackColor = System.Drawing.Color.White;
 		bunifuCards1.BorderRadius = 0;
 		bunifuCards1.BottomSahddow = true;
-		bunifuCards1.color = System.Drawing.Color.SaddleBrown;
+		bunifuCards1.color = System.Drawing.Color.FromArgb(37, 99, 235);
 		bunifuCards1.Controls.Add(D98FD72F);
 		bunifuCards1.Dock = System.Windows.Forms.DockStyle.Top;
 		bunifuCards1.LeftSahddow = false;
@@ -211,7 +218,7 @@ public class fTienIchChatGPT : Form
 		E3BE4B0A.Name = "bunifuCustomLabel1";
 		E3BE4B0A.Size = new System.Drawing.Size(840, 28);
 		E3BE4B0A.TabIndex = 1;
-		E3BE4B0A.Text = "ChatGPT";
+		E3BE4B0A.Text = "AI Content Assistant (DeepSeek / Gemini / ChatGPT)";
 		E3BE4B0A.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
 		bunifuDragControl_0.Fixed = true;
 		bunifuDragControl_0.Horizontal = true;
@@ -240,7 +247,7 @@ public class fTienIchChatGPT : Form
 		F58B3D8C.Size = new System.Drawing.Size(55, 16);
 		F58B3D8C.TabIndex = 145;
 		F58B3D8C.Text = "Kết quả:";
-		btnCheck.BackColor = System.Drawing.Color.Green;
+		btnCheck.BackColor = System.Drawing.Color.FromArgb(37, 99, 235);
 		btnCheck.Cursor = System.Windows.Forms.Cursors.Hand;
 		btnCheck.FlatAppearance.BorderSize = 0;
 		btnCheck.FlatStyle = System.Windows.Forms.FlatStyle.Flat;

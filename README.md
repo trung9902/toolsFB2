@@ -1,4 +1,4 @@
-# LushCare (v25.05.08)
+# LushCare v26.01 Pro
 
 > **LushCare** là phần mềm quản lý, nuôi và tự động hóa tương tác tài khoản Facebook đa luồng trên nền tảng Windows Forms (.NET Framework 4.8).
 

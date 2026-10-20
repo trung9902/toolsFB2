@@ -242,30 +242,6 @@ public class fActive : Form
 
     private void btnLogin_Click(object sender, EventArgs e)
     {
-        string path = Environment.GetFolderPath(Environment.SpecialFolder.System) + "\\drivers\\etc\\hosts";
-        if (File.Exists(path))
-        {
-            try
-            {
-                List<string> list = new List<string> { "minsoftware" };
-                using StreamReader streamReader = new StreamReader(path);
-                string empty = string.Empty;
-                while ((empty = streamReader.ReadLine()) != null)
-                {
-                    foreach (string item in list)
-                    {
-                        if (empty.ToLower().Contains(item))
-                        {
-                            MsBoxHelper.Show("Vui lòng cấu hình lại file hosts nếu muốn mở phần mềm!", 2);
-                            Environment.Exit(0);
-                        }
-                    }
-                }
-            }
-            catch
-            {
-            }
-        }
         string BE2CEB22 = CA9A050D.Text.Trim();
         string E1199A25 = txbPassword.Text.Trim();
         if (BE2CEB22 == "" || E1199A25 == "")

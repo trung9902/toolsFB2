@@ -1003,9 +1003,7 @@ public static class ProfileCachePruner
 			Path.Combine(baseDir, @"bin\Release\net48\profiles"),
 			Path.Combine(baseDir, @"bin\Debug\net48\profiles"),
 			Path.Combine(baseDir, @"..\..\..\bin\Release\net48\profiles"),
-			Path.Combine(baseDir, @"..\..\..\bin\Debug\net48\profiles"),
-			@"D:\MaxCare_v25.05.08\bin\Release\net48\profiles",
-			@"D:\MaxCare_v25.05.08\bin\Debug\net48\profiles"
+			Path.Combine(baseDir, @"..\..\..\bin\Debug\net48\profiles")
 		};
 
 		foreach (string candidate in candidatePaths)

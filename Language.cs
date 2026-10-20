@@ -157,6 +157,48 @@ public class Language
 				(item as RichTextBox).smethod_5();
 				C43D0AAC(item);
 			}
+			else if (item is TextBox txt)
+			{
+				try
+				{
+					string nameLower = (txt.Name ?? "").ToLower();
+					if (nameLower.Contains("path") || nameLower.Contains("folder") || nameLower.Contains("thumuc") || 
+					    nameLower.Contains("video") || nameLower.Contains("anh") || nameLower.Contains("image"))
+					{
+						if (txt.Tag == null || !txt.Tag.ToString().Contains("picker_attached"))
+						{
+							txt.Tag = (txt.Tag == null ? "" : txt.Tag.ToString()) + ";picker_attached";
+							txt.Cursor = Cursors.Hand;
+							txt.DoubleClick += (s, ev) =>
+							{
+								string folder = Commom.smethod_96();
+								if (!string.IsNullOrEmpty(folder))
+								{
+									txt.Text = folder;
+								}
+							};
+						}
+					}
+					else if (nameLower.Contains("file") || nameLower.Contains("txt"))
+					{
+						if (txt.Tag == null || !txt.Tag.ToString().Contains("picker_attached"))
+						{
+							txt.Tag = (txt.Tag == null ? "" : txt.Tag.ToString()) + ";picker_attached";
+							txt.Cursor = Cursors.Hand;
+							txt.DoubleClick += (s, ev) =>
+							{
+								string file = Commom.smethod_97("Chọn tệp", "", "All files (*.*)|*.*");
+								if (!string.IsNullOrEmpty(file))
+								{
+									txt.Text = file;
+								}
+							};
+						}
+					}
+				}
+				catch { }
+				C43D0AAC(item);
+			}
 			else
 			{
 				C43D0AAC(item);

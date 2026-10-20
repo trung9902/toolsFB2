@@ -56,8 +56,7 @@ public static class EmojiIconHelper
 				Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "images", "emoji", code + ".png"),
 				Path.Combine(Application.StartupPath, "images", "emoji", code + ".png"),
 				Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "..", "..", "images", "emoji", code + ".png"),
-				Path.Combine("images", "emoji", code + ".png"),
-				Path.Combine("D:\\MaxCare_v25.05.08\\images\\emoji", code + ".png")
+				Path.Combine("images", "emoji", code + ".png")
 			};
 
 			foreach (string path in possiblePaths)

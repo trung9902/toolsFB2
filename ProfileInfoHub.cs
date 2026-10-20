@@ -65,7 +65,6 @@ public static class ProfileInfoHub
         {
             driver.ExecuteScript(@"
                 arguments[0].focus();
-                arguments[0].value = '';
                 var isTextArea = arguments[0] instanceof HTMLTextAreaElement || (arguments[0].tagName && arguments[0].tagName.toUpperCase() === 'TEXTAREA');
                 var proto = isTextArea ? window.HTMLTextAreaElement.prototype : window.HTMLInputElement.prototype;
                 var setter = Object.getOwnPropertyDescriptor(proto, 'value')?.set;
@@ -74,9 +73,21 @@ public static class ProfileInfoHub
                 } else {
                     arguments[0].value = arguments[1];
                 }
+                if (arguments[0]._valueTracker) {
+                    arguments[0]._valueTracker.setValue('');
+                }
                 arguments[0].dispatchEvent(new Event('input', { bubbles: true }));
                 arguments[0].dispatchEvent(new Event('change', { bubbles: true }));
             ", input, text ?? "");
+            Sleep(0.3);
+            try
+            {
+                // Send a space and backspace to trigger React input event listeners and autocomplete dropdowns
+                input.SendKeys(" ");
+                Sleep(0.1);
+                input.SendKeys(Keys.Backspace);
+            }
+            catch { }
             Sleep(0.5);
             return true;
         }
@@ -152,16 +163,51 @@ public static class ProfileInfoHub
                                 t === 'chỉnh sửa tiểu sử' || t === 'thêm tiểu sử' || 
                                 t === 'thêm phần giới thiệu' || t === 'chỉnh sửa phần giới thiệu' ||
                                 t.includes('edit bio') || t.includes('add bio') || 
-                                t.includes('chỉnh sửa tiểu sử') || t.includes('thêm tiểu sử')) {
+                                t.includes('chỉnh sửa tiểu sử') || t.includes('thêm tiểu sử') ||
+                                t.includes('thêm phần giới thiệu') || t.includes('chỉnh sửa phần giới thiệu')) {
                                 var clickable = b.closest('div[role=""button""]') || b.closest('button') || b;
                                 clickable.scrollIntoView({block: 'center'});
                                 clickable.click();
                                 return 'clicked';
                             }
                         }
+
+                        // Fallback: click 'Chỉnh sửa trang cá nhân' / 'Edit profile'
+                        for (var b of buttons) {
+                            var t = (b.innerText || b.getAttribute('aria-label') || '').trim().toLowerCase();
+                            if (t === 'edit profile' || t === 'chỉnh sửa trang cá nhân' || t.includes('edit profile') || t.includes('chỉnh sửa trang cá nhân')) {
+                                var clickable = b.closest('div[role=""button""]') || b;
+                                clickable.scrollIntoView({block: 'center'});
+                                clickable.click();
+                                return 'clicked_edit_profile';
+                            }
+                        }
+
                         return 'not_found';
                     })()
                 ");
+
+                if (openRes != null && openRes.ToString() == "clicked_edit_profile")
+                {
+                    Sleep(2.0);
+                    // Click edit bio inside dialog
+                    chrome.method_14(@"
+                        (() => {
+                            var dialogBtns = Array.from(document.querySelectorAll('div[role=""dialog""] div[role=""button""], div[role=""dialog""] button, div[role=""dialog""] span'));
+                            for (var b of dialogBtns) {
+                                var t = (b.innerText || b.getAttribute('aria-label') || '').toLowerCase();
+                                if (t.includes('thêm tiểu sử') || t.includes('chỉnh sửa tiểu sử') || t.includes('add bio') || t.includes('edit bio') || t.includes('thêm') || t.includes('add')) {
+                                    var clickable = b.closest('div[role=""button""]') || b;
+                                    clickable.click();
+                                    return 'clicked_sub';
+                                }
+                            }
+                            return 'none';
+                        })()
+                    ");
+                    Sleep(1.5);
+                    break;
+                }
 
                 if (openRes != null && (openRes.ToString() == "clicked" || openRes.ToString() == "already_open"))
                 {
@@ -185,6 +231,9 @@ public static class ProfileInfoHub
                     } else {
                         ta.value = '" + cleanBio + @"';
                     }
+                    if (ta._valueTracker) {
+                        ta._valueTracker.setValue('');
+                    }
                     ta.dispatchEvent(new Event('input', { bubbles: true }));
                     ta.dispatchEvent(new Event('change', { bubbles: true }));
                     return 'filled';
@@ -201,6 +250,9 @@ public static class ProfileInfoHub
                     textarea.SendKeys(Keys.Control + "a");
                     textarea.SendKeys(Keys.Backspace);
                     textarea.SendKeys(bio);
+                    Sleep(0.3);
+                    textarea.SendKeys(" ");
+                    textarea.SendKeys(Keys.Backspace);
                 }
                 catch { }
             }
@@ -208,7 +260,7 @@ public static class ProfileInfoHub
 
             // 3. Bấm nút Save / Lưu
             bool saved = false;
-            for (int wait = 0; wait < 8; wait++)
+            for (int wait = 0; wait < 12; wait++)
             {
                 object clickSave = chrome.method_14(@"
                     (() => {
@@ -230,11 +282,12 @@ public static class ProfileInfoHub
                         for (var b of allBtns) {
                             var t = (b.innerText || b.getAttribute('aria-label') || '').trim().toLowerCase();
                             if (t === 'save' || t === 'lưu') {
-                                if (b.getAttribute('aria-disabled') !== 'true' && !b.disabled) {
-                                    b.scrollIntoView({block: 'center'});
-                                    b.click();
-                                    return 'clicked';
+                                if (b.getAttribute('aria-disabled') === 'true' || b.disabled) {
+                                    return 'disabled';
                                 }
+                                b.scrollIntoView({block: 'center'});
+                                b.click();
+                                return 'clicked';
                             }
                         }
                         return 'not_found';
@@ -864,10 +917,41 @@ public static class ProfileInfoHub
 
     private static bool ClickSaveButton(ChromeDriver driver)
     {
+        if (driver == null) return false;
         try
         {
+            // 1. Try clicking via JavaScript with aria-disabled check
+            object jsRes = driver.ExecuteScript(@"
+                var dialogs = document.querySelectorAll('div[role=""dialog""]');
+                var containers = dialogs.length > 0 ? Array.from(dialogs) : [document];
+                for (var c of containers) {
+                    var btns = Array.from(c.querySelectorAll('div[role=""button""], button'));
+                    for (var b of btns) {
+                        var t = (b.innerText || b.getAttribute('aria-label') || '').trim().toLowerCase();
+                        if (t === 'save' || t === 'lưu' || t === 'save changes' || t === 'lưu thay đổi' || t === 'done' || t === 'xong') {
+                            if (b.getAttribute('aria-disabled') === 'true' || b.disabled) {
+                                return 'disabled';
+                            }
+                            b.scrollIntoView({block: 'center'});
+                            b.click();
+                            return 'clicked';
+                        }
+                    }
+                }
+                return 'not_found';
+            ");
+
+            if (jsRes != null && jsRes.ToString() == "clicked")
+            {
+                Sleep(2.5);
+                return true;
+            }
+
+            // 2. Fallback to Selenium FindFirst
             var btnSave = FindFirst(driver,
-                "//div[@role='button'][.//*[text()='Save' or text()='Lưu']]",
+                "//div[@role='dialog']//div[@role='button'][.//*[text()='Save' or text()='Lưu' or text()='Save changes' or text()='Lưu thay đổi'] and not(@aria-disabled='true')]",
+                "//div[@role='dialog']//button[.//*[text()='Save' or text()='Lưu'] and not(@disabled)]",
+                "//div[@role='button'][.//*[text()='Save' or text()='Lưu'] and not(@aria-disabled='true')]",
                 "//button[contains(text(), 'Save') or contains(text(), 'Lưu')]",
                 "//*[@aria-label='Save' or @aria-label='Lưu']");
 
@@ -992,50 +1076,98 @@ public static class ProfileInfoHub
 
         // 2. Mở popup / menu đổi ảnh đại diện
         log?.Invoke("Mở hộp thoại chọn avatar...");
+        // First maximize window for reliable layout
+        try { chrome.ChromeDriver_0.Manage().Window.Maximize(); } catch { }
+        Sleep(1.0);
         object clickCam = chrome.method_14(@"
             (() => {
+                // Strategy 1: aria-label match on buttons (covers EN, VI, new 2026 Meta labels)
                 var buttons = Array.from(document.querySelectorAll('div[role=""button""], button'));
+                var ariaKeywords = [
+                    'cập nhật ảnh đại diện', 'update profile picture',
+                    'chỉnh sửa ảnh đại diện', 'edit profile picture',
+                    'hành động với ảnh đại diện', 'profile picture actions',
+                    'thay đổi ảnh đại diện', 'change profile picture',
+                    'chọn ảnh đại diện', 'choose profile picture'
+                ];
                 for (var b of buttons) {
                     var aria = (b.getAttribute('aria-label') || '').toLowerCase();
-                    if (aria.includes('cập nhật ảnh đại diện') || aria.includes('update profile picture') || 
-                        aria.includes('chỉnh sửa ảnh đại diện') || aria.includes('edit profile picture') ||
-                        aria.includes('hành động với ảnh đại diện') || aria.includes('profile picture actions')) {
-                        b.click();
-                        return 'clicked_aria';
+                    for (var kw of ariaKeywords) {
+                        if (aria.includes(kw)) {
+                            b.click();
+                            return 'clicked_aria';
+                        }
                     }
                 }
+
+                // Strategy 2: SVG camera icon inside profile header area
                 var svgs = document.querySelectorAll('svg');
                 for (var s of svgs) {
                     var btn = s.closest('div[role=""button""]');
                     if (btn) {
                         var rect = btn.getBoundingClientRect();
-                        if (rect.top > 20 && rect.top < 650 && rect.left > 0 && rect.left < 800) {
+                        if (rect.top > 20 && rect.top < 750 && rect.left > 0 && rect.left < 900 && rect.width < 200 && rect.height < 200) {
                             var text = (btn.getAttribute('aria-label') || '').toLowerCase();
-                            if (text.includes('ảnh') || text.includes('photo') || text.includes('picture') || text.includes('avatar')) {
+                            if (text.includes('ảnh') || text.includes('photo') || text.includes('picture') || text.includes('avatar') || text.includes('profile') || text.includes('camera') || text.includes('đại diện')) {
                                 btn.click();
                                 return 'clicked_svg';
                             }
                         }
                     }
                 }
+
+                // Strategy 3: Click the avatar image container itself (new Meta layout puts camera overlay on the image)
+                var profileImgs = document.querySelectorAll('svg image[preserveAspectRatio], image[xlink\\:href], div[data-visualcompletion] svg image');
+                for (var img of profileImgs) {
+                    var parent = img.closest('div[role=""button""]') || img.closest('a[role=""link""]');
+                    if (parent) {
+                        var rect = parent.getBoundingClientRect();
+                        if (rect.top > 20 && rect.top < 600 && rect.width > 60 && rect.width < 300) {
+                            parent.click();
+                            return 'clicked_img_container';
+                        }
+                    }
+                }
+
                 return 'not_found';
             })()
         ");
 
         Sleep(2.0);
 
-        // 2b. Nếu mở ra menu (chọn ảnh đại diện / xem ảnh đại diện)
+        // 2b. Nếu mở ra menu dropdown (chọn ảnh đại diện / xem ảnh đại diện / tải ảnh)
         chrome.method_14(@"
             (() => {
-                var items = Array.from(document.querySelectorAll('div[role=""menuitem""], div[role=""button""], span'));
-                for (var it of items) {
-                    var text = (it.innerText || '').toLowerCase();
-                    if (text.includes('chọn ảnh đại diện') || text.includes('choose profile picture') || 
-                        text.includes('cập nhật ảnh đại diện') || text.includes('update profile picture') ||
-                        text.includes('tải ảnh lên') || text.includes('upload photo')) {
-                        var clickable = it.closest('div[role=""menuitem""]') || it.closest('div[role=""button""]') || it;
-                        clickable.click();
-                        return 'clicked_menu';
+                var containers = document.querySelectorAll('div[role=""menu""], div[role=""dialog""], div[data-pagelet*=""root""]');
+                for (var m of containers) {
+                    var items = Array.from(m.querySelectorAll('div[role=""menuitem""], div[role=""button""], span'));
+                    for (var it of items) {
+                        var text = (it.innerText || it.getAttribute('aria-label') || '').toLowerCase();
+                        if (text.includes('chọn ảnh đại diện') || text.includes('choose profile picture') || 
+                            text.includes('cập nhật ảnh đại diện') || text.includes('update profile picture') ||
+                            text.includes('tải ảnh lên') || text.includes('upload photo') || text.includes('tải ảnh')) {
+                            var clickable = it.closest('div[role=""menuitem""]') || it.closest('div[role=""button""]') || it;
+                            clickable.click();
+                            return 'clicked_menu';
+                        }
+                    }
+                }
+                return 'none';
+            })()
+        ");
+        Sleep(2.0);
+
+        // 2c. Fallback nếu chưa mở được dialog: Bấm nút "Chỉnh sửa trang cá nhân" / "Edit profile"
+        chrome.method_14(@"
+            (() => {
+                var dialogs = document.querySelectorAll('div[role=""dialog""]');
+                if (dialogs.length > 0) return 'already_dialog';
+                var allBtns = Array.from(document.querySelectorAll('div[role=""button""], button'));
+                for (var b of allBtns) {
+                    var t = (b.innerText || b.getAttribute('aria-label') || '').trim().toLowerCase();
+                    if (t === 'chỉnh sửa trang cá nhân' || t === 'edit profile' || t.includes('chỉnh sửa trang cá nhân') || t.includes('edit profile')) {
+                        b.click();
+                        return 'clicked_edit_profile';
                     }
                 }
                 return 'none';
@@ -1062,7 +1194,7 @@ public static class ProfileInfoHub
             })()
         ");
 
-        // Nếu chưa có file input, thử bấm nút "Tải ảnh lên"
+        // Nếu chưa có file input, thử bấm nút "Tải ảnh lên" hoặc nút "Thêm/Chỉnh sửa ảnh đại diện" trong dialog
         int fileCount = 0;
         int.TryParse(chrome.method_14("return document.querySelectorAll('input[type=\"file\"]').length")?.ToString(), out fileCount);
         if (fileCount == 0)
@@ -1071,8 +1203,9 @@ public static class ProfileInfoHub
                 (() => {
                     var btns = Array.from(document.querySelectorAll('div[role=""dialog""] div[role=""button""], div[role=""dialog""] button, div[role=""dialog""] span'));
                     for (var b of btns) {
-                        var t = (b.innerText || '').toLowerCase();
-                        if (t.includes('tải ảnh lên') || t.includes('upload photo') || t.includes('tải ảnh') || t.includes('upload')) {
+                        var t = (b.innerText || b.getAttribute('aria-label') || '').toLowerCase();
+                        if (t.includes('tải ảnh lên') || t.includes('upload photo') || t.includes('tải ảnh') || t.includes('upload') ||
+                            t.includes('thêm ảnh') || t.includes('chỉnh sửa') || t.includes('edit')) {
                             var clickable = b.closest('div[role=""button""]') || b;
                             clickable.click();
                             return 'clicked';
@@ -1150,7 +1283,7 @@ public static class ProfileInfoHub
 
         // 4. Bấm nút Lưu / Save trong popup Cắt ảnh đại diện
         bool clickedSave = false;
-        for (int i = 0; i < 15; i++)
+        for (int i = 0; i < 20; i++)
         {
             object res = chrome.method_14(@"
                 (() => {
@@ -1160,6 +1293,10 @@ public static class ProfileInfoHub
                         for (var b of btns) {
                             var t = (b.innerText || b.getAttribute('aria-label') || '').trim().toLowerCase();
                             if (t === 'lưu' || t === 'save' || t === 'lưu thay đổi' || t === 'save changes' || t === 'xong' || t === 'done') {
+                                if (b.getAttribute('aria-disabled') === 'true' || b.disabled) {
+                                    return 'disabled'; // Image is still uploading to Facebook! Keep waiting!
+                                }
+                                b.scrollIntoView({block: 'center'});
                                 b.click();
                                 return 'clicked_dialog';
                             }
@@ -1169,6 +1306,10 @@ public static class ProfileInfoHub
                     for (var b of allBtns) {
                         var t = (b.innerText || b.getAttribute('aria-label') || '').trim().toLowerCase();
                         if (t === 'lưu' || t === 'save' || t === 'lưu thay đổi' || t === 'save changes') {
+                            if (b.getAttribute('aria-disabled') === 'true' || b.disabled) {
+                                return 'disabled';
+                            }
+                            b.scrollIntoView({block: 'center'});
                             b.click();
                             return 'clicked_all';
                         }
@@ -1177,7 +1318,7 @@ public static class ProfileInfoHub
                 })()
             ");
 
-            if (res != null && res.ToString().StartsWith("clicked"))
+            if (res != null && (res.ToString() == "clicked_dialog" || res.ToString() == "clicked_all"))
             {
                 clickedSave = true;
                 log?.Invoke("Đã bấm Lưu avatar, chờ xử lý...");

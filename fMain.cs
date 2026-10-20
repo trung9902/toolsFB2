@@ -7052,7 +7052,12 @@ public partial class fMain : Form
 		List<string> c8199D0D10 = gclass4_0.method_1("lstYear");
 		string text3 = string_1 + Language.GetValue("Đang") + " " + C60A622C + ": ";
 		method_130(int_3, text3 + Language.GetValue("Đang chạy..."));
-		CEB22027.method_53();
+		// Maximize browser to fullscreen for reliable selector matching on www.facebook.com
+		try { CEB22027.ChromeDriver_0.Manage().Window.Maximize(); } catch { }
+		CEB22027.F8091028(1.5);
+		// Ensure we are on www domain for profile editing
+		CEB22027.method_69(1);
+		CEB22027.F8091028(1.0);
 		if (flag)
 		{
 			method_130(int_3, text3 + "Bio...");
@@ -7184,6 +7189,11 @@ public partial class fMain : Form
 					method_130(int_3, text2 + Language.GetValue("Đang chạy..."));
 					try
 					{
+						// Ensure maximized window and www domain for modern Meta Comet profile layout
+						try { chrome_0.ChromeDriver_0.Manage().Window.Maximize(); } catch { }
+						chrome_0.F8091028(1.5);
+						chrome_0.method_69(1);
+						chrome_0.F8091028(1.0);
 						string text3 = "";
 						if (flag)
 						{

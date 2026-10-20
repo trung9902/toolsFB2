@@ -147,7 +147,7 @@ public class fActive : Form
         }
     }
 
-    internal string B9B53AA2 = "https://vuadichvu.com";
+    internal string B9B53AA2 = "https://lushmkt.com";
 
     internal Bitmap bitmap_0 = Class155.Bitmap_179;
 
@@ -221,13 +221,13 @@ public class fActive : Form
         base.Icon = Class155.D596C6A5;
         if (Base.bool_8)
         {
-            B9B53AA2 = "https://www.oaksoftware.net";
+            B9B53AA2 = "https://lushmkt.com";
             E017B0BF.Visible = false;
             F60BFE8A.Visible = false;
             base.Height = 279;
-            lblWebsiteDetail.Text = "https://www.oaksoftware.net";
-            D285B206.Text = "Telegram:";
-            lblHotlineDetail.Text = "@oaksoftwareofficial";
+            lblWebsiteDetail.Text = "https://lushmkt.com";
+            D285B206.Text = "Hotline:";
+            lblHotlineDetail.Text = "0359.261.551";
             Text = "LushCare Facebook";
             A2064C80.Text = A2064C80.Text.Replace("LushCare", Text);
             base.Icon = Class155.D596C6A5;
@@ -642,7 +642,7 @@ public class fActive : Form
         lblWebsiteDetail.Name = "lblWebsiteDetail";
         lblWebsiteDetail.Size = new System.Drawing.Size(140, 13);
         lblWebsiteDetail.TabIndex = 40;
-        lblWebsiteDetail.Text = "https://vuadichvu.com";
+        lblWebsiteDetail.Text = "https://lushmkt.com";
         lblWebsite.Anchor = System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left;
         lblWebsite.AutoSize = true;
         lblWebsite.Font = new System.Drawing.Font("Tahoma", 8.25f, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, 0);
@@ -688,7 +688,7 @@ public class fActive : Form
         lblHotlineDetail.Name = "lblHotlineDetail";
         lblHotlineDetail.Size = new System.Drawing.Size(257, 13);
         lblHotlineDetail.TabIndex = 41;
-        lblHotlineDetail.Text = "0357630863";
+        lblHotlineDetail.Text = "0359.261.551";
         E017B0BF.Anchor = System.Windows.Forms.AnchorStyles.Top;
         E017B0BF.AutoSize = true;
         E017B0BF.Font = new System.Drawing.Font("Tahoma", 9.75f, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, 0);

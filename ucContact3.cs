@@ -26,7 +26,10 @@ public class ucContact3 : UserControl
 	public ucContact3()
 	{
 		InitializeComponent();
-		Language.CD21F0A9(this);
+		Controls.Clear();
+		ucContact uc = new ucContact();
+		uc.Dock = DockStyle.Fill;
+		Controls.Add(uc);
 	}
 
 	private void B10DD4BC(object sender, EventArgs e)

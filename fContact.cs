@@ -27,9 +27,9 @@ public class fContact : Form
 	public fContact()
 	{
 		InitializeComponent();
+		base.Icon = Class155.D596C6A5;
 		Language.CD21F0A9(this);
-		UserControl userControl = null;
-		userControl = ((!Base.bool_8) ? ((UserControl)new ucContact()) : ((UserControl)new ucContact3()));
+		UserControl userControl = new ucContact();
 		userControl.Dock = DockStyle.Fill;
 		plContainer.Controls.Add(userControl);
 	}

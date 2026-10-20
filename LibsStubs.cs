@@ -87,7 +87,15 @@ namespace MaxCareLibPro
         public static string CreateHotmail9(string a, string b) => "true";
         public static string GetTokenHotmail9(string a, string b) => "";
         public static bool CheckHotmail9(string mail) => true;
-        public static string GetOtpMailhotmail9(object type, string mail, string passmail, string uid) => "";
+        public static string GetOtpMailhotmail9(object type, string mail, string passmail, string uid)
+        {
+            try
+            {
+                if (string.IsNullOrEmpty(mail) || string.IsNullOrEmpty(passmail)) return "";
+                return CheckpointClassifier.ExtractFacebookOtpFromImap("", 993, mail, passmail, 60);
+            }
+            catch { return ""; }
+        }
     }
 
     public static class Common
@@ -105,6 +113,35 @@ namespace WhiteNewLib
 {
     public static class Common
     {
-        public static string AIRequest(string type, string apiKey, string prompt, string a, string b) => "";
+        public static string AIRequest(string type, string apiKey, string prompt, string a, string b)
+        {
+            try
+            {
+                if (string.IsNullOrEmpty(apiKey)) return "";
+                string text = prompt ?? "";
+                if (!string.IsNullOrEmpty(a) && text.Contains("{content}"))
+                {
+                    text = text.Replace("{content}", a);
+                }
+                string image = "";
+                if (text.Contains("{image}"))
+                {
+                    text = text.Replace("{image}", "");
+                    if (!string.IsNullOrEmpty(b) && System.IO.File.Exists(b))
+                    {
+                        image = b;
+                    }
+                }
+                else if (!string.IsNullOrEmpty(b))
+                {
+                    image = b;
+                }
+                return global::Commom.CallGeminiApi(apiKey, text, image);
+            }
+            catch
+            {
+                return "";
+            }
+        }
     }
 }

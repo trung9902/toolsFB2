@@ -979,7 +979,40 @@ public class Chrome
 				{
 					chromeOptions.AddArgument("--autoplay-policy=no-user-gesture-required");
 				}
-				chromeOptions.AddArguments("--disable-background-networking", "--disable-bundled-ppapi-flash", "--disable-client-side-phishing-detection", "--disable-default-apps", "--disable-hang-monitor", "--disable-prompt-on-repost", "--disable-sync", "--disable-notifications", "--disable-dev-shm-usage", "--disable-rtc-smoothness-algorithm", "--disable-webrtc-hw-decoding", "--disable-webrtc-hw-encoding", "--disable-webrtc-multiple-routes", "--disable-webrtc-hw-vp8-encoding", "--enforce-webrtc-ip-permission-check", "--force-webrtc-ip-handling-policy=disable_non_proxied_udp", "--disable-infobars", "--disable-popup-blocking", "--no-default-browser-check", "--no-first-run", "--lang=en_US", "--hide-crash-restore-bubble", "--no-sandbox", "--ignore-certificate-errors", "--disable-blink-features=BlockCredentialedSubresources");
+				chromeOptions.AddArguments(
+					"--disable-background-networking",
+					"--disable-bundled-ppapi-flash",
+					"--disable-client-side-phishing-detection",
+					"--disable-default-apps",
+					"--disable-hang-monitor",
+					"--disable-prompt-on-repost",
+					"--disable-sync",
+					"--disable-notifications",
+					"--disable-dev-shm-usage",
+					"--disable-rtc-smoothness-algorithm",
+					"--disable-webrtc-hw-decoding",
+					"--disable-webrtc-hw-encoding",
+					"--disable-webrtc-multiple-routes",
+					"--disable-webrtc-hw-vp8-encoding",
+					"--enforce-webrtc-ip-permission-check",
+					"--force-webrtc-ip-handling-policy=disable_non_proxied_udp",
+					"--disable-infobars",
+					"--disable-popup-blocking",
+					"--no-default-browser-check",
+					"--no-first-run",
+					"--lang=en_US",
+					"--hide-crash-restore-bubble",
+					"--no-sandbox",
+					"--ignore-certificate-errors",
+					"--disable-blink-features=BlockCredentialedSubresources",
+					"--js-flags=--max-old-space-size=512",
+					"--renderer-process-limit=2",
+					"--disable-features=CalculateNativeWinOcclusion,Translate,OptimizationHints,MediaRouter",
+					"--disable-component-update",
+					"--disable-breakpad",
+					"--disable-domain-reliability",
+					"--disk-cache-size=33554432",
+					"--media-cache-size=16777216");
 				if (!string.IsNullOrEmpty(String_0) && !BF35E2B2 && !Boolean_6)
 				{
 					chromeOptions.AddArgument("--user-agent=" + String_0);
@@ -1073,7 +1106,7 @@ public class Chrome
 				}
 				else
 				{
-					chromeOptions.AddArgument("--disable-webrtc");
+					// chromeOptions.AddArgument("--disable-webrtc"); // Deprecated, triggers bot detection
 					chromeOptions.AddUserProfilePreference("webrtc.ip_handling_policy", "disable_non_proxied_udp");
 					chromeOptions.AddUserProfilePreference("webrtc.multiple_routes_enabled", false);
 					chromeOptions.AddUserProfilePreference("webrtc.nonproxied_udp_enabled", false);
@@ -1308,11 +1341,15 @@ public class Chrome
 				return;
 			}
 
-			string script = "try { Object.defineProperty(navigator, 'webdriver', { get: () => undefined, configurable: true }); Object.defineProperty(Object.getPrototypeOf(navigator), 'webdriver', { get: () => undefined, configurable: true }); delete navigator.__proto__.webdriver; delete navigator.webdriver; } catch(e){} " +
-				"try { if (!window.chrome) { window.chrome = {}; } window.chrome.runtime = window.chrome.runtime || {}; window.chrome.app = window.chrome.app || {}; window.chrome.csi = window.chrome.csi || function() {}; window.chrome.loadTimes = window.chrome.loadTimes || function() {}; } catch(e){} " +
-				"try { const dummyPlugins = [{ name: 'Chrome PDF Plugin', filename: 'internal-pdf-viewer', description: 'Portable Document Format' }, { name: 'Chrome PDF Viewer', filename: 'mhjfbmdgcfjbbpaeojofohoefgiehjai', description: '' }]; Object.defineProperty(navigator, 'plugins', { get: () => dummyPlugins, configurable: true }); } catch(e){} " +
+			string script = "(function() { " +
+				"const makeNative = (fn, name) => { try { Object.defineProperty(fn, 'name', { value: name, configurable: true }); const fnToString = () => 'function ' + name + '() { [native code] }'; Object.defineProperty(fn, 'toString', { value: fnToString, configurable: true, writable: true }); } catch(e){} return fn; }; " +
+				"try { const proto = Object.getPrototypeOf(navigator); delete proto.webdriver; delete navigator.webdriver; Object.defineProperty(proto, 'webdriver', { get: () => undefined, configurable: true, enumerable: false }); } catch(e){} " +
+				"try { if (!window.chrome) { window.chrome = {}; } window.chrome.app = { isInstalled: false, InstallState: { DISABLED: 'disabled', INSTALLED: 'installed', NOT_INSTALLED: 'not_installed' }, RunningState: { CANNOT_RUN: 'cannot_run', READY_TO_RUN: 'ready_to_run', RUNNING: 'running' } }; window.chrome.runtime = window.chrome.runtime || { OnInstalledReason: { CHROME_UPDATE: 'chrome_update', INSTALL: 'install', SHARED_MODULE_UPDATE: 'shared_module_update', UPDATE: 'update' } }; window.chrome.csi = makeNative(function() { return { startE: Date.now(), onloadT: Date.now() + 50, pageT: 50.5, tran: 15 }; }, 'csi'); window.chrome.loadTimes = makeNative(function() { const now = Date.now() / 1000; return { commitLoadTime: now, connectionInfo: 'http/1.1', finishDocumentLoadTime: now + 0.1, finishLoadTime: now + 0.2, firstPaintAfterLoadTime: 0, firstPaintTime: now + 0.05, navigationType: 'Other', npnNegotiatedProtocol: 'unknown', requestTime: now - 0.1, startLoadTime: now - 0.1, wasAlternateProtocolAvailable: false, wasFetchedViaSpdy: false, wasNpnNegotiated: false }; }, 'loadTimes'); } catch(e){} " +
+				"try { const fakePlugins = [{ name: 'PDF Viewer', filename: 'internal-pdf-viewer', description: 'Portable Document Format' }, { name: 'Chrome PDF Viewer', filename: 'internal-pdf-viewer', description: 'Portable Document Format' }, { name: 'Chromium PDF Viewer', filename: 'internal-pdf-viewer', description: 'Portable Document Format' }]; Object.defineProperty(navigator, 'plugins', { get: () => { const arr = [...fakePlugins]; arr.item = (i) => fakePlugins[i] || null; arr.namedItem = (name) => fakePlugins.find(p => p.name === name) || null; arr.refresh = () => {}; return arr; }, configurable: true }); } catch(e){} " +
 				"try { Object.defineProperty(navigator, 'languages', { get: () => ['en-US', 'en', 'vi-VN', 'vi'], configurable: true }); } catch(e){} " +
-				"try { const origQuery = window.navigator.permissions.query; if (origQuery) { window.navigator.permissions.query = (parameters) => (parameters && parameters.name === 'notifications' ? Promise.resolve({ state: Notification.permission }) : origQuery(parameters)); } } catch(e){}";
+				"try { const origQuery = window.navigator.permissions.query; if (origQuery) { const fakeQuery = function(parameters) { return (parameters && parameters.name === 'notifications') ? Promise.resolve({ state: Notification.permission, onchange: null }) : origQuery.apply(this, arguments); }; window.navigator.permissions.query = makeNative(fakeQuery, 'query'); } } catch(e){} " +
+				"try { if (window.RTCPeerConnection) { const OrigRTC = window.RTCPeerConnection; const PatchedRTC = function(config, constraints) { if (config && config.iceServers) { config.iceTransportPolicy = 'relay'; } const pc = new OrigRTC(config, constraints); const origAddIceCandidate = pc.addIceCandidate; pc.addIceCandidate = function(candidate) { if (!candidate || !candidate.candidate) return Promise.resolve(); if (candidate.candidate.includes('typ host') || candidate.candidate.includes('typ srflx')) { return Promise.resolve(); } return origAddIceCandidate.apply(this, arguments); }; return pc; }; PatchedRTC.prototype = OrigRTC.prototype; window.RTCPeerConnection = makeNative(PatchedRTC, 'RTCPeerConnection'); } } catch(e){} " +
+				"})();";
 
 			JObject payload = new JObject
 			{
@@ -1475,7 +1512,21 @@ public class Chrome
 
 	public void method_8(int DAB3F7B4)
 	{
-		method_14("window.scrollBy({ top: " + DAB3F7B4 + ",behavior: 'smooth'});");
+		try
+		{
+			if (ChromeDriver_0 != null && !CD930D04() && !E184CD03())
+			{
+				HumanScroll.ScrollNewsfeed(ChromeDriver_0, DAB3F7B4, null);
+			}
+			else
+			{
+				method_14("window.scrollBy({ top: " + DAB3F7B4 + ",behavior: 'smooth'});");
+			}
+		}
+		catch
+		{
+			method_14("window.scrollBy({ top: " + DAB3F7B4 + ",behavior: 'smooth'});");
+		}
 	}
 
 	public string method_9()
@@ -1966,7 +2017,21 @@ public class Chrome
 			}
 			else
 			{
-				webElement.SendKeys(string_11);
+				try
+				{
+					if (ChromeDriver_0 != null && !CD930D04() && !E184CD03())
+					{
+						HumanTyping.TypeLikeHuman(ChromeDriver_0, webElement, string_11, 15, 45);
+					}
+					else
+					{
+						webElement.SendKeys(string_11);
+					}
+				}
+				catch
+				{
+					webElement.SendKeys(string_11);
+				}
 				if (string_11.Contains(" "))
 				{
 					webElement.SendKeys(" ");
@@ -2280,7 +2345,7 @@ public class Chrome
 		{
 			return false;
 		}
-		method_14($"window.scrollTo({int_4}, {int_5})");
+		method_14($"window.scrollTo({{ left: {int_4}, top: {int_5}, behavior: 'smooth' }});");
 		return true;
 	}
 

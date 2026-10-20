@@ -23,6 +23,7 @@ using System.Windows;
 using System.Windows.Forms;
 using Microsoft.Win32;
 using Newtonsoft.Json;
+using Newtonsoft.Json.Linq;
 
 public class Commom
 {
@@ -2010,12 +2011,387 @@ public class Commom
             {
                 return "true";
             }
+            if (string_1.StartsWith("Gemini") || string_1.StartsWith("ChatGPT"))
+            {
+                var args = ParseFunctionArguments(string_1);
+                if (args.Count >= 2)
+                {
+                    string apiKey = args[0];
+                    string prompt = args[1].Replace("\\n", "\n").Replace("\\r", "\r");
+                    string image = args.Count >= 3 ? args[2] : "";
+                    return CallGeminiApi(apiKey, prompt, image);
+                }
+            }
             return "";
         }
         catch
         {
             return "";
         }
+    }
+
+    /// <summary>
+    /// Gọi Google Gemini REST API trực tiếp qua System.Net.HttpWebRequest (hỗ trợ .NET Framework 4.8, TLS 1.2)
+    /// Endpoint: https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key={apiKey}
+    /// </summary>
+    /// <param name="apiKey">Google Gemini API Key</param>
+    /// <param name="prompt">Nội dung prompt</param>
+    /// <param name="imagePathOrBase64">Đường dẫn file ảnh cục bộ hoặc chuỗi Base64 (tuỳ chọn)</param>
+    /// <returns>Văn bản phản hồi từ Gemini hoặc thông báo lỗi bắt đầu bằng 'Error:'</returns>
+    public static string CallGeminiApi(string apiKey, string prompt, string imagePathOrBase64 = "")
+    {
+        try
+        {
+            if (string.IsNullOrEmpty(apiKey))
+            {
+                return "Error: API Key không được để trống!";
+            }
+            if (string.IsNullOrEmpty(prompt))
+            {
+                return "";
+            }
+
+            // Enforce TLS 1.2 bắt buộc cho Google API trên .NET Framework 4.8
+            ServicePointManager.SecurityProtocol |= SecurityProtocolType.Tls12 | SecurityProtocolType.Tls11 | SecurityProtocolType.Tls;
+
+            string apiUrl = "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=" + Uri.EscapeDataString(apiKey.Trim());
+
+            // Xây dựng parts array
+            JArray partsArray = new JArray();
+            partsArray.Add(new JObject(new JProperty("text", prompt)));
+
+            // Xử lý đính kèm hình ảnh (Multimodal)
+            if (!string.IsNullOrEmpty(imagePathOrBase64))
+            {
+                string base64Data = "";
+                string mimeType = "image/jpeg";
+                string rawImg = imagePathOrBase64.Trim();
+
+                if (rawImg.StartsWith("base64:"))
+                {
+                    base64Data = rawImg.Substring("base64:".Length).Trim();
+                }
+                else if (File.Exists(rawImg))
+                {
+                    try
+                    {
+                        byte[] fileBytes = File.ReadAllBytes(rawImg);
+                        base64Data = Convert.ToBase64String(fileBytes);
+                        string ext = Path.GetExtension(rawImg).ToLower();
+                        if (ext == ".png") mimeType = "image/png";
+                        else if (ext == ".webp") mimeType = "image/webp";
+                        else if (ext == ".gif") mimeType = "image/gif";
+                        else mimeType = "image/jpeg";
+                    }
+                    catch { }
+                }
+                else
+                {
+                    base64Data = rawImg;
+                }
+
+                if (!string.IsNullOrEmpty(base64Data))
+                {
+                    JObject inlineData = new JObject(
+                        new JProperty("mimeType", mimeType),
+                        new JProperty("data", base64Data)
+                    );
+                    partsArray.Add(new JObject(new JProperty("inlineData", inlineData)));
+                }
+            }
+
+            // Xây dựng request payload JSON: {"contents":[{"parts":[...]}]}
+            JObject requestBody = new JObject(
+                new JProperty("contents", new JArray(
+                    new JObject(new JProperty("parts", partsArray))
+                ))
+            );
+
+            string payloadString = requestBody.ToString(Formatting.None);
+            byte[] payloadBytes = Encoding.UTF8.GetBytes(payloadString);
+
+            HttpWebRequest request = (HttpWebRequest)WebRequest.Create(apiUrl);
+            request.Method = "POST";
+            request.ContentType = "application/json; charset=utf-8";
+            request.Accept = "application/json";
+            request.ContentLength = payloadBytes.Length;
+            request.Timeout = 60000;
+            request.ReadWriteTimeout = 60000;
+
+            using (Stream requestStream = request.GetRequestStream())
+            {
+                requestStream.Write(payloadBytes, 0, payloadBytes.Length);
+            }
+
+            string responseJson = "";
+            using (HttpWebResponse response = (HttpWebResponse)request.GetResponse())
+            using (Stream responseStream = response.GetResponseStream())
+            using (StreamReader reader = new StreamReader(responseStream, Encoding.UTF8))
+            {
+                responseJson = reader.ReadToEnd();
+            }
+
+            // Parse response: candidates[0].content.parts[0].text
+            JObject jsonObj = JObject.Parse(responseJson);
+            JArray candidates = jsonObj["candidates"] as JArray;
+            if (candidates != null && candidates.Count > 0)
+            {
+                JArray resParts = candidates[0]?["content"]?["parts"] as JArray;
+                if (resParts != null && resParts.Count > 0)
+                {
+                    StringBuilder sbResult = new StringBuilder();
+                    foreach (var part in resParts)
+                    {
+                        string pText = part["text"]?.ToString();
+                        if (!string.IsNullOrEmpty(pText))
+                        {
+                            sbResult.Append(pText);
+                        }
+                    }
+                    return sbResult.ToString().Trim();
+                }
+            }
+
+            return "";
+        }
+        catch (WebException webEx)
+        {
+            string errorDetail = "";
+            if (webEx.Response != null)
+            {
+                try
+                {
+                    using (Stream errStream = webEx.Response.GetResponseStream())
+                    using (StreamReader reader = new StreamReader(errStream, Encoding.UTF8))
+                    {
+                        string errBody = reader.ReadToEnd();
+                        try
+                        {
+                            JObject errJson = JObject.Parse(errBody);
+                            string msg = errJson["error"]?["message"]?.ToString();
+                            if (!string.IsNullOrEmpty(msg))
+                            {
+                                errorDetail = msg;
+                            }
+                            else
+                            {
+                                errorDetail = errBody;
+                            }
+                        }
+                        catch
+                        {
+                            errorDetail = errBody;
+                        }
+                    }
+                }
+                catch { }
+            }
+            if (string.IsNullOrEmpty(errorDetail))
+            {
+                errorDetail = webEx.Message;
+            }
+            return "Error: " + errorDetail;
+        }
+        catch (Exception ex)
+        {
+            return "Error: " + ex.Message;
+        }
+    }
+
+    /// <summary>
+    /// Sinh nội dung bài viết / status Facebook theo chủ đề
+    /// </summary>
+    /// <param name="apiKey">Google Gemini API Key</param>
+    /// <param name="topic">Chủ đề bài viết cần tạo</param>
+    /// <param name="tone">Giọng điệu bài viết (tự nhiên, hào hứng, chuyên nghiệp, tâm sự...)</param>
+    /// <param name="keywords">Từ khóa hoặc sản phẩm cần nhắc đến (tuỳ chọn)</param>
+    /// <param name="maxWords">Số lượng từ ước tính tối đa (mặc định 150 từ)</param>
+    /// <returns>Nội dung status Facebook hoàn chỉnh</returns>
+    public static string GeneratePostContent(string apiKey, string topic, string tone = "tự nhiên, thu hút", string keywords = "", int maxWords = 150)
+    {
+        if (string.IsNullOrEmpty(apiKey)) return "Error: API Key không được để trống!";
+        if (string.IsNullOrEmpty(topic)) return "Error: Chủ đề bài viết không được để trống!";
+
+        StringBuilder promptBuilder = new StringBuilder();
+        promptBuilder.AppendLine("Bạn là một chuyên gia sáng tạo nội dung mạng xã hội (Facebook Content Creator) xuất sắc tại Việt Nam.");
+        promptBuilder.AppendLine("Hãy viết một bài đăng (status) Facebook hoàn chỉnh và hấp dẫn theo thông tin sau:");
+        promptBuilder.AppendLine("- Chủ đề: " + topic);
+        if (!string.IsNullOrEmpty(tone))
+        {
+            promptBuilder.AppendLine("- Giọng điệu (tone): " + tone);
+        }
+        if (!string.IsNullOrEmpty(keywords))
+        {
+            promptBuilder.AppendLine("- Các từ khóa/thông tin cần nhấn mạnh: " + keywords);
+        }
+        if (maxWords > 0)
+        {
+            promptBuilder.AppendLine("- Độ dài: Khoảng " + maxWords + " từ.");
+        }
+        promptBuilder.AppendLine();
+        promptBuilder.AppendLine("Yêu cầu định dạng và cấu trúc:");
+        promptBuilder.AppendLine("1. Có câu mở đầu (Hook) ấn tượng, thu hút người đọc ngay từ dòng đầu tiên.");
+        promptBuilder.AppendLine("2. Nội dung tự nhiên, súc tích, ngắt đoạn ngắn gọn (1-2 câu mỗi đoạn) dễ đọc trên điện thoại.");
+        promptBuilder.AppendLine("3. Chèn các emoji phù hợp để bài viết sinh động, bắt mắt nhưng không lạm dụng.");
+        promptBuilder.AppendLine("4. Có lời kêu gọi hành động (CTA) tự nhiên ở cuối bài (thả tim, để lại bình luận, nhắn tin...).");
+        promptBuilder.AppendLine("5. Kèm 3 - 5 hashtag liên quan ở cuối bài.");
+        promptBuilder.AppendLine("6. TUYỆT ĐỐI KHÔNG viết lời chào mở bài/kết bài của AI (không có 'Chào bạn', 'Dưới đây là bài viết...', 'Hy vọng bài viết này giúp ích...').");
+        promptBuilder.AppendLine("7. CHỈ TRẢ VỀ DUY NHẤT TOÀN BỘ NỘI DUNG BÀI ĐĂNG FACEBOOK.");
+
+        string result = CallGeminiApi(apiKey, promptBuilder.ToString());
+        if (result.StartsWith("Error:")) return result;
+
+        return CleanMarkdownCodeFences(result).Trim();
+    }
+
+    /// <summary>
+    /// Sinh bình luận (comment) thông minh dựa trên nội dung bài viết gốc
+    /// </summary>
+    /// <param name="apiKey">Google Gemini API Key</param>
+    /// <param name="postContent">Nội dung bài viết gốc cần comment</param>
+    /// <param name="commentStyle">Phong cách comment (khen ngợi, đồng tình, đặt câu hỏi, chia sẻ cảm xúc, hỏi mua hàng...)</param>
+    /// <param name="extraContext">Ngữ cảnh hoặc thông tin bổ sung (tuỳ chọn)</param>
+    /// <returns>Câu bình luận tự nhiên như người dùng thật</returns>
+    public static string GenerateComment(string apiKey, string postContent, string commentStyle = "khen ngợi, đồng tình", string extraContext = "")
+    {
+        if (string.IsNullOrEmpty(apiKey)) return "Error: API Key không được để trống!";
+        if (string.IsNullOrEmpty(postContent)) return "";
+
+        StringBuilder promptBuilder = new StringBuilder();
+        promptBuilder.AppendLine("Bạn là một người dùng Facebook tại Việt Nam, đang lướt mạng xã hội và muốn để lại một bình luận dưới một bài viết.");
+        promptBuilder.AppendLine("Hãy viết một câu bình luận (comment) phù hợp cho bài viết sau:");
+        promptBuilder.AppendLine("- Nội dung bài viết gốc: \"" + postContent + "\"");
+        if (!string.IsNullOrEmpty(commentStyle))
+        {
+            promptBuilder.AppendLine("- Phong cách bình luận mong muốn: " + commentStyle);
+        }
+        if (!string.IsNullOrEmpty(extraContext))
+        {
+            promptBuilder.AppendLine("- Ngữ cảnh bổ sung: " + extraContext);
+        }
+        promptBuilder.AppendLine();
+        promptBuilder.AppendLine("Yêu cầu bắt buộc:");
+        promptBuilder.AppendLine("1. Bình luận ngắn gọn, súc tích (1 đến 2 câu, tối đa 35 từ), chuẩn phong cách người dùng thật lướt Facebook.");
+        promptBuilder.AppendLine("2. Hiểu rõ nội dung bài viết gốc để phản hồi đúng trọng tâm, tự nhiên, không chung chung sáo rỗng.");
+        promptBuilder.AppendLine("3. Dùng ngôn từ đời thường, gần gũi (dạ, ạ, em, chuẩn quá, thích thế...), có thể chèn 1 emoji phù hợp.");
+        promptBuilder.AppendLine("4. TUYỆT ĐỐI KHÔNG viết văn mẫu cứng nhắc, không máy móc như bot.");
+        promptBuilder.AppendLine("5. TUYỆT ĐỐI KHÔNG để trong dấu ngoặc kép (\"...\") và KHÔNG có lời giải thích.");
+        promptBuilder.AppendLine("6. CHỈ TRẢ VỀ DUY NHẤT NỘI DUNG CÂU BÌNH LUẬN.");
+
+        string result = CallGeminiApi(apiKey, promptBuilder.ToString());
+        if (result.StartsWith("Error:")) return result;
+
+        result = CleanMarkdownCodeFences(result).Trim();
+        if ((result.StartsWith("\"") && result.EndsWith("\"")) || (result.StartsWith("“") && result.EndsWith("”")))
+        {
+            result = result.Substring(1, result.Length - 2).Trim();
+        }
+        return result;
+    }
+
+    private static string CleanMarkdownCodeFences(string text)
+    {
+        if (string.IsNullOrEmpty(text)) return "";
+        string trimmed = text.Trim();
+        if (trimmed.StartsWith("```"))
+        {
+            int firstNewline = trimmed.IndexOf('\n');
+            int lastBackticks = trimmed.LastIndexOf("```");
+            if (firstNewline > 0 && lastBackticks > firstNewline)
+            {
+                trimmed = trimmed.Substring(firstNewline + 1, lastBackticks - firstNewline - 1).Trim();
+            }
+        }
+        return trimmed;
+    }
+
+    private static List<string> ParseFunctionArguments(string input)
+    {
+        var args = new List<string>();
+        if (string.IsNullOrEmpty(input)) return args;
+
+        int firstParen = input.IndexOf('(');
+        int lastParen = input.LastIndexOf(')');
+        if (firstParen < 0 || lastParen <= firstParen) return args;
+
+        string inner = input.Substring(firstParen + 1, lastParen - firstParen - 1).Trim();
+        bool inQuote = false;
+        char quoteChar = '\0';
+        StringBuilder sb = new StringBuilder();
+
+        for (int i = 0; i < inner.Length; i++)
+        {
+            char c = inner[i];
+            if (inQuote)
+            {
+                if (c == '\\' && i + 1 < inner.Length)
+                {
+                    char next = inner[i + 1];
+                    if (next == '\'' || next == '\"' || next == '\\')
+                    {
+                        sb.Append(next);
+                        i++;
+                        continue;
+                    }
+                    else if (next == 'n')
+                    {
+                        sb.Append('\n');
+                        i++;
+                        continue;
+                    }
+                    else if (next == 'r')
+                    {
+                        sb.Append('\r');
+                        i++;
+                        continue;
+                    }
+                    else if (next == 't')
+                    {
+                        sb.Append('\t');
+                        i++;
+                        continue;
+                    }
+                }
+
+                if (c == quoteChar)
+                {
+                    inQuote = false;
+                    args.Add(sb.ToString());
+                    sb.Clear();
+                }
+                else
+                {
+                    sb.Append(c);
+                }
+            }
+            else
+            {
+                if (c == '\'' || c == '\"')
+                {
+                    inQuote = true;
+                    quoteChar = c;
+                }
+                else if (c == ',')
+                {
+                    if (sb.Length > 0)
+                    {
+                        args.Add(sb.ToString().Trim());
+                        sb.Clear();
+                    }
+                }
+                else if (!char.IsWhiteSpace(c))
+                {
+                    sb.Append(c);
+                }
+            }
+        }
+
+        if (sb.Length > 0)
+        {
+            args.Add(sb.ToString().Trim());
+        }
+
+        return args;
     }
 
     public static int smethod_86()
@@ -2154,20 +2530,8 @@ public class Commom
     {
         try
         {
-            DeleteFolder(text2 + "\\Default\\Cache");
-            DeleteFolder(text2 + "\\Default\\Code Cache");
-            DeleteFolder(text2 + "\\Default\\GPUCache");
-            DeleteFolder(text2 + "\\Default\\Service Worker\\CacheStorage");
-            DeleteFolder(text2 + "\\Default\\Service Worker\\ScriptCache");
-            DeleteFolder(text2 + "\\Default\\Crashpad");
-            DeleteFolder(text2 + "\\Default\\Media Cache");
-            DeleteFolder(text2 + "\\Default\\optimization_guide_prediction_model_downloads");
-            DeleteFolder(text2 + "\\OptimizationGuidePredictionModels");
-            DeleteFolder(text2 + "\\Crashpad");
-            DeleteFolder(text2 + "\\GrShaderCache");
-            DeleteFolder(text2 + "\\ShaderCache");
-            DeleteFolder(text2 + "\\SwReporter");
-            DeleteFolder(text2 + "\\pnacl");
+            if (string.IsNullOrWhiteSpace(text2) || !Directory.Exists(text2)) return;
+            ProfileCachePruner.SafePruneProfile(text2);
         }
         catch
         {

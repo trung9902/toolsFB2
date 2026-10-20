@@ -20005,10 +20005,17 @@ public partial class fMain : Form
 				string text4 = text3;
 				if (text4 == "[style*=\"min-height\"] [data-visualcompletion=\"ignore-dynamic\"]")
 				{
-					if (flag && Commom.smethod_51(f5A84D) && !chrome_0.D7A424AE("[aria-label=\"Like\"][aria-pressed=\"true\"]"))
+					if (flag && Commom.smethod_51(f5A84D) && !chrome_0.D7A424AE("[aria-label=\"Like\"][aria-pressed=\"true\"]") && !chrome_0.D7A424AE("[aria-label=\"Thích\"][aria-pressed=\"true\"]"))
 					{
 						method_130(int_3, string_2 + " Like...");
-						chrome_0.method_18("[aria-label=\"Like\"]");
+						if (chrome_0.D7A424AE("[aria-label=\"Like\"]"))
+						{
+							chrome_0.method_18("[aria-label=\"Like\"]");
+						}
+						else if (chrome_0.D7A424AE("[aria-label=\"Thích\"]"))
+						{
+							chrome_0.method_18("[aria-label=\"Thích\"]");
+						}
 					}
 					if (flag4 || flag3)
 					{
@@ -20092,11 +20099,28 @@ public partial class fMain : Form
 					{
 						method_130(int_3, string_1 + Language.GetValue("Đang") + $" {string_2} ({num3 + 1}) ...");
 					}
-					if (!chrome_0.D7A424AE("[aria-label=\"Next Card\"] [viewBox]"))
+					bool nextFound = false;
+					string[] nextReelSelectors = new string[] {
+						"[aria-label=\"Next Card\"]",
+						"[aria-label=\"Next Card\"] [viewBox]",
+						"[aria-label=\"Thẻ tiếp theo\"]",
+						"[aria-label=\"Next video\"]",
+						"[aria-label=\"Video tiếp theo\"]",
+						"[aria-label=\"Next\"]"
+					};
+					foreach (var sel in nextReelSelectors)
 					{
-						break;
+						if (chrome_0.D7A424AE(sel))
+						{
+							chrome_0.method_18(sel);
+							nextFound = true;
+							break;
+						}
 					}
-					chrome_0.method_18("[aria-label=\"Next Card\"] [viewBox]");
+					if (!nextFound)
+					{
+						chrome_0.method_14("window.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', code: 'ArrowDown', keyCode: 40, which: 40, bubbles: true }));");
+					}
 				}
 				chrome_0.F8091028(2.0);
 			}

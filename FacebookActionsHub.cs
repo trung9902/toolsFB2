@@ -1398,9 +1398,21 @@ public static class FacebookActionsHub
             var articles = driver.FindElements(By.CssSelector("div[role='article']"));
             if (articles != null && articles.Count > 0)
             {
-                if (indexPost >= 0 && indexPost < articles.Count)
-                    return articles[indexPost];
-                return articles.Last();
+                var valid = articles.Where(e => {
+                    try { return e.Displayed && e.Size.Height > 100; } catch { return false; }
+                }).ToList();
+                if (valid.Count > 0)
+                {
+                    int target = (indexPost > 0) ? (indexPost - 1) : 0;
+                    if (target >= valid.Count) target = valid.Count - 1;
+                    var chosen = valid[target];
+                    try
+                    {
+                        ((IJavaScriptExecutor)driver).ExecuteScript("arguments[0].scrollIntoView({ behavior: 'smooth', block: 'center' });", chosen);
+                    }
+                    catch { }
+                    return chosen;
+                }
             }
 
             var feedUnits = driver.FindElements(By.CssSelector("div[role='feed'] > div, div[data-pagelet*='FeedUnit']"));
@@ -1411,9 +1423,15 @@ public static class FacebookActionsHub
                 }).ToList();
                 if (valid.Count > 0)
                 {
-                    if (indexPost >= 0 && indexPost < valid.Count)
-                        return valid[indexPost];
-                    return valid.Last();
+                    int target = (indexPost > 0) ? (indexPost - 1) : 0;
+                    if (target >= valid.Count) target = valid.Count - 1;
+                    var chosen = valid[target];
+                    try
+                    {
+                        ((IJavaScriptExecutor)driver).ExecuteScript("arguments[0].scrollIntoView({ behavior: 'smooth', block: 'center' });", chosen);
+                    }
+                    catch { }
+                    return chosen;
                 }
             }
         }

@@ -16667,14 +16667,16 @@ public partial class fMain : Form
 
 	public int B8B090B3(int int_3, string string_1, Chrome chrome_0, GClass4 gclass4_0, string E105C011 = "")
 	{
-		string text = "https://mobile.facebook.com/home.php";
+		int typeBrowserLogin = C5034B95.smethod_0("configInteractGeneral").method_2("typeBrowserLogin");
+		string text = (typeBrowserLogin == 0) ? "https://m.facebook.com/" : ((typeBrowserLogin == 2) ? "https://mbasic.facebook.com/" : "https://www.facebook.com/");
 		gclass4_0.method_4("link", text);
 		return C1A9CA02(int_3, string_1, chrome_0, gclass4_0, E105C011);
 	}
 
 	public int method_92(int int_3, string string_1, Chrome chrome_0, GClass4 gclass4_0, string DA1D4496 = "")
 	{
-		string text = "https://mobile.facebook.com/profile.php";
+		int typeBrowserLogin = C5034B95.smethod_0("configInteractGeneral").method_2("typeBrowserLogin");
+		string text = (typeBrowserLogin == 0) ? "https://m.facebook.com/me" : ((typeBrowserLogin == 2) ? "https://mbasic.facebook.com/me" : "https://www.facebook.com/me");
 		gclass4_0.method_4("link", text);
 		return C1A9CA02(int_3, string_1, chrome_0, gclass4_0, DA1D4496);
 	}
@@ -16773,76 +16775,127 @@ public partial class fMain : Form
 				}
 				int num9 = chrome_0.method_61();
 				if (num9 == 1)
-				{
-					if (!flag)
 					{
-						flag = true;
-						chrome_0.method_53();
-						if (chrome_0.method_49() == 1)
+						if (!flag)
 						{
-							continue;
-						}
-					}
-					chrome_0.method_60();
-					chrome_0.method_32(300, 0);
-				}
-				if ((num2 == 0 && num3 == 0) || (num2 == 1 && num4 == 0))
-				{
-					break;
-				}
-				string text3 = "";
-				switch (num9)
-				{
-				case 1:
-					text3 = ((!flag8) ? chrome_0.method_15(4.0, new List<string> { "//div[@role='feed']//div[@role='article']", "//div[@role='main']//video/ancestor::div[@role='article']", "//video/ancestor::div[contains(@class,'x1yztbdb')]", "//*[@aria-posinset]", "//*[@role=\"complementary\"]", "//*[@id=\"watch_feed\"]/div/div[last()]/div[last()]/div/div/div" }) : "//*[@role=\"feed\"]//*[@role=\"article\"][.//span[@style=\"display: flex;\"]]");
-					break;
-				case 2:
-					text3 = chrome_0.method_15(3.0, new List<string> { "//*[contains(@data-store, \"linkdata\")]", "//*[@id=\"MPhotoLowerContent\"]", "//*[@data-module-role=\"TOP_PUBLIC_POSTS\"]//*[@data-module-result-type=\"story\"]/div", "//*[contains(@data-sigil,\"feed-ufi-metadata\")]" });
-					break;
-				case 3:
-					text3 = chrome_0.method_15(3.0, new List<string> { "//*[@id=\"BrowseResultsContainer\"]//article" });
-					break;
-				}
-				if (text3 == "")
-				{
-					break;
-				}
-				List<string> list3 = new List<string>();
-				int num10 = 0;
-				int num11 = 10;
-				int tickCount = Environment.TickCount;
-				for (int i = 1; i <= num3 + num7 && !Base.smethod_5() && chrome_0.method_125() == 0; i++)
-				{
-					string text4 = $"({text3})[{i}]";
-					if (num9 == 3 && text.Contains("/search/posts"))
-					{
-						text4 = "(" + text3 + ")[1]";
-					}
-					if (!chrome_0.D7A424AE(text4))
-					{
-						bool flag12 = false;
-						if (flag8 && i > 1)
-						{
-							for (int j = 0; j < 3; j++)
+							flag = true;
+							try { chrome_0.ChromeDriver_0.Manage().Window.Maximize(); } catch { }
+							if (chrome_0.method_49() == 1)
 							{
-								chrome_0.method_8(10000);
-								if (chrome_0.D7A424AE(text4, 10.0))
+								continue;
+							}
+						}
+						chrome_0.method_60();
+						}
+						if (num9 == 2)
+						{
+						if (!flag)
+						{
+							flag = true;
+							if (chrome_0.method_49() == 1)
+							{
+								continue;
+							}
+						}
+						}
+						if ((num2 == 0 && num3 == 0) || (num2 == 1 && num4 == 0))
+						{
+						break;
+						}
+						string text3 = "";
+						for (int retryFeed = 0; retryFeed < 3; retryFeed++)
+						{
+						switch (num9)
+						{
+						case 1:
+							text3 = ((!flag8) ? chrome_0.method_15(3.0, new List<string>
+							{
+								"//div[@role='feed']//div[@role='article']",
+								"//div[@role='main']//div[@role='article']",
+								"//div[@role='article']",
+								"//div[contains(@data-pagelet, 'FeedUnit')]",
+								"//div[@role='feed']/div",
+								"//div[@role='main']//video/ancestor::div[@role='article']",
+								"//video/ancestor::div[contains(@class,'x1yztbdb')]"
+							}) : "//*[@role=\"feed\"]//*[@role=\"article\"][.//span[@style=\"display: flex;\"]]");
+							break;
+						case 2:
+							text3 = chrome_0.method_15(3.0, new List<string>
+							{
+								"//div[@role='article']",
+								"//article",
+								"//*[contains(@data-store, \"linkdata\")]",
+								"//*[@data-module-role=\"TOP_PUBLIC_POSTS\"]//*[@data-module-result-type=\"story\"]/div",
+								"//*[contains(@data-sigil,\"feed-ufi-metadata\")]"
+							});
+							break;
+						case 3:
+							text3 = chrome_0.method_15(3.0, new List<string>
+							{
+								"//*[@id=\"BrowseResultsContainer\"]//article",
+								"//article"
+							});
+							break;
+						}
+						if (!string.IsNullOrEmpty(text3))
+						{
+							break;
+						}
+						try
+						{
+							HumanScroll.ScrollNewsfeed(chrome_0, 600);
+						}
+						catch
+						{
+							chrome_0.method_8(600);
+						}
+						chrome_0.F8091028(1.5);
+						}
+						if (string.IsNullOrEmpty(text3))
+						{
+						text3 = (num9 == 1) ? "//div[@role='article']" : "//article";
+						}
+						List<string> list3 = new List<string>();
+						int num10 = 0;
+						int num11 = 10;
+						int tickCount = Environment.TickCount;
+						for (int i = 1; i <= num3 + num7 && !Base.smethod_5() && chrome_0.method_125() == 0; i++)
+						{
+						string text4 = $"({text3})[{i}]";
+						if (num9 == 3 && text.Contains("/search/posts"))
+						{
+							text4 = "(" + text3 + ")[1]";
+						}
+						if (!chrome_0.D7A424AE(text4))
+						{
+							bool flag12 = false;
+							for (int scrollRetry = 0; scrollRetry < 3; scrollRetry++)
+							{
+								try
+								{
+									HumanScroll.ScrollNewsfeed(chrome_0, Commom.BF833227(450, 750));
+								}
+								catch
+								{
+									chrome_0.method_8(600);
+								}
+								chrome_0.F8091028(1.0);
+								if (chrome_0.D7A424AE(text4, 2.0))
 								{
 									flag12 = true;
 									break;
 								}
 							}
+							if (!flag12 && chrome_0.D7A424AE(text3))
+							{
+								text4 = $"({text3})[last()]";
+								flag12 = true;
+							}
+							if (!flag12)
+							{
+								break;
+							}
 						}
-						else
-						{
-							chrome_0.method_8(10000);
-							flag12 = chrome_0.D7A424AE(text4, 10.0);
-						}
-						if (!flag12)
-						{
-							break;
-						}
-					}
 					if (flag6)
 					{
 						if (chrome_0.int_3 == -1)
@@ -17063,7 +17116,19 @@ public partial class fMain : Form
 										chrome_0.method_33(text4 + "//*[@data-ad-rendering-role=\"story_message\"]//div[@role=\"button\" and contains(translate(descendant::text(), 'ABCDEFGHIJKLMNOPQRSTUVWXYZ', 'abcdefghijklmnopqrstuvwxyz'), 'see more')]", 20);
 									}
 									string text13 = chrome_0.method_6(text4 + "//*[@data-ad-rendering-role=\"story_message\"]");
-									if (text13 != "")
+									if (string.IsNullOrEmpty(text13))
+									{
+										text13 = chrome_0.method_6(text4 + "//div[contains(@class, 'xdj266r')]");
+									}
+									if (string.IsNullOrEmpty(text13))
+									{
+										text13 = chrome_0.method_6(text4 + "//div[@dir='auto']");
+									}
+									if (string.IsNullOrEmpty(text13))
+									{
+										text13 = chrome_0.method_6(text4 + "//p");
+									}
+									if (!string.IsNullOrEmpty(text13))
 									{
 										text12 = Commom.smethod_93(B02F271D.BDB80B23("cbbPrompt"), text13, gClass2.BDB80B23("image"));
 									}
@@ -17123,6 +17188,14 @@ public partial class fMain : Form
 						num10 = 0;
 						num++;
 						chrome_0.method_60();
+						try
+						{
+							HumanScroll.ScrollNewsfeed(chrome_0, Commom.BF833227(450, 750));
+						}
+						catch
+						{
+							chrome_0.method_8(550);
+						}
 						if (num >= num3)
 						{
 							break;

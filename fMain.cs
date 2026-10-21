@@ -735,6 +735,7 @@ public partial class fMain : Form
 		ctmsTinhNangKhac.Visible = Base.bool_0;
         AddProfileSessionMenu();
         SetupAvatarFeatures();
+        SetupUpdaterMenu();
 		try
 		{
 			typeof(DataGridView).InvokeMember("DoubleBuffered",

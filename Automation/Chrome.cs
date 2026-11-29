@@ -930,7 +930,7 @@ public class Chrome
 				}
 				if (!string.IsNullOrEmpty(String_1.Trim()))
 				{
-					if (!PreserveSession && C5034B95.smethod_0("configInteractGeneral").method_3("ckbXoaProfile"))
+					if (!PreserveSession && !ProfileSession.Enabled && C5034B95.smethod_0("configInteractGeneral").method_3("ckbXoaProfile"))
 					{
 						Commom.DeleteFolder(String_1);
 					}
@@ -941,6 +941,7 @@ public class Chrome
 							ZipFile.ExtractToDirectory(String_4, String_1);
 						}
 						chromeOptions.BinaryLocation = String_1 + "\\App\\Chrome-bin\\chrome.exe";
+						ProfileCachePruner.SafePruneProfile(String_1 + "\\Data\\profile");
 						chromeOptions.AddArgument("--user-data-dir=" + String_1 + "\\Data\\profile");
 					}
 					else
@@ -948,6 +949,7 @@ public class Chrome
 						try
 						{
 							Directory.CreateDirectory(String_1);
+							ProfileCachePruner.SafePruneProfile(String_1);
                             chromeOptions.AddArgument("--user-data-dir=" + Path.GetFullPath(String_1));
 						}
 						catch (Exception)
@@ -1002,10 +1004,14 @@ public class Chrome
 					"--no-first-run",
 					"--lang=en_US",
 					"--hide-crash-restore-bubble",
-					"--no-sandbox",
-					"--ignore-certificate-errors",
+					"--disable-gpu",
+					"--disable-software-rasterizer",
+					"--disable-accelerated-2d-canvas",
+					"--disable-gpu-compositing",
+					"--enable-low-end-device-mode",
+					"--process-per-site",
 					"--disable-blink-features=BlockCredentialedSubresources",
-					"--js-flags=--max-old-space-size=512",
+					"--js-flags=--max-old-space-size=256",
 					"--renderer-process-limit=2",
 					"--disable-features=CalculateNativeWinOcclusion,Translate,OptimizationHints,MediaRouter",
 					"--disable-component-update",
@@ -1349,6 +1355,8 @@ public class Chrome
 				"try { Object.defineProperty(navigator, 'languages', { get: () => ['en-US', 'en', 'vi-VN', 'vi'], configurable: true }); } catch(e){} " +
 				"try { const origQuery = window.navigator.permissions.query; if (origQuery) { const fakeQuery = function(parameters) { return (parameters && parameters.name === 'notifications') ? Promise.resolve({ state: Notification.permission, onchange: null }) : origQuery.apply(this, arguments); }; window.navigator.permissions.query = makeNative(fakeQuery, 'query'); } } catch(e){} " +
 				"try { if (window.RTCPeerConnection) { const OrigRTC = window.RTCPeerConnection; const PatchedRTC = function(config, constraints) { if (config && config.iceServers) { config.iceTransportPolicy = 'relay'; } const pc = new OrigRTC(config, constraints); const origAddIceCandidate = pc.addIceCandidate; pc.addIceCandidate = function(candidate) { if (!candidate || !candidate.candidate) return Promise.resolve(); if (candidate.candidate.includes('typ host') || candidate.candidate.includes('typ srflx')) { return Promise.resolve(); } return origAddIceCandidate.apply(this, arguments); }; return pc; }; PatchedRTC.prototype = OrigRTC.prototype; window.RTCPeerConnection = makeNative(PatchedRTC, 'RTCPeerConnection'); } } catch(e){} " +
+				"try { if (window.CanvasRenderingContext2D) { const origGetImageData = CanvasRenderingContext2D.prototype.getImageData; CanvasRenderingContext2D.prototype.getImageData = function(x, y, w, h) { const res = origGetImageData.apply(this, arguments); if (res && res.data && res.data.length > 3) { res.data[0] = (res.data[0] ^ 1); } return res; }; } } catch(e){} " +
+				"try { if (navigator.userAgentData) { Object.defineProperty(navigator, 'userAgentData', { get: () => ({ brands: [{ brand: 'Not(A:Brand', version: '24' }, { brand: 'Chromium', version: '131' }, { brand: 'Google Chrome', version: '131' }], mobile: false, platform: 'Windows', getHighEntropyValues: (hints) => Promise.resolve({ brands: [{ brand: 'Not(A:Brand', version: '24' }, { brand: 'Chromium', version: '131' }, { brand: 'Google Chrome', version: '131' }], mobile: false, platform: 'Windows', platformVersion: '15.0.0', architecture: 'x86', bitness: '64', model: '' }) }), configurable: true }); } } catch(e){} " +
 				"})();";
 
 			JObject payload = new JObject

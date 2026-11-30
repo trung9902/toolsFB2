@@ -62,8 +62,8 @@ Dự án được tác giả tối ưu hóa chỉ bao gồm mã nguồn sạch (
 
 1. **Clone repository về máy**:
    ```bash
-   git clone https://github.com/vanducdev/LushCare.git
-   cd LushCare
+   git clone https://github.com/trung9902/toolsFB2.git
+   cd toolsFB2
    ```
 
 2. **Mở dự án**:

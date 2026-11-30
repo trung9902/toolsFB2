@@ -10026,6 +10026,36 @@ public class Chrome
 											if (otpCode != "")
 											{
 												num6++;
+												method_14(@"
+													((code) => {
+														try {
+															var selectors = ['input[name=""approvals_code""]', 'input[id=""approvals_code""]', 'input[autocomplete=""one-time-code""]', 'input[data-bloks-name=""bk.components.TextInput""]', 'input[type=""text""][maxlength=""6""]', 'input[type=""number""][maxlength=""6""]', 'input[maxlength=""6""]', 'input[inputmode=""numeric""]', 'input[name=""code""]', 'input[placeholder*=""code"" i]', 'input[placeholder*=""mã"" i]'];
+														for (var s of selectors) {
+															var el = document.querySelector(s);
+															if (el && el.offsetParent !== null) {
+																el.focus();
+																var nativeSetter = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value').set;
+																nativeSetter.call(el, code);
+																el.dispatchEvent(new Event('input', { bubbles: true }));
+																el.dispatchEvent(new Event('change', { bubbles: true }));
+																return true;
+															}
+														}
+														var splits = document.querySelectorAll('input[maxlength=""1""], input[data-index]');
+														if (splits.length >= 6 && code.length === 6) {
+															for (var k = 0; k < 6; k++) {
+																splits[k].focus();
+																var nativeSetter = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value').set;
+																nativeSetter.call(splits[k], code[k]);
+																splits[k].dispatchEvent(new Event('input', { bubbles: true }));
+																splits[k].dispatchEvent(new Event('change', { bubbles: true }));
+															}
+															return true;
+														}
+													} catch(e) {}
+													return false;
+												})('" + otpCode + @"')
+										");
 												method_29(otpSelector);
 												method_22(otpSelector, otpCode);
 												F8091028(1.0);

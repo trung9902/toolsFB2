@@ -161,13 +161,15 @@ internal sealed class FacebookLoginAutofill
 
             // Find 2FA OTP input field
             var otpInput = driver.FindElements(By.CssSelector(
-                "input[name='approvals_code'],input[id='approvals_code'],input[autocomplete='one-time-code'],input[inputmode='numeric'],input[name='code'],input[placeholder*='code'],input[placeholder*='mã'],input[aria-label*='code'],input[aria-label*='mã']"))
+                "input[name='approvals_code'],input[id='approvals_code'],input[autocomplete='one-time-code'],input[data-bloks-name='bk.components.TextInput'],input[inputmode='numeric'],input[maxlength='6'],input[name='code'],input[placeholder*='code' i],input[placeholder*='mã' i],input[aria-label*='code' i],input[aria-label*='mã' i]"))
                 .FirstOrDefault(e => e.Displayed && e.Enabled);
 
-            if (otpInput != null)
+            var splitInputs = driver.FindElements(By.CssSelector("input[maxlength='1'], input[data-index]")).Where(e => e.Displayed && e.Enabled).ToList();
+
+            if (otpInput != null || (splitInputs != null && splitInputs.Count >= 6))
             {
-                // Only fill once every 12 seconds to avoid spamming if OTP is still being processed
-                if ((DateTime.Now - lastOtpTime).TotalSeconds < 12 && !string.IsNullOrEmpty(lastFilledOtp))
+                // Only fill once every 10 seconds to avoid spamming if OTP is still being processed
+                if ((DateTime.Now - lastOtpTime).TotalSeconds < 10 && !string.IsNullOrEmpty(lastFilledOtp))
                 {
                     return $"Đã gửi mã 2FA ({lastFilledOtp}); đang chờ Facebook xử lý...";
                 }
@@ -178,8 +180,59 @@ internal sealed class FacebookLoginAutofill
                     return "Không thể tạo mã OTP từ khóa 2FA. Kiểm tra lại chuỗi bí mật 2FA của tài khoản.";
                 }
 
-                otpInput.Clear();
-                otpInput.SendKeys(otp);
+                var jsExecutor = driver as IJavaScriptExecutor;
+                if (jsExecutor != null)
+                {
+                    string fillScript = @"
+                        (function(code) {
+                            try {
+                                var selectors = [
+                                    'input[name=""approvals_code""]',
+                                    'input[id=""approvals_code""]',
+                                    'input[autocomplete=""one-time-code""]',
+                                    'input[data-bloks-name=""bk.components.TextInput""]',
+                                    'input[type=""text""][maxlength=""6""]',
+                                    'input[type=""number""][maxlength=""6""]',
+                                    'input[maxlength=""6""]',
+                                    'input[inputmode=""numeric""]',
+                                    'input[name=""code""]',
+                                    'input[placeholder*=""code"" i]',
+                                    'input[placeholder*=""mã"" i]'
+                                ];
+                                for (var s of selectors) {
+                                    var el = document.querySelector(s);
+                                    if (el && el.offsetParent !== null) {
+                                        el.focus();
+                                        var nativeInputValueSetter = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value').set;
+                                        nativeInputValueSetter.call(el, code);
+                                        el.dispatchEvent(new Event('input', { bubbles: true }));
+                                        el.dispatchEvent(new Event('change', { bubbles: true }));
+                                        return 'single';
+                                    }
+                                }
+                                var splits = document.querySelectorAll('input[maxlength=""1""], input[data-index]');
+                                if (splits.length >= 6 && code.length === 6) {
+                                    for (var k = 0; k < 6; k++) {
+                                        splits[k].focus();
+                                        var nativeSetter = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value').set;
+                                        nativeSetter.call(splits[k], code[k]);
+                                        splits[k].dispatchEvent(new Event('input', { bubbles: true }));
+                                        splits[k].dispatchEvent(new Event('change', { bubbles: true }));
+                                    }
+                                    return 'split';
+                                }
+                            } catch(e) {}
+                            return 'fallback';
+                        })(arguments[0]);
+                    ";
+                    jsExecutor.ExecuteScript(fillScript, otp);
+                }
+
+                if (otpInput != null)
+                {
+                    otpInput.Clear();
+                    otpInput.SendKeys(otp);
+                }
                 lastFilledOtp = otp;
                 lastOtpTime = DateTime.Now;
                 TwoFaAttempted = true;

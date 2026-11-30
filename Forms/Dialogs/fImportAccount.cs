@@ -911,23 +911,142 @@ public class fImportAccount : Form
 		}
 	}
 
+	private string DetectFieldType(string val, int index, int totalParts, List<string> detected)
+	{
+		if (string.IsNullOrWhiteSpace(val)) return "";
+		val = val.Trim();
+
+		if (val.Contains("c_user=") || val.Contains("xs=") || val.Contains("datr=") || val.Contains("sb=") || val.Contains("fr="))
+		{
+			return "Cookie";
+		}
+
+		if (val.StartsWith("EAAB") || val.StartsWith("EAAA") || val.StartsWith("EAA") || (val.Length >= 80 && !val.Contains(" ") && !val.Contains(";")))
+		{
+			return "Token";
+		}
+
+		if (val.StartsWith("Mozilla/") || val.Contains("AppleWebKit") || val.Contains("Chrome/"))
+		{
+			return "Useragent";
+		}
+
+		if (System.Text.RegularExpressions.Regex.IsMatch(val, @"^\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}:\d+") || val.StartsWith("http://") || val.StartsWith("socks5://") || System.Text.RegularExpressions.Regex.IsMatch(val, @"^[^:|]+:\d+:[^:|]+:[^:|]+$"))
+		{
+			return "Proxy";
+		}
+
+		string clean2FA = val.Replace(" ", "").Trim().ToUpper();
+		if (System.Text.RegularExpressions.Regex.IsMatch(clean2FA, "^[A-Z2-7]{16,32}$"))
+		{
+			return "2FA";
+		}
+
+		if (val.Contains("@") && val.Contains(".") && !val.Contains(" ") && !val.Contains(";"))
+		{
+			if (detected.Contains("Email"))
+			{
+				return "Mail khôi phục";
+			}
+			return "Email";
+		}
+
+		if (System.Text.RegularExpressions.Regex.IsMatch(val, @"^\d{1,2}[/-]\d{1,2}[/-]\d{4}$"))
+		{
+			return "Birthday";
+		}
+
+		if (System.Text.RegularExpressions.Regex.IsMatch(val, @"^\d{6,20}$"))
+		{
+			if (!detected.Contains("Uid") && (index == 0 || index == 1))
+			{
+				return "Uid";
+			}
+		}
+
+		if (index > 0 && detected.Count >= index && detected[index - 1] == "Email" && !detected.Contains("Pass Email"))
+		{
+			return "Pass Email";
+		}
+
+		if (!detected.Contains("Pass"))
+		{
+			if (index == 1 || (index == 0 && totalParts > 1))
+			{
+				return "Pass";
+			}
+		}
+
+		if (!detected.Contains("Pass") && index <= 2)
+		{
+			return "Pass";
+		}
+
+		return "";
+	}
+
 	private void method_3(List<string> list_3)
 	{
-		string item = string.Join("|", list_3);
-		if (list_2.Contains(item))
+		if (list_3 == null || list_3.Count == 0) return;
+
+		List<string> detected = new List<string>();
+		for (int i = 0; i < list_3.Count; i++)
 		{
-			F599E0BB.Text = item;
-			return;
+			string fType = DetectFieldType(list_3[i], i, list_3.Count, detected);
+			detected.Add(fType);
 		}
+
+		string detectedString = string.Join("|", detected);
+
+		for (int k = 0; k < list_2.Count; k++)
+		{
+			if (list_2[k].Equals(detectedString, StringComparison.OrdinalIgnoreCase))
+			{
+				F599E0BB.SelectedIndex = k;
+				return;
+			}
+		}
+
+		if (detected.Count == 3 && detected[0] == "Uid" && detected[1] == "Pass" && detected[2] == "2FA")
+		{
+			int idx = F599E0BB.FindStringExact("Uid|Pass|2FA");
+			if (idx >= 0) { F599E0BB.SelectedIndex = idx; return; }
+		}
+		if (detected.Count == 2 && detected[0] == "Uid" && detected[1] == "Pass")
+		{
+			int idx = F599E0BB.FindStringExact("Uid|Pass");
+			if (idx >= 0) { F599E0BB.SelectedIndex = idx; return; }
+		}
+		if (detected.Count == 1 && detected[0] == "Cookie")
+		{
+			int idx = F599E0BB.FindStringExact("Cookie");
+			if (idx >= 0) { F599E0BB.SelectedIndex = idx; return; }
+		}
+
 		F599E0BB.SelectedIndex = F599E0BB.Items.Count - 1;
-		int num = ((list_3.Count < list_0.Count) ? list_3.Count : list_0.Count);
+		int num = ((detected.Count < list_0.Count) ? detected.Count : list_0.Count);
 		for (int i = 0; i < num; i++)
 		{
-			list_0[i].Text = list_3[i];
+			if (!string.IsNullOrEmpty(detected[i]))
+			{
+				int foundIdx = list_0[i].FindStringExact(detected[i]);
+				if (foundIdx >= 0)
+				{
+					list_0[i].SelectedIndex = foundIdx;
+				}
+				else
+				{
+					list_0[i].Text = detected[i];
+				}
+			}
+			else
+			{
+				list_0[i].SelectedIndex = -1;
+			}
 		}
 		for (int j = num; j < list_0.Count; j++)
 		{
-			list_0[j].Text = "";
+			list_0[j].SelectedIndex = -1;
 		}
 	}
 

@@ -50,4 +50,9 @@
     <Reference Include="Microsoft.CSharp" />
     <Reference Include="System.Data.DataSetExtensions" />
   </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Update="**\*.resx">
+      <LogicalName>%(Filename).resources</LogicalName>
+    </EmbeddedResource>
+  </ItemGroup>
 </Project>

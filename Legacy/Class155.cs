@@ -22,7 +22,17 @@ internal class Class155
 		{
 			if (resourceManager_0 == null)
 			{
-				ResourceManager resourceManager = (resourceManager_0 = new ResourceManager("Class155", typeof(Class155).Assembly));
+				string resName = "Legacy.Class155";
+				var names = typeof(Class155).Assembly.GetManifestResourceNames();
+				foreach (var n in names)
+				{
+					if (n.EndsWith("Class155.resources"))
+					{
+						resName = n.Substring(0, n.Length - ".resources".Length);
+						break;
+					}
+				}
+				resourceManager_0 = new ResourceManager(resName, typeof(Class155).Assembly);
 			}
 			return resourceManager_0;
 		}

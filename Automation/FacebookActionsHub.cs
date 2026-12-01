@@ -158,65 +158,81 @@ public static class FacebookActionsHub
                 return ResultJson(false, "Could not find Like/Reaction button in post index " + indexPost);
             }
 
-            if (reaction.Equals("Like", StringComparison.OrdinalIgnoreCase))
+            if (PerformReaction(driver, likeBtn, reaction))
             {
-                bool clicked = SafeClick(driver, likeBtn);
-                Sleep(1.0);
-                if (clicked) return ResultJson(true);
-                return ResultJson(false, "Failed to click Like button");
-            }
-
-            // Emotion other than Like: hover for 1.2 - 1.5s to display reaction dock
-            SafeHover(driver, likeBtn, 1.3);
-
-            // Wait and find target reaction button
-            IWebElement reactionEl = null;
-            for (int retry = 0; retry < 5; retry++)
-            {
-                reactionEl = FindReactionElementInDock(driver, reaction);
-                if (reactionEl != null) break;
-                Sleep(0.3);
-            }
-
-            // Fallback JS hover and search if dock did not appear
-            if (reactionEl == null)
-            {
-                try
-                {
-                    ((IJavaScriptExecutor)driver).ExecuteScript(@"
-                        var b = arguments[0];
-                        if (b) {
-                            var rect = b.getBoundingClientRect();
-                            var cx = rect.left + rect.width / 2;
-                            var cy = rect.top + rect.height / 2;
-                            var opts = { bubbles: true, cancelable: true, view: window, clientX: cx, clientY: cy };
-                            b.dispatchEvent(new MouseEvent('mouseenter', opts));
-                            b.dispatchEvent(new MouseEvent('mouseover', opts));
-                            b.dispatchEvent(new PointerEvent('pointerover', opts));
-                        }
-                    ", likeBtn);
-                    Sleep(0.8);
-                    reactionEl = FindReactionElementInDock(driver, reaction);
-                }
-                catch { }
-            }
-
-            if (reactionEl != null)
-            {
-                SafeClick(driver, reactionEl);
-                Sleep(1.0);
                 return ResultJson(true);
             }
-
-            // If dock element still not found, fallback to clicking Like button directly
-            SafeClick(driver, likeBtn);
-            Sleep(1.0);
-            return ResultJson(true);
+            return ResultJson(false, "Failed to click Like/Reaction button");
         }
         catch (Exception ex)
         {
             return ResultJson(false, "ReactionWWW error: " + ex.Message);
         }
+    }
+
+    /// <summary>
+    /// Performs Like or hover-to-select reaction (Love, Care, Haha, Wow, Sad, Angry) on a Like button.
+    /// </summary>
+    public static bool ReactToElement(IWebDriver driver, IWebElement likeBtn, string rawReaction)
+    {
+        if (driver == null || likeBtn == null) return false;
+        return PerformReaction(driver, likeBtn, NormalizeReaction(rawReaction));
+    }
+
+    private static bool PerformReaction(IWebDriver driver, IWebElement likeBtn, string reaction)
+    {
+        if (reaction.Equals("Like", StringComparison.OrdinalIgnoreCase))
+        {
+            bool clicked = SafeClick(driver, likeBtn);
+            Sleep(1.0);
+            return clicked;
+        }
+
+        // Emotion other than Like: hover for 1.2 - 1.5s to display reaction dock
+        SafeHover(driver, likeBtn, 1.3);
+
+        IWebElement reactionEl = null;
+        for (int retry = 0; retry < 5; retry++)
+        {
+            reactionEl = FindReactionElementInDock(driver, reaction);
+            if (reactionEl != null) break;
+            Sleep(0.3);
+        }
+
+        // Fallback JS hover and search if dock did not appear
+        if (reactionEl == null)
+        {
+            try
+            {
+                ((IJavaScriptExecutor)driver).ExecuteScript(@"
+                    var b = arguments[0];
+                    if (b) {
+                        var rect = b.getBoundingClientRect();
+                        var cx = rect.left + rect.width / 2;
+                        var cy = rect.top + rect.height / 2;
+                        var opts = { bubbles: true, cancelable: true, view: window, clientX: cx, clientY: cy };
+                        b.dispatchEvent(new MouseEvent('mouseenter', opts));
+                        b.dispatchEvent(new MouseEvent('mouseover', opts));
+                        b.dispatchEvent(new PointerEvent('pointerover', opts));
+                    }
+                ", likeBtn);
+                Sleep(0.8);
+                reactionEl = FindReactionElementInDock(driver, reaction);
+            }
+            catch { }
+        }
+
+        if (reactionEl != null)
+        {
+            bool ok = SafeClick(driver, reactionEl);
+            Sleep(1.0);
+            return ok;
+        }
+
+        // If dock element still not found, fallback to clicking Like button directly
+        bool fallbackOk = SafeClick(driver, likeBtn);
+        Sleep(1.0);
+        return fallbackOk;
     }
 
     /// <summary>

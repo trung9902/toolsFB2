@@ -15435,6 +15435,15 @@ public partial class fMain : Form
 			int delayTo = Math.Max(delayFrom, F804943F.method_2("nudDelayTo", 4));
 			bool doInteract = F804943F.method_3("ckbInteract");
 			int percentLike = F804943F.method_2("nudPercentLike", 100);
+			string rawTypeReaction = F804943F.BDB80B23("typeReaction", "Like");
+			List<string> reactionPool = rawTypeReaction.Split(new[] { '|' }, StringSplitOptions.RemoveEmptyEntries)
+				.Select(s => s.Trim())
+				.Where(s => !string.IsNullOrEmpty(s))
+				.ToList();
+			if (reactionPool.Count == 0)
+			{
+				reactionPool.Add("Like");
+			}
 
 			if ((optionsPost == 0 && targetCount <= 0) || (optionsPost == 1 && targetSeconds <= 0))
 			{
@@ -15516,23 +15525,41 @@ public partial class fMain : Form
 
 				if (doInteract && Commom.smethod_51(percentLike))
 				{
-					chrome_0.method_14(@"
-						var watchedVideos = document.querySelectorAll('video[data-lush-watched=""1""]');
-						if (watchedVideos.length === 0) return '';
-						var cur = watchedVideos[watchedVideos.length - 1];
-						for (var depth = 0; depth < 12 && cur; depth++) {
-							var btns = cur.querySelectorAll('[role=""button""][aria-label]');
-							for (var j = 0; j < btns.length; j++) {
-								var aria = (btns[j].getAttribute('aria-label') || '').toLowerCase().trim();
-								if (aria === 'like' || aria === 'thích') {
-									btns[j].click();
-									return 'liked';
+					try
+					{
+						string chosenReaction = reactionPool[Commom.BF833227(0, reactionPool.Count - 1)];
+						OpenQA.Selenium.IWebElement likeBtn = ((OpenQA.Selenium.IJavaScriptExecutor)chrome_0.ChromeDriver_0).ExecuteScript(@"
+							var watchedVideos = document.querySelectorAll('video[data-lush-watched=""1""]');
+							if (watchedVideos.length === 0) return null;
+							var cur = watchedVideos[watchedVideos.length - 1];
+							for (var depth = 0; depth < 16 && cur && cur.tagName !== 'BODY'; depth++) {
+								var btns = cur.querySelectorAll('[role=""button""]');
+								for (var j = 0; j < btns.length; j++) {
+									var b = btns[j];
+									var r = b.getBoundingClientRect();
+									if (r.width <= 0 || r.height <= 0) continue;
+									var pressed = (b.getAttribute('aria-pressed') || '').toLowerCase();
+									if (pressed === 'true') continue;
+									var aria = (b.getAttribute('aria-label') || '').toLowerCase().trim();
+									var txt = (b.innerText || '').toLowerCase().trim();
+									if (aria.indexOf('bỏ thích') !== -1 || aria.indexOf('unlike') !== -1 || aria.indexOf('remove') !== -1 || aria.indexOf('gỡ') !== -1 ||
+									    aria.indexOf('xem ai') !== -1 || aria.indexOf('see who') !== -1 || aria.indexOf('cảm xúc:') !== -1) continue;
+									if (aria === 'like' || aria === 'thích' || txt === 'like' || txt === 'thích' ||
+									    aria.indexOf('thích') === 0 || aria.indexOf('like') === 0 ||
+									    aria.indexOf('bày tỏ cảm xúc') !== -1 || aria.indexOf('react') === 0) {
+										return b;
+									}
 								}
+								cur = cur.parentElement;
 							}
-							cur = cur.parentElement;
+							return null;
+						") as OpenQA.Selenium.IWebElement;
+						if (likeBtn != null)
+						{
+							FacebookActionsHub.ReactToElement(chrome_0.ChromeDriver_0, likeBtn, chosenReaction);
 						}
-						return '';
-					");
+					}
+					catch { }
 				}
 
 				if (watched < targetCount)

@@ -164,6 +164,20 @@ internal sealed class FacebookLoginAutofill
                 "input[name='approvals_code'],input[id='approvals_code'],input[autocomplete='one-time-code'],input[data-bloks-name='bk.components.TextInput'],input[inputmode='numeric'],input[maxlength='6'],input[name='code'],input[placeholder*='code' i],input[placeholder*='mã' i],input[aria-label*='code' i],input[aria-label*='mã' i]"))
                 .FirstOrDefault(e => e.Displayed && e.Enabled);
 
+            // Fallback: facebook.com/two_step_verification/two_factor uses a floating-label "Code" input with no name/placeholder
+            if (otpInput == null)
+            {
+                otpInput = driver.FindElements(By.CssSelector("input"))
+                    .FirstOrDefault(e =>
+                    {
+                        if (!e.Displayed || !e.Enabled) return false;
+                        string t = (e.GetAttribute("type") ?? "text").ToLowerInvariant();
+                        if (t != "text" && t != "tel" && t != "number" && t != "") return false;
+                        string n = ((e.GetAttribute("name") ?? "") + (e.GetAttribute("id") ?? "")).ToLowerInvariant();
+                        return !(n.Contains("email") || n.Contains("pass") || n.Contains("search"));
+                    });
+            }
+
             var splitInputs = driver.FindElements(By.CssSelector("input[maxlength='1'], input[data-index]")).Where(e => e.Displayed && e.Enabled).ToList();
 
             if (otpInput != null || (splitInputs != null && splitInputs.Count >= 6))
@@ -242,6 +256,16 @@ internal sealed class FacebookLoginAutofill
                     "button[id='checkpointSubmitButton'],#checkpointSubmitButton button,button[name='submit[Continue]'],button[type='submit'],input[type='submit'],[role='button'][aria-label='Tiếp tục'],[role='button'][aria-label='Continue'],[role='button'][aria-label='Submit'],[role='button'][aria-label='Xác nhận']"))
                     .FirstOrDefault(e => e.Displayed && e.Enabled);
 
+                if (submit == null)
+                {
+                    submit = driver.FindElements(By.CssSelector("[role='button'],button"))
+                        .FirstOrDefault(e =>
+                        {
+                            if (!e.Displayed) return false;
+                            string tx = (e.Text ?? "").Trim().ToLowerInvariant();
+                            return tx == "continue" || tx == "tiếp tục" || tx == "submit" || tx == "xác nhận";
+                        });
+                }
                 if (submit != null)
                 {
                     submit.Click();
@@ -250,7 +274,7 @@ internal sealed class FacebookLoginAutofill
                 else
                 {
                     // Fallback: try pressing Enter in the OTP field
-                    otpInput.SendKeys(Keys.Enter);
+                    if (otpInput != null) otpInput.SendKeys(Keys.Enter);
                     return $"Đã tự động lấy mã 2FA ({otp}) và gửi phím Enter. Đang chờ Facebook...";
                 }
             }

@@ -195,7 +195,24 @@ internal sealed class FacebookLoginAutofill
                 }
 
                 var jsExecutor = driver as IJavaScriptExecutor;
-                if (jsExecutor != null)
+                if (otpInput != null)
+                {
+                    // Real click + focus so React registers the field, then type like a user
+                    try { jsExecutor?.ExecuteScript("arguments[0].scrollIntoView({block:'center'});", otpInput); } catch { }
+                    try { new OpenQA.Selenium.Interactions.Actions(driver).MoveToElement(otpInput).Click().Perform(); }
+                    catch { try { otpInput.Click(); } catch { } }
+                    try { jsExecutor?.ExecuteScript("arguments[0].focus();", otpInput); } catch { }
+                    System.Threading.Thread.Sleep(300);
+                    otpInput.SendKeys(Keys.Control + "a");
+                    otpInput.SendKeys(Keys.Delete);
+                    foreach (char ch in otp)
+                    {
+                        otpInput.SendKeys(ch.ToString());
+                        System.Threading.Thread.Sleep(60);
+                    }
+                    System.Threading.Thread.Sleep(400);
+                }
+                else if (jsExecutor != null)
                 {
                     string fillScript = @"
                         (function(code) {
@@ -242,11 +259,6 @@ internal sealed class FacebookLoginAutofill
                     jsExecutor.ExecuteScript(fillScript, otp);
                 }
 
-                if (otpInput != null)
-                {
-                    otpInput.Clear();
-                    otpInput.SendKeys(otp);
-                }
                 lastFilledOtp = otp;
                 lastOtpTime = DateTime.Now;
                 TwoFaAttempted = true;

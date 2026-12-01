@@ -15419,7 +15419,6 @@ public partial class fMain : Form
 	public int BEAC0B29(int CFAD1B05, string D39A8225, Chrome chrome_0, GClass4 F804943F, string ACA2BEBF = "")
 	{
 		int watched = 0;
-		bool maximized = false;
 		try
 		{
 			int optionsPost = F804943F.method_2("cbbOptionsPost");
@@ -15467,12 +15466,6 @@ public partial class fMain : Form
 				return 0;
 			}
 
-			try
-			{
-				chrome_0.ChromeDriver_0.Manage().Window.Maximize();
-				maximized = true;
-			}
-			catch { }
 			chrome_0.method_60();
 
 			int startTick = Environment.TickCount;
@@ -15574,10 +15567,6 @@ public partial class fMain : Form
 			}
 		}
 		catch { }
-		if (maximized)
-		{
-			chrome_0.method_54();
-		}
 		return watched;
 	}
 
@@ -15676,24 +15665,23 @@ public partial class fMain : Form
 
 	public int A51D2294(int int_3, string string_1, Chrome C3A67081, GClass4 AD3C1D98, string string_2 = "")
 	{
-		int int_4 = AD3C1D98.method_2("nudSoLuongFrom");
-		int f4960BA = AD3C1D98.method_2("nudSoLuongTo");
-		int int_5 = AD3C1D98.method_2("nudDelayFrom");
-		int int_6 = AD3C1D98.method_2("nudDelayTo");
+		int int_4 = AD3C1D98.method_2("nudSoLuongFrom", 1);
+		int f4960BA = AD3C1D98.method_2("nudSoLuongTo", 1);
+		int int_5 = AD3C1D98.method_2("nudDelayFrom", 2);
+		int int_6 = AD3C1D98.method_2("nudDelayTo", 4);
 		bool flag = AD3C1D98.method_3("ckbInteract");
-		string text = AD3C1D98.BDB80B23("typeReaction");
+		string text = AD3C1D98.BDB80B23("typeReaction", "Like");
 		bool flag2 = AD3C1D98.method_3("ckbComment");
 		List<string> list = AD3C1D98.method_1("txtComment");
 		int num = 0;
-		C3A67081.method_53();
 		try
 		{
-			int num2 = C3A67081.method_50(int_4, f4960BA);
+			int num2 = Math.Max(1, C3A67081.method_50(int_4, f4960BA));
 			int num3;
 			do
 			{
-				C3A67081.method_12("https://www.facebook.com/stories/?locale=en_US");
-				C3A67081.F8091028(2.0);
+				C3A67081.method_12("https://www.facebook.com/");
+				C3A67081.F8091028(2.5);
 				num3 = C3A67081.method_125();
 			}
 			while (num3 == 1);
@@ -15701,27 +15689,88 @@ public partial class fMain : Form
 			{
 				return -1;
 			}
-			int tickCount = Environment.TickCount;
-			int num4 = 60;
-			while (!Base.smethod_5() && Environment.TickCount - tickCount <= num4 * 1000 && !C3A67081.CD930D04())
-			{
-				if (!C3A67081.D7A424AE("[aria-label^=\"Next \"]"))
-				{
-					if (C3A67081.D7A424AE("[id][role]"))
-					{
-						C3A67081.method_18("[id][role]");
-						C3A67081.F8091028(2.0);
-						continue;
+
+			// Open first visible Story card from Home Stories tray (exclude Create Story)
+			string opened = C3A67081.method_14(@"
+				var links = Array.from(document.querySelectorAll('a[href*=""/stories/""]'));
+				for (var i = 0; i < links.length; i++) {
+					var a = links[i];
+					var href = a.getAttribute('href') || '';
+					if (href.indexOf('/stories/create') !== -1) continue;
+					var r = a.getBoundingClientRect();
+					if (r.width > 20 && r.height > 20) {
+						a.scrollIntoView({ block: 'center' });
+						a.click();
+						return '1';
 					}
-					break;
 				}
+				return '0';
+			");
+
+			if (opened != "1")
+			{
+				C3A67081.method_12("https://www.facebook.com/stories/");
+				C3A67081.F8091028(2.5);
+				opened = C3A67081.method_14(@"
+					var links = Array.from(document.querySelectorAll('a[href*=""/stories/""], [role=""link""][href*=""/stories/""]'));
+					for (var i = 0; i < links.length; i++) {
+						var a = links[i];
+						var href = a.getAttribute('href') || '';
+						if (href.indexOf('/stories/create') !== -1) continue;
+						var r = a.getBoundingClientRect();
+						if (r.width > 20 && r.height > 20) {
+							a.click();
+							return '1';
+						}
+					}
+					return '0';
+				");
+			}
+			else
+			{
+				C3A67081.F8091028(2.5);
+			}
+
+			if (opened != "1" && !C3A67081.GetURL().Contains("/stories/"))
+			{
+				return 0;
+			}
+
+			while (!Base.smethod_5() && !C3A67081.CD930D04() && num < num2)
+			{
 				method_130(int_3, string_1 + Language.GetValue("Đang") + $" {string_2} ({num + 1}/{num2})...");
-				C3A67081.F8091028(3.0);
-				C3A67081.method_18("[aria-label=\"Pause\"]");
-				if (flag && C3A67081.D7A424AE("[role=\"toolbar\"]"))
+				C3A67081.F8091028(2.0);
+				C3A67081.method_14(@"
+					var p = document.querySelector('[aria-label=""Pause""], [aria-label=""Tạm dừng""]');
+					if (p) p.click();
+				");
+				if (flag)
 				{
-					string text2 = text.Split('|').ToList().smethod_8();
-					C3A67081.method_18("[role=\"toolbar\"] [aria-label=\"" + text2 + "\"]");
+					string text2 = string.IsNullOrWhiteSpace(text) ? "Like" : text.Split('|').ToList().smethod_8();
+					((OpenQA.Selenium.IJavaScriptExecutor)C3A67081.ChromeDriver_0).ExecuteScript(@"
+						var target = (arguments[0] || 'like').toLowerCase().trim();
+						var map = {
+							'like': ['like', 'thích'],
+							'love': ['love', 'yêu thích', 'tim'],
+							'care': ['care', 'thương thương'],
+							'haha': ['haha'],
+							'wow': ['wow'],
+							'sad': ['sad', 'buồn'],
+							'angry': ['angry', 'phẫn nộ']
+						};
+						var candidates = map[target] || [target];
+						var btns = document.querySelectorAll('[role=""toolbar""] [aria-label], [role=""toolbar""] [role=""button""]');
+						for (var i = 0; i < btns.length; i++) {
+							var lbl = (btns[i].getAttribute('aria-label') || '').toLowerCase().trim();
+							for (var k = 0; k < candidates.length; k++) {
+								if (lbl === candidates[k] || lbl.indexOf(candidates[k]) === 0) {
+									btns[i].click();
+									return '1';
+								}
+							}
+						}
+						return '0';
+					", text2);
 					C3A67081.F8091028(1.0);
 				}
 				if (flag2 && C3A67081.D7A424AE("[role=\"textbox\"]") && list.Count > 0)
@@ -15738,17 +15787,36 @@ public partial class fMain : Form
 				method_131(int_3, string_1 + Language.GetValue("Đang") + $" {string_2} ({num}/{num2}), delay {{time}}s...", int_5, int_6);
 				if (num < num2)
 				{
-					C3A67081.method_18("[aria-label^=\"Next \"]");
-					tickCount = Environment.TickCount;
-					continue;
+					string nextClicked = C3A67081.method_14(@"
+						var selectors = [
+							'[aria-label^=""Next ""]',
+							'[aria-label*=""Next card""]',
+							'[aria-label*=""Next story""]',
+							'[aria-label*=""Thẻ tiếp theo""]',
+							'[aria-label*=""Tin tiếp theo""]',
+							'[aria-label*=""Tiếp theo""]',
+							'[aria-label=""Tiếp""]'
+						];
+						for (var s = 0; s < selectors.length; s++) {
+							var btn = document.querySelector(selectors[s]);
+							if (btn) {
+								var r = btn.getBoundingClientRect();
+								if (r.width > 0 && r.height > 0) { btn.click(); return '1'; }
+							}
+						}
+						return '0';
+					");
+					if (nextClicked != "1")
+					{
+						try { new OpenQA.Selenium.Interactions.Actions(C3A67081.ChromeDriver_0).SendKeys(OpenQA.Selenium.Keys.ArrowRight).Perform(); } catch { }
+					}
+					C3A67081.F8091028(1.0);
 				}
-				break;
 			}
 		}
 		catch
 		{
 		}
-		C3A67081.method_54();
 		return num;
 	}
 

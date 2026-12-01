@@ -15418,9 +15418,140 @@ public partial class fMain : Form
 
 	public int BEAC0B29(int CFAD1B05, string D39A8225, Chrome chrome_0, GClass4 F804943F, string ACA2BEBF = "")
 	{
-		string text = "https://www.facebook.com/video";
-		F804943F.method_4("link", text);
-		return C1A9CA02(CFAD1B05, D39A8225, chrome_0, F804943F, ACA2BEBF);
+		int watched = 0;
+		bool maximized = false;
+		try
+		{
+			int optionsPost = F804943F.method_2("cbbOptionsPost");
+			int targetCount = Commom.BF833227(F804943F.method_2("nudSoLuongFrom", 1), F804943F.method_2("nudSoLuongTo", 1));
+			int targetSeconds = Commom.BF833227(F804943F.method_2("nudThoiGianFrom", 30), F804943F.method_2("nudThoiGianTo", 30));
+			if (optionsPost == 1)
+			{
+				targetCount = 10000;
+			}
+			int watchFrom = Math.Max(1, F804943F.method_2("nudTimeFrom", 3));
+			int watchTo = Math.Max(watchFrom, F804943F.method_2("nudTimeTo", 5));
+			int delayFrom = F804943F.method_2("nudDelayFrom", 2);
+			int delayTo = Math.Max(delayFrom, F804943F.method_2("nudDelayTo", 4));
+			bool doInteract = F804943F.method_3("ckbInteract");
+			int percentLike = F804943F.method_2("nudPercentLike", 100);
+
+			if ((optionsPost == 0 && targetCount <= 0) || (optionsPost == 1 && targetSeconds <= 0))
+			{
+				return 0;
+			}
+
+			method_130(CFAD1B05, D39A8225 + Language.GetValue("Đang") + $" {ACA2BEBF}, mở Facebook Watch...");
+			int checkState = 0;
+			for (int navTry = 0; navTry < 3; navTry++)
+			{
+				chrome_0.method_12("https://www.facebook.com/watch/");
+				chrome_0.F8091028(2.5);
+				checkState = chrome_0.method_125();
+				if (checkState != 1)
+				{
+					break;
+				}
+			}
+			if (new List<int> { -3, -2, -1, 2 }.Contains(checkState))
+			{
+				return 0;
+			}
+
+			try
+			{
+				chrome_0.ChromeDriver_0.Manage().Window.Maximize();
+				maximized = true;
+			}
+			catch { }
+			chrome_0.method_60();
+
+			int startTick = Environment.TickCount;
+			int emptyRetries = 0;
+			while (watched < targetCount && !Base.smethod_5() && !chrome_0.CD930D04())
+			{
+				if (optionsPost == 1 && Environment.TickCount - startTick >= targetSeconds * 1000)
+				{
+					break;
+				}
+				if (chrome_0.method_125() != 0)
+				{
+					break;
+				}
+
+				string found = chrome_0.method_14(@"
+					var videos = Array.from(document.querySelectorAll('div[role=""main""] video, video'));
+					var target = null;
+					for (var i = 0; i < videos.length; i++) {
+						var v = videos[i];
+						if (v.getAttribute('data-lush-watched') === '1') continue;
+						var r = v.getBoundingClientRect();
+						if (r.width >= 150 && r.height >= 100) { target = v; break; }
+					}
+					if (!target) return '0';
+					target.setAttribute('data-lush-watched', '1');
+					target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+					try { target.play().catch(function(){}); } catch(e) {}
+					return '1';
+				");
+
+				if (found != "1")
+				{
+					emptyRetries++;
+					if (emptyRetries > 5)
+					{
+						break;
+					}
+					try { HumanScroll.ScrollNewsfeed(chrome_0, Commom.BF833227(500, 800)); } catch { chrome_0.method_8(600); }
+					chrome_0.F8091028(1.5);
+					continue;
+				}
+
+				emptyRetries = 0;
+				watched++;
+				string statusMsg = (optionsPost == 0)
+					? (D39A8225 + Language.GetValue("Đang") + $" {ACA2BEBF} ({watched}/{targetCount}), Xem video {{time}}s...")
+					: (D39A8225 + Language.GetValue("Đang") + $" {ACA2BEBF} ({watched}), Xem video {{time}}s...");
+				method_131(CFAD1B05, statusMsg, watchFrom, watchTo);
+
+				if (doInteract && Commom.smethod_51(percentLike))
+				{
+					chrome_0.method_14(@"
+						var watchedVideos = document.querySelectorAll('video[data-lush-watched=""1""]');
+						if (watchedVideos.length === 0) return '';
+						var cur = watchedVideos[watchedVideos.length - 1];
+						for (var depth = 0; depth < 12 && cur; depth++) {
+							var btns = cur.querySelectorAll('[role=""button""][aria-label]');
+							for (var j = 0; j < btns.length; j++) {
+								var aria = (btns[j].getAttribute('aria-label') || '').toLowerCase().trim();
+								if (aria === 'like' || aria === 'thích') {
+									btns[j].click();
+									return 'liked';
+								}
+							}
+							cur = cur.parentElement;
+						}
+						return '';
+					");
+				}
+
+				if (watched < targetCount)
+				{
+					if (delayTo > 0)
+					{
+						method_131(CFAD1B05, D39A8225 + Language.GetValue("Đang") + $" {ACA2BEBF} ({watched}/{targetCount}), Chờ {{time}}s...", delayFrom, delayTo);
+					}
+					try { HumanScroll.ScrollNewsfeed(chrome_0, Commom.BF833227(550, 850)); } catch { chrome_0.method_8(700); }
+					chrome_0.F8091028(1.2);
+				}
+			}
+		}
+		catch { }
+		if (maximized)
+		{
+			chrome_0.method_54();
+		}
+		return watched;
 	}
 
 	public int method_88(int int_3, string string_1, Chrome chrome_0, GClass4 gclass4_0, string D41E6F97 = "")

@@ -15572,20 +15572,19 @@ public partial class fMain : Form
 
 	public int method_88(int int_3, string string_1, Chrome chrome_0, GClass4 gclass4_0, string D41E6F97 = "")
 	{
-		int int_4 = gclass4_0.method_2("nudSoLuongFrom");
-		int f4960BA = gclass4_0.method_2("nudSoLuongTo");
-		int int_5 = gclass4_0.method_2("nudDelayFrom");
-		int int_6 = gclass4_0.method_2("nudDelayTo");
+		int int_4 = Math.Max(1, gclass4_0.method_2("nudSoLuongFrom", 1));
+		int f4960BA = Math.Max(int_4, gclass4_0.method_2("nudSoLuongTo", 1));
+		int int_5 = gclass4_0.method_2("nudDelayFrom", 2);
+		int int_6 = gclass4_0.method_2("nudDelayTo", 4);
 		int num = 0;
-		chrome_0.method_53();
 		try
 		{
-			int num2 = chrome_0.method_50(int_4, f4960BA);
+			int num2 = Math.Max(1, chrome_0.method_50(int_4, f4960BA));
 			int num3;
 			do
 			{
-				chrome_0.method_12("https://www.facebook.com/notifications/?locale=en_US");
-				chrome_0.F8091028(2.0);
+				chrome_0.method_12("https://www.facebook.com/notifications/");
+				chrome_0.F8091028(2.5);
 				num3 = chrome_0.method_125();
 			}
 			while (num3 == 1);
@@ -15595,25 +15594,24 @@ public partial class fMain : Form
 			}
 			int tickCount = Environment.TickCount;
 			int num4 = 60;
-			while (!Base.smethod_5() && Environment.TickCount - tickCount <= num4 * 1000 && !chrome_0.CD930D04())
+			while (!Base.smethod_5() && Environment.TickCount - tickCount <= num4 * 1000 && !chrome_0.CD930D04() && num < num2)
 			{
-				string notifSelector = "div[role=\"feed\"] a[href*=\"/notifications/\"]";
-				int num5 = chrome_0.method_30(notifSelector);
-				if (num5 == 0)
-				{
-					notifSelector = "div[role=\"feed\"] a[role=\"link\"]";
-					num5 = chrome_0.method_30(notifSelector);
-				}
-				if (num5 == 0)
-				{
-					notifSelector = "div[role=\"main\"] a[href*=\"/notifications/\"]";
-					num5 = chrome_0.method_30(notifSelector);
-				}
-				if (num5 == 0)
-				{
-					break;
-				}
-				if (num >= num5)
+				string clicked = chrome_0.method_14($@"
+					var idx = {num};
+					var root = document.querySelector('div[role=""main""]') || document.body;
+					var links = Array.from(root.querySelectorAll('a[role=""link""], a[href]')).filter(function(a) {{
+						var href = a.getAttribute('href') || '';
+						if (!href || href === '#' || href.indexOf('/notifications/settings') !== -1) return false;
+						var r = a.getBoundingClientRect();
+						return r.width > 120 && r.height > 28;
+					}});
+					if (links.length === 0) return '0';
+					if (idx >= links.length) return 'more';
+					links[idx].scrollIntoView({{ block: 'center' }});
+					links[idx].click();
+					return '1';
+				");
+				if (clicked == "more")
 				{
 					if (chrome_0.D7A424AE("[aria-label=\"See previous notifications\"], [aria-label*=\"thông báo trước\"]"))
 					{
@@ -15621,27 +15619,27 @@ public partial class fMain : Form
 						chrome_0.F8091028(2.0);
 						continue;
 					}
+					chrome_0.F7221F34();
+					chrome_0.F8091028(1.5);
+					continue;
+				}
+				if (clicked != "1")
+				{
 					break;
 				}
-				chrome_0.method_19($"{notifSelector}|{num}");
 				chrome_0.F8091028(2.0);
 				num++;
-				chrome_0.method_8(chrome_0.method_50(700, 1500));
 				method_131(int_3, string_1 + Language.GetValue("Đang") + $" {D41E6F97} ({num}/{num2}) {{time}}s...", int_5, int_6);
-				chrome_0.method_8(chrome_0.method_50(-1200, -600));
 				if (num < num2)
 				{
 					chrome_0.F7221F34();
 					tickCount = Environment.TickCount;
-					continue;
 				}
-				break;
 			}
 		}
 		catch
 		{
 		}
-		chrome_0.method_54();
 		return num;
 	}
 
@@ -19496,20 +19494,19 @@ public partial class fMain : Form
 
 	public int method_104(int int_3, string F2123D1C, Chrome chrome_0, GClass4 gclass4_0, string string_1 = "")
 	{
-		int int_4 = gclass4_0.method_2("nudSoLuongFrom");
-		int f4960BA = gclass4_0.method_2("nudSoLuongTo");
-		int int_5 = gclass4_0.method_2("nudDelayFrom");
-		int int_6 = gclass4_0.method_2("nudDelayTo");
+		int int_4 = Math.Max(1, gclass4_0.method_2("nudSoLuongFrom", 1));
+		int f4960BA = Math.Max(int_4, gclass4_0.method_2("nudSoLuongTo", 1));
+		int int_5 = gclass4_0.method_2("nudDelayFrom", 2);
+		int int_6 = gclass4_0.method_2("nudDelayTo", 4);
 		int num = 0;
-		chrome_0.method_53();
 		try
 		{
-			int num2 = chrome_0.method_50(int_4, f4960BA);
+			int num2 = Math.Max(1, chrome_0.method_50(int_4, f4960BA));
 			int num3;
 			do
 			{
-				chrome_0.method_12("https://www.facebook.com/pokes/?locale=en_US");
-				chrome_0.F8091028(2.0);
+				chrome_0.method_12("https://www.facebook.com/pokes/");
+				chrome_0.F8091028(2.5);
 				num3 = chrome_0.method_125();
 			}
 			while (num3 == 1);
@@ -19519,12 +19516,29 @@ public partial class fMain : Form
 			}
 			int tickCount = Environment.TickCount;
 			int num4 = 60;
-			while (!Base.smethod_5() && Environment.TickCount - tickCount < num4 * 1000 && !chrome_0.CD930D04())
+			while (!Base.smethod_5() && Environment.TickCount - tickCount < num4 * 1000 && !chrome_0.CD930D04() && num < num2)
 			{
-				string text = chrome_0.method_15(5.0, new List<string> { "//*[contains(@aria-label, \"Poke\") and not(contains(@aria-label, \"Poked\"))]", "//*[translate(text(), \"ABCDEFGHIJKLMNOPQRSTUVWXYZ\", \"abcdefghijklmnopqrstuvwxyz\")=\"no results\"]" });
-				if (!(text == "") && !(text == "//*[translate(text(), \"ABCDEFGHIJKLMNOPQRSTUVWXYZ\", \"abcdefghijklmnopqrstuvwxyz\")=\"no results\"]"))
+				string poked = chrome_0.method_14(@"
+					var root = document.querySelector('div[role=""main""]') || document.body;
+					var btns = Array.from(root.querySelectorAll('[role=""button""], button'));
+					for (var i = 0; i < btns.length; i++) {
+						var b = btns[i];
+						var lbl = (b.getAttribute('aria-label') || b.innerText || '').trim().toLowerCase();
+						if (!lbl) continue;
+						if (lbl === 'poke' || lbl === 'poke back' || lbl === 'chọc' || lbl === 'chọc lại' || lbl.indexOf('poke ') === 0 || lbl.indexOf('chọc ') === 0) {
+							if (lbl.indexOf('poked') !== -1 || lbl.indexOf('đã chọc') !== -1) continue;
+							var r = b.getBoundingClientRect();
+							if (r.width > 0 && r.height > 0) {
+								b.scrollIntoView({ block: 'center' });
+								b.click();
+								return '1';
+							}
+						}
+					}
+					return '0';
+				");
+				if (poked == "1")
 				{
-					chrome_0.method_19(text);
 					num++;
 					method_131(int_3, F2123D1C + Language.GetValue("Đang") + $" {string_1} ({num}/{num2}), delay {{time}}s...", int_5, int_6);
 					if (num < num2)
@@ -19540,26 +19554,24 @@ public partial class fMain : Form
 		catch
 		{
 		}
-		chrome_0.method_54();
-		return 1;
+		return num;
 	}
 
 	public int method_105(int int_3, string string_1, Chrome chrome_0, GClass4 FAAB10BC, string string_2 = "")
 	{
-		int int_4 = FAAB10BC.method_2("nudSoLuongFrom");
-		int f4960BA = FAAB10BC.method_2("nudSoLuongTo");
-		int int_5 = FAAB10BC.method_2("nudDelayFrom");
-		int int_6 = FAAB10BC.method_2("nudDelayTo");
+		int int_4 = Math.Max(1, FAAB10BC.method_2("nudSoLuongFrom", 1));
+		int f4960BA = Math.Max(int_4, FAAB10BC.method_2("nudSoLuongTo", 1));
+		int int_5 = FAAB10BC.method_2("nudDelayFrom", 2);
+		int int_6 = FAAB10BC.method_2("nudDelayTo", 4);
 		int num = 0;
-		chrome_0.method_53();
 		try
 		{
-			int num2 = chrome_0.method_50(int_4, f4960BA);
+			int num2 = Math.Max(1, chrome_0.method_50(int_4, f4960BA));
 			int num3;
 			do
 			{
-				chrome_0.method_12("https://www.facebook.com/events/birthdays/?locale=en_US");
-				chrome_0.F8091028(2.0);
+				chrome_0.method_12("https://www.facebook.com/events/birthdays/");
+				chrome_0.F8091028(2.5);
 				num3 = chrome_0.method_125();
 			}
 			while (num3 == 1);
@@ -19569,28 +19581,20 @@ public partial class fMain : Form
 			}
 			int tickCount = Environment.TickCount;
 			int num4 = 60;
-			while (!Base.smethod_5() && Environment.TickCount - tickCount < num4 * 1000 && !chrome_0.CD930D04() && chrome_0.D7A424AE("[role=\"main\"] [role=\"textbox\"]", 5.0))
+			while (!Base.smethod_5() && Environment.TickCount - tickCount < num4 * 1000 && !chrome_0.CD930D04() && num < num2 && chrome_0.D7A424AE("[role=\"main\"] [role=\"textbox\"]", 5.0))
 			{
 				chrome_0.method_20("[role=\"main\"] [role=\"textbox\"]");
 				chrome_0.F217FA96("[role=\"main\"] [role=\"textbox\"]");
 				chrome_0.F8091028(2.0);
-				if (chrome_0.method_33("[role=\"main\"] [method=\"POST\"] [aria-label=\"Loading...\"][role=\"status\"]", 60))
-				{
-					num++;
-					method_131(int_3, string_1 + Language.GetValue("Đang") + $" {string_2} ({num}/{num2}), delay {{time}}s...", int_5, int_6);
-					if (num >= num2)
-					{
-						return 1;
-					}
-					tickCount = Environment.TickCount;
-				}
+				num++;
+				method_131(int_3, string_1 + Language.GetValue("Đang") + $" {string_2} ({num}/{num2}), delay {{time}}s...", int_5, int_6);
+				tickCount = Environment.TickCount;
 			}
 		}
 		catch
 		{
 		}
-		chrome_0.method_54();
-		return 1;
+		return num;
 	}
 
 	public int D8B8D010(int int_3, string F809C891, Chrome B22AE883, GClass4 B9063D90, string AFB06193, string EA84291F)

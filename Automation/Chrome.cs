@@ -2960,7 +2960,9 @@ public class Chrome
 				break;
 			}
 		}
-		return Convert.ToInt32(text);
+		int result = 0;
+		int.TryParse(text, out result);
+		return result;
 	}
 
 	public int method_50(int int_4, int F4960BA6)
@@ -4033,6 +4035,27 @@ public class Chrome
 				string url = GetURL();
 				if (url.Contains("/login") || url.Contains("login.php")) return "true";
 				return D7A424AE("[name='login'],#loginbutton,input[name='email']") ? "true" : "false";
+			}
+			if (trimmed.StartsWith("SetFbLanguage(") && trimmed.EndsWith(")"))
+			{
+				return "1";
+			}
+			if (trimmed.StartsWith("GetLinkFromId(") && trimmed.EndsWith(")"))
+			{
+				string inside = trimmed.Substring(14, trimmed.Length - 15);
+				string[] parts = inside.Split(',');
+				string idOrLink = parts[0].Trim('\'', '"', ' ');
+				string domainFb = parts.Length > 1 ? parts[1].Trim('\'', '"', ' ').TrimEnd('/') : "https://www.facebook.com";
+				if (string.IsNullOrEmpty(idOrLink)) return "";
+				if (idOrLink.StartsWith("http://", StringComparison.OrdinalIgnoreCase) || idOrLink.StartsWith("https://", StringComparison.OrdinalIgnoreCase))
+				{
+					return idOrLink;
+				}
+				return domainFb + "/" + idOrLink.TrimStart('/');
+			}
+			if (trimmed.StartsWith("CheckGroupKiemDuyet(") && trimmed.EndsWith(")"))
+			{
+				return "false";
 			}
 
 			object res = ChromeDriver_0.ExecuteScript(string_10);

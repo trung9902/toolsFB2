@@ -2283,7 +2283,11 @@ public class Chrome
 		int result = 0;
 		try
 		{
-			result = ((!B1A19F3D(string_10)) ? Convert.ToInt32(ChromeDriver_0.ExecuteScript("return document.querySelectorAll('" + string_10.Replace("'", "\\'") + "').length+''").ToString()) : Convert.ToInt32(ChromeDriver_0.ExecuteScript("return document.evaluate('count(" + string_10.Replace("'", "\\'") + ")', document, null, XPathResult.NUMBER_TYPE, null).numberValue").ToString()));
+			object scriptRes = ((!B1A19F3D(string_10)) ? ChromeDriver_0.ExecuteScript("return document.querySelectorAll('" + string_10.Replace("'", "\\'") + "').length+''") : ChromeDriver_0.ExecuteScript("return document.evaluate('count(" + string_10.Replace("'", "\\'") + ")', document, null, XPathResult.NUMBER_TYPE, null).numberValue"));
+			if (scriptRes != null)
+			{
+				int.TryParse(scriptRes.ToString(), out result);
+			}
 		}
 		catch (Exception exception_)
 		{
@@ -3004,7 +3008,7 @@ public class Chrome
 
 	public void method_53(int int_4 = 500, int int_5 = 700)
 	{
-		if (int_4 < F5BA98AC.X && int_5 < F5BA98AC.Y)
+		if (int_4 < F5BA98AC.X || int_5 < F5BA98AC.Y)
 		{
 			return;
 		}
@@ -3018,8 +3022,13 @@ public class Chrome
 		}
 		try
 		{
-			AA3B0EAA = ChromeDriver_0.Manage().Window.Size.Width;
-			FC8813AF = ChromeDriver_0.Manage().Window.Size.Height;
+			Size currentSize = ChromeDriver_0.Manage().Window.Size;
+			if (currentSize.Width >= int_4 && currentSize.Height >= int_5)
+			{
+				return;
+			}
+			AA3B0EAA = currentSize.Width;
+			FC8813AF = currentSize.Height;
 			ChromeDriver_0.Manage().Window.Size = new Size(int_4, int_5);
 			if (bool_1)
 			{
@@ -3034,7 +3043,7 @@ public class Chrome
 
 	public void method_54()
 	{
-		if ((AA3B0EAA < F5BA98AC.X && FC8813AF < F5BA98AC.Y) || CD930D04() || E184CD03())
+		if (AA3B0EAA < F5BA98AC.X || FC8813AF < F5BA98AC.Y || CD930D04() || E184CD03())
 		{
 			return;
 		}
@@ -3056,12 +3065,11 @@ public class Chrome
 	{
 		string text = "";
 		List<string> list = new List<string> { "Like", "Love", "Care", "Haha", "Wow", "Sad", "Angry" };
-		try
+		if (int.TryParse(string_10.Split('|').ToList().smethod_8(), out int index) && index >= 0 && index < list.Count)
 		{
-			int index = Convert.ToInt32(string_10.Split('|').ToList().smethod_8());
 			text = list[index];
 		}
-		catch (Exception)
+		else
 		{
 			text = list.First();
 		}
@@ -3463,7 +3471,10 @@ public class Chrome
 					{
 						method_21("(//*[@role=\"dialog\"]//*[@role=\"radio\"])[last()]");
 					}
-					method_21("(//*[@role=\"dialog\"]//*[@aria-label=\"[object Object]\"])[last()]");
+					if (D7A424AE("(//*[@role=\"dialog\"]//*[@aria-label=\"[object Object]\"])[last()]"))
+					{
+						method_21("(//*[@role=\"dialog\"]//*[@aria-label=\"[object Object]\"])[last()]");
+					}
 					break;
 				case 3408643542u:
 					if (!(text3 == "[style=\"padding-top: 40px;\"]>div>div>[role=\"button\"]"))
@@ -3972,6 +3983,73 @@ public class Chrome
 		}
 	}
 
+	private static List<string> SplitRunCodeArgs(string inside)
+	{
+		List<string> args = new List<string>();
+		if (string.IsNullOrEmpty(inside))
+		{
+			return args;
+		}
+		System.Text.StringBuilder current = new System.Text.StringBuilder();
+		char quote = '\0';
+		bool escaped = false;
+		for (int i = 0; i < inside.Length; i++)
+		{
+			char c = inside[i];
+			if (escaped)
+			{
+				current.Append(c);
+				escaped = false;
+				continue;
+			}
+			if (c == '\\')
+			{
+				if (quote != '\0')
+				{
+					escaped = true;
+				}
+				current.Append(c);
+				continue;
+			}
+			if (quote != '\0')
+			{
+				if (c == quote)
+				{
+					quote = '\0';
+				}
+				current.Append(c);
+			}
+			else if (c == '\'' || c == '"')
+			{
+				quote = c;
+				current.Append(c);
+			}
+			else if (c == ',')
+			{
+				args.Add(UnquoteRunCodeArg(current.ToString()));
+				current.Clear();
+			}
+			else
+			{
+				current.Append(c);
+			}
+		}
+		args.Add(UnquoteRunCodeArg(current.ToString()));
+		return args;
+	}
+
+	private static string UnquoteRunCodeArg(string raw)
+	{
+		string s = raw.Trim();
+		if (s.Length >= 2 && ((s[0] == '\'' && s[s.Length - 1] == '\'') || (s[0] == '"' && s[s.Length - 1] == '"')))
+		{
+			char q = s[0];
+			s = s.Substring(1, s.Length - 2);
+			s = s.Replace("\\" + q, q.ToString()).Replace("\\\\", "\\");
+		}
+		return s;
+	}
+
 	public string RunCodeChrome(string string_10)
 	{
 		if (CD930D04() || E184CD03() || string.IsNullOrEmpty(string_10))
@@ -3983,17 +4061,17 @@ public class Chrome
 			string trimmed = string_10.Trim();
 			if (trimmed.StartsWith("ToJSDom(") && trimmed.EndsWith(")"))
 			{
-				string arg = trimmed.Substring(8, trimmed.Length - 9).Trim('\'', '"', ' ');
+				string arg = UnquoteRunCodeArg(trimmed.Substring(8, trimmed.Length - 9));
 				return A7B8E3A5(arg);
 			}
 			if (trimmed.StartsWith("IsXpath(") && trimmed.EndsWith(")"))
 			{
-				string arg = trimmed.Substring(8, trimmed.Length - 9).Trim('\'', '"', ' ');
+				string arg = UnquoteRunCodeArg(trimmed.Substring(8, trimmed.Length - 9));
 				return B1A19F3D(arg) ? "true" : "false";
 			}
 			if (trimmed.StartsWith("IsElementVisible(") && trimmed.EndsWith(")"))
 			{
-				string arg = trimmed.Substring(17, trimmed.Length - 18).Trim('\'', '"', ' ');
+				string arg = UnquoteRunCodeArg(trimmed.Substring(17, trimmed.Length - 18));
 				string dom = A7B8E3A5(arg);
 				string chkRes = method_14($"var el={dom}; if(!el) return 'false'; var r=el.getBoundingClientRect(); return (r.width>0 && r.height>0 && window.getComputedStyle(el).display!=='none') ? 'true' : 'false';");
 				return chkRes.ToLower() == "true" ? "true" : "false";
@@ -4001,8 +4079,9 @@ public class Chrome
 			if (trimmed.StartsWith("IsElementOnScreen(") && trimmed.EndsWith(")"))
 			{
 				string inside = trimmed.Substring(18, trimmed.Length - 19);
-				string[] parts = inside.Split(',');
-				string arg = parts[0].Trim('\'', '"', ' ');
+				List<string> parts = SplitRunCodeArgs(inside);
+				string arg = parts.Count > 0 ? parts[0] : "";
+				if (string.IsNullOrEmpty(arg)) return "false";
 				string dom = A7B8E3A5(arg);
 				string chkRes = method_14($"var el={dom}; if(!el) return 'false'; var r=el.getBoundingClientRect(); return (r.top>=0 && r.left>=0 && r.bottom<=(window.innerHeight||document.documentElement.clientHeight)) ? 'true' : 'false';");
 				return chkRes.ToLower() == "true" ? "true" : "false";
@@ -4010,10 +4089,29 @@ public class Chrome
 			if (trimmed.StartsWith("SendKeys2(") && trimmed.EndsWith(")"))
 			{
 				string inside = trimmed.Substring(10, trimmed.Length - 11);
-				string[] parts = inside.Split(',');
-				string sel = parts[0].Trim('\'', '"', ' ');
-				string val = parts.Length > 1 ? parts[1].Trim('\'', '"', ' ') : "";
+				List<string> parts = SplitRunCodeArgs(inside);
+				string sel = parts.Count > 0 ? parts[0] : "";
+				string val = parts.Count > 1 ? parts[1] : "";
 				return method_22(sel, val) ? "true" : "false";
+			}
+			if (trimmed.StartsWith("RequestGet(") && trimmed.EndsWith(")"))
+			{
+				string inside = trimmed.Substring(11, trimmed.Length - 12);
+				List<string> parts = SplitRunCodeArgs(inside);
+				string url = parts.Count > 0 ? parts[0] : "";
+				if (string.IsNullOrEmpty(url)) return "";
+				object resGet = ChromeDriver_0.ExecuteScript("try { var r = await fetch(arguments[0], { method: 'GET', credentials: 'include' }); return r.ok ? await r.text() : ''; } catch (e) { return ''; }", url);
+				return resGet?.ToString() ?? "";
+			}
+			if (trimmed.StartsWith("RequestPost(") && trimmed.EndsWith(")"))
+			{
+				string inside = trimmed.Substring(12, trimmed.Length - 13);
+				List<string> parts = SplitRunCodeArgs(inside);
+				string url = parts.Count > 0 ? parts[0] : "";
+				string data = parts.Count > 1 ? parts[1] : "";
+				if (string.IsNullOrEmpty(url)) return "";
+				object resPost = ChromeDriver_0.ExecuteScript("try { var r = await fetch(arguments[0], { method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: arguments[1] }); return r.ok ? await r.text() : ''; } catch (e) { return ''; }", url, data);
+				return resPost?.ToString() ?? "";
 			}
 			if (trimmed.StartsWith("SwitchToFrame(") && trimmed.EndsWith(")"))
 			{
@@ -4043,9 +4141,9 @@ public class Chrome
 			if (trimmed.StartsWith("GetLinkFromId(") && trimmed.EndsWith(")"))
 			{
 				string inside = trimmed.Substring(14, trimmed.Length - 15);
-				string[] parts = inside.Split(',');
-				string idOrLink = parts[0].Trim('\'', '"', ' ');
-				string domainFb = parts.Length > 1 ? parts[1].Trim('\'', '"', ' ').TrimEnd('/') : "https://www.facebook.com";
+				List<string> parts = SplitRunCodeArgs(inside);
+				string idOrLink = parts.Count > 0 ? parts[0] : "";
+				string domainFb = (parts.Count > 1 && !string.IsNullOrEmpty(parts[1])) ? parts[1].TrimEnd('/') : "https://www.facebook.com";
 				if (string.IsNullOrEmpty(idOrLink)) return "";
 				if (idOrLink.StartsWith("http://", StringComparison.OrdinalIgnoreCase) || idOrLink.StartsWith("https://", StringComparison.OrdinalIgnoreCase))
 				{
@@ -4056,6 +4154,22 @@ public class Chrome
 			if (trimmed.StartsWith("CheckGroupKiemDuyet(") && trimmed.EndsWith(")"))
 			{
 				return "false";
+			}
+			if (trimmed.StartsWith("GetContact(") && trimmed.EndsWith(")"))
+			{
+				return "[]";
+			}
+			if (trimmed.StartsWith("GetMailKhoiPhuc(") && trimmed.EndsWith(")"))
+			{
+				return "[]";
+			}
+			if ((trimmed.StartsWith("ReauthPassword(") || trimmed.StartsWith("DeleteEmail2(") || trimmed.StartsWith("XoaMailKhoiPhuc(")) && trimmed.EndsWith(")"))
+			{
+				return "false";
+			}
+			if ((trimmed.StartsWith("GetOtpMailKhoiPhuc(") || trimmed.StartsWith("ResolveImageMicrosoft(") || trimmed.StartsWith("ResolveFunCaptcha(") || trimmed.StartsWith("GetDomainMailTula(")) && trimmed.EndsWith(")"))
+			{
+				return "";
 			}
 
 			object res = ChromeDriver_0.ExecuteScript(string_10);
@@ -8199,7 +8313,11 @@ public class Chrome
 			F8091028(2.0);
 			if (Commom.smethod_45(string_11))
 			{
-				string_11 = "Like|Love|Care|Haha|Wow|Sad|Angry".Split('|')[Convert.ToInt32(string_11)];
+				string[] reactions = "Like|Love|Care|Haha|Wow|Sad|Angry".Split('|');
+				if (int.TryParse(string_11, out int reactionIdx) && reactionIdx >= 0 && reactionIdx < reactions.Length)
+				{
+					string_11 = reactions[reactionIdx];
+				}
 			}
 			else if (string_11.Contains("|"))
 			{
@@ -8378,7 +8496,11 @@ public class Chrome
 				F8091028(2.0);
 				if (Commom.smethod_45(D3AFF613))
 				{
-					D3AFF613 = "Like|Love|Care|Haha|Wow|Sad|Angry".Split('|')[Convert.ToInt32(D3AFF613)];
+					string[] reactions = "Like|Love|Care|Haha|Wow|Sad|Angry".Split('|');
+					if (int.TryParse(D3AFF613, out int reactionIdx) && reactionIdx >= 0 && reactionIdx < reactions.Length)
+					{
+						D3AFF613 = reactions[reactionIdx];
+					}
 				}
 				else if (D3AFF613.Contains("|"))
 				{
@@ -8712,7 +8834,7 @@ public class Chrome
 					}
 					CA294803 = FE33ED1C.DDA575B2;
 				}
-				else if (Regex.IsMatch(text2, "login_profile_form") || Regex.IsMatch(text2, "/login/device-based/validate-p") || Regex.IsMatch(text2, "aria-label=\"Log in\"") || Convert.ToBoolean(method_14("var kq=false;if(document.querySelector('#mErrorView')!=null && !document.querySelector('#mErrorView').getAttribute('style').includes('display:none')) kq=true;return kq+''")) || Regex.IsMatch(text2, "href=\"https://m.facebook.com/login.php") || Regex.IsMatch(text2, "href=\"https://mobile.facebook.com/login.php"))
+				else if (Regex.IsMatch(text2, "login_profile_form") || Regex.IsMatch(text2, "/login/device-based/validate-p") || Regex.IsMatch(text2, "aria-label=\"Log in\"") || (bool.TryParse(method_14("var kq=false;var el=document.querySelector('#mErrorView');var st=(el&&el.getAttribute('style'))||'';if(el!=null && !st.includes('display:none')) kq=true;return kq+''"), out bool hasErrorView) && hasErrorView) || Regex.IsMatch(text2, "href=\"https://m.facebook.com/login.php") || Regex.IsMatch(text2, "href=\"https://mobile.facebook.com/login.php"))
 				{
 					CA294803 = FE33ED1C.DDA575B2;
 				}

@@ -229,10 +229,8 @@ public static class FacebookActionsHub
             return ok;
         }
 
-        // If dock element still not found, fallback to clicking Like button directly
-        bool fallbackOk = SafeClick(driver, likeBtn);
-        Sleep(1.0);
-        return fallbackOk;
+        // Do not silently fallback to Like when a non-Like reaction was requested
+        return false;
     }
 
     /// <summary>
@@ -431,9 +429,11 @@ public static class FacebookActionsHub
             }
 
             // Submit comment via Enter key
+            bool enterSent = false;
             try
             {
                 box.SendKeys(OpenQA.Selenium.Keys.Enter);
+                enterSent = true;
             }
             catch { }
 
@@ -446,7 +446,14 @@ public static class FacebookActionsHub
 
             if (sendBtn != null)
             {
-                SafeClick(driver, sendBtn);
+                if (!SafeClick(driver, sendBtn) && !enterSent)
+                {
+                    return ResultJson(false, "Failed to submit comment via Enter or Send button");
+                }
+            }
+            else if (!enterSent)
+            {
+                return ResultJson(false, "Failed to submit comment: Enter failed and Send button not found");
             }
 
             Sleep(2.5);
@@ -1864,7 +1871,6 @@ public static class FacebookActionsHub
                     try { return e.Displayed && e.Enabled; } catch { return false; }
                 });
                 if (visible != null) return visible;
-                if (elements.Count > 0) return elements[0];
             }
             catch { }
         }

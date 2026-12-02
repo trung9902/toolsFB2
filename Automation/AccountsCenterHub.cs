@@ -170,9 +170,8 @@ public static class AccountsCenterHub
         {
             if (btn.Displayed && btn.Enabled)
             {
-                ClickElement(driver, btn);
-                clicked = true;
-                break;
+                clicked = ClickElement(driver, btn);
+                if (clicked) break;
             }
         }
 
@@ -182,8 +181,13 @@ public static class AccountsCenterHub
             var lastBtn = driver.FindElements(By.XPath("(//div[@role='button'])[last()]")).FirstOrDefault();
             if (lastBtn != null)
             {
-                ClickElement(driver, lastBtn);
+                clicked = ClickElement(driver, lastBtn);
             }
+        }
+
+        if (!clicked)
+        {
+            return "fail (submit button not found)";
         }
 
         // Check result
@@ -199,10 +203,12 @@ public static class AccountsCenterHub
             {
                 if (sbtn.Displayed && sbtn.Enabled)
                 {
-                    ClickElement(driver, sbtn);
-                    Sleep(1.0);
-                    chrome.C234EEAA = newPass;
-                    return "success";
+                    if (ClickElement(driver, sbtn))
+                    {
+                        Sleep(1.0);
+                        chrome.C234EEAA = newPass;
+                        return "success";
+                    }
                 }
             }
 
@@ -230,8 +236,7 @@ public static class AccountsCenterHub
             }
         }
 
-        chrome.C234EEAA = newPass;
-        return "success";
+        return "fail (change password verification timeout)";
     }
     #endregion
 
@@ -262,14 +267,17 @@ public static class AccountsCenterHub
         var authOptions = driver.FindElements(By.XPath("//div[@role='button' or @role='radio' or @role='checkbox'][.//*[contains(text(), 'Ứng dụng xác thực') or contains(text(), 'Authentication app') or contains(text(), 'Authenticator')]]"));
         if (authOptions.Count > 0)
         {
-            ClickElement(driver, authOptions[0]);
+            if (!ClickElement(driver, authOptions[0]))
+            {
+                return "fail (cannot click authenticator option)";
+            }
             Sleep(1.5);
             var nextButtons = driver.FindElements(By.XPath("//div[@role='button'][.//*[contains(text(), 'Tiếp') or contains(text(), 'Next') or contains(text(), 'Continue')]]"));
-            if (nextButtons.Count > 0)
+            if (nextButtons.Count == 0 || !ClickElement(driver, nextButtons[0]))
             {
-                ClickElement(driver, nextButtons[0]);
-                Sleep(2.5);
+                return "fail (next button not found after selecting authenticator)";
             }
+            Sleep(2.5);
         }
 
         HandleReauth(chrome, pass);
@@ -322,17 +330,18 @@ public static class AccountsCenterHub
             }
 
             var otpInputs = driver.FindElements(By.CssSelector("input[type='text'], input[inputmode='numeric']"));
-            if (otpInputs.Count > 0)
+            if (otpInputs.Count == 0)
             {
-                JsSetInputValue(driver, otpInputs[0], otp);
-                Sleep(1.0);
-                var confirmBtns = driver.FindElements(By.XPath("//div[@role='button'][.//*[contains(text(), 'Tiếp') or contains(text(), 'Next') or contains(text(), 'Xác nhận') or contains(text(), 'Confirm') or contains(text(), 'Xong') or contains(text(), 'Done')]]"));
-                if (confirmBtns.Count > 0)
-                {
-                    ClickElement(driver, confirmBtns[0]);
-                    Sleep(3.0);
-                }
+                return "fail (2fa otp input not found)";
             }
+            JsSetInputValue(driver, otpInputs[0], otp);
+            Sleep(1.0);
+            var confirmBtns = driver.FindElements(By.XPath("//div[@role='button'][.//*[contains(text(), 'Tiếp') or contains(text(), 'Next') or contains(text(), 'Xác nhận') or contains(text(), 'Confirm') or contains(text(), 'Xong') or contains(text(), 'Done')]]"));
+            if (confirmBtns.Count == 0 || !ClickElement(driver, confirmBtns[0]))
+            {
+                return "fail (2fa otp confirm button not found)";
+            }
+            Sleep(3.0);
         }
 
         if (!string.IsNullOrEmpty(secretKey))
@@ -340,7 +349,7 @@ public static class AccountsCenterHub
             return secretKey;
         }
 
-        return "success";
+        return "fail (2fa secret key not found)";
     }
 
     private static string ExecuteTurnOff2FA(Chrome chrome, string paramJson)
@@ -359,23 +368,21 @@ public static class AccountsCenterHub
 
         // Click Turn Off button
         var turnOffButtons = driver.FindElements(By.XPath("//div[@role='button'][.//*[contains(text(), 'Tắt') or contains(text(), 'Turn off') or contains(text(), 'Turn Off')]]"));
-        if (turnOffButtons.Count > 0)
+        if (turnOffButtons.Count == 0 || !ClickElement(driver, turnOffButtons[0]))
         {
-            ClickElement(driver, turnOffButtons[0]);
-            Sleep(1.5);
-
-            // Confirm Turn Off
-            var confirmButtons = driver.FindElements(By.XPath("//div[@role='dialog']//div[@role='button'][.//*[contains(text(), 'Tắt') or contains(text(), 'Turn off') or contains(text(), 'Turn Off')]]"));
-            if (confirmButtons.Count > 0)
-            {
-                ClickElement(driver, confirmButtons[0]);
-                Sleep(2.5);
-            }
-
-            HandleReauth(chrome, pass);
-            return "success";
+            return "fail (turn off 2fa button not found)";
         }
+        Sleep(1.5);
 
+        // Confirm Turn Off
+        var confirmButtons = driver.FindElements(By.XPath("//div[@role='dialog']//div[@role='button'][.//*[contains(text(), 'Tắt') or contains(text(), 'Turn off') or contains(text(), 'Turn Off')]]"));
+        if (confirmButtons.Count == 0 || !ClickElement(driver, confirmButtons[0]))
+        {
+            return "fail (confirm turn off 2fa button not found)";
+        }
+        Sleep(2.5);
+
+        HandleReauth(chrome, pass);
         return "success";
     }
     #endregion
@@ -401,27 +408,28 @@ public static class AccountsCenterHub
 
         // Click Add new contact
         var addContactBtns = driver.FindElements(By.XPath("//div[@role='button'][.//*[contains(text(), 'Thêm thông tin liên hệ mới') or contains(text(), 'Add new contact')]] | //a[contains(@href, 'add_contact')]"));
-        if (addContactBtns.Count > 0)
+        if (addContactBtns.Count == 0 || !ClickElement(driver, addContactBtns[0]))
         {
-            ClickElement(driver, addContactBtns[0]);
-            Sleep(2.0);
+            return "fail (add contact button not found)";
         }
+        Sleep(2.0);
 
         // Click Add email
         var addEmailBtns = driver.FindElements(By.XPath("//div[@role='button'][.//*[contains(text(), 'Thêm email') or contains(text(), 'Add email')]] | //a[contains(@href, 'add_email')]"));
-        if (addEmailBtns.Count > 0)
+        if (addEmailBtns.Count == 0 || !ClickElement(driver, addEmailBtns[0]))
         {
-            ClickElement(driver, addEmailBtns[0]);
-            Sleep(2.0);
+            return "fail (add email button not found)";
         }
+        Sleep(2.0);
 
         // Type email
         var emailInputs = driver.FindElements(By.CssSelector("input[type='text'], input[type='email']"));
-        if (emailInputs.Count > 0)
+        if (emailInputs.Count == 0)
         {
-            JsSetInputValue(driver, emailInputs[0], email);
-            Sleep(1.0);
+            return "fail (email input not found)";
         }
+        JsSetInputValue(driver, emailInputs[0], email);
+        Sleep(1.0);
 
         // Check account checkbox
         var checkboxes = driver.FindElements(By.XPath("//div[@role='checkbox' or @role='radio'] | //input[@type='checkbox']"));
@@ -433,11 +441,11 @@ public static class AccountsCenterHub
 
         // Click Next / Gửi
         var nextBtns = driver.FindElements(By.XPath("//div[@role='button'][.//*[contains(text(), 'Tiếp') or contains(text(), 'Next') or contains(text(), 'Gửi') or contains(text(), 'Send')]]"));
-        if (nextBtns.Count > 0)
+        if (nextBtns.Count == 0 || !ClickElement(driver, nextBtns[0]))
         {
-            ClickElement(driver, nextBtns[0]);
-            Sleep(3.0);
+            return "fail (next/send button not found)";
         }
+        Sleep(3.0);
 
         HandleReauth(chrome, pass);
 
@@ -469,11 +477,11 @@ public static class AccountsCenterHub
             Sleep(1.0);
 
             var confirmBtns = driver.FindElements(By.XPath("//div[@role='button'][.//*[contains(text(), 'Tiếp') or contains(text(), 'Next') or contains(text(), 'Xác nhận') or contains(text(), 'Confirm') or contains(text(), 'Xong') or contains(text(), 'Done')]]"));
-            if (confirmBtns.Count > 0)
+            if (confirmBtns.Count == 0 || !ClickElement(driver, confirmBtns[0]))
             {
-                ClickElement(driver, confirmBtns[0]);
-                Sleep(3.0);
+                return "fail (otp confirm button not found)";
             }
+            Sleep(3.0);
             return "success";
         }
 
@@ -517,28 +525,29 @@ public static class AccountsCenterHub
             return "success"; // Phone not present
         }
 
-        ClickElement(driver, targetItem);
+        if (!ClickElement(driver, targetItem))
+        {
+            return "fail (cannot click phone item)";
+        }
         Sleep(2.5);
 
         // Click Delete number
         var delBtns = driver.FindElements(By.XPath("//div[@role='button'][.//*[contains(text(), 'Xóa số') or contains(text(), 'Delete number') or contains(text(), 'Xóa') or contains(text(), 'Delete')]]"));
-        if (delBtns.Count > 0)
+        if (delBtns.Count == 0 || !ClickElement(driver, delBtns[0]))
         {
-            ClickElement(driver, delBtns[0]);
-            Sleep(1.5);
-
-            // Confirm delete
-            var confirmBtns = driver.FindElements(By.XPath("//div[@role='dialog']//div[@role='button'][.//*[contains(text(), 'Xóa') or contains(text(), 'Delete')]]"));
-            if (confirmBtns.Count > 0)
-            {
-                ClickElement(driver, confirmBtns[0]);
-                Sleep(2.5);
-            }
-
-            HandleReauth(chrome, pass);
-            return "success";
+            return "fail (delete phone button not found)";
         }
+        Sleep(1.5);
 
+        // Confirm delete
+        var confirmBtns = driver.FindElements(By.XPath("//div[@role='dialog']//div[@role='button'][.//*[contains(text(), 'Xóa') or contains(text(), 'Delete')]]"));
+        if (confirmBtns.Count == 0 || !ClickElement(driver, confirmBtns[0]))
+        {
+            return "fail (confirm delete phone button not found)";
+        }
+        Sleep(2.5);
+
+        HandleReauth(chrome, pass);
         return "success";
     }
 
@@ -556,7 +565,7 @@ public static class AccountsCenterHub
 
         if (string.IsNullOrEmpty(email))
         {
-            return "success";
+            return "fail (empty email)";
         }
 
         IWebElement targetItem = null;
@@ -575,28 +584,29 @@ public static class AccountsCenterHub
             return "success"; // Already removed
         }
 
-        ClickElement(driver, targetItem);
+        if (!ClickElement(driver, targetItem))
+        {
+            return "fail (cannot click email item)";
+        }
         Sleep(2.5);
 
         // Click Delete email
         var delBtns = driver.FindElements(By.XPath("//div[@role='button'][.//*[contains(text(), 'Xóa email') or contains(text(), 'Delete email') or contains(text(), 'Xóa') or contains(text(), 'Delete')]]"));
-        if (delBtns.Count > 0)
+        if (delBtns.Count == 0 || !ClickElement(driver, delBtns[0]))
         {
-            ClickElement(driver, delBtns[0]);
-            Sleep(1.5);
-
-            // Confirm delete
-            var confirmBtns = driver.FindElements(By.XPath("//div[@role='dialog']//div[@role='button'][.//*[contains(text(), 'Xóa') or contains(text(), 'Delete')]]"));
-            if (confirmBtns.Count > 0)
-            {
-                ClickElement(driver, confirmBtns[0]);
-                Sleep(2.5);
-            }
-
-            HandleReauth(chrome, pass);
-            return "success";
+            return "fail (delete email button not found)";
         }
+        Sleep(1.5);
 
+        // Confirm delete
+        var confirmBtns = driver.FindElements(By.XPath("//div[@role='dialog']//div[@role='button'][.//*[contains(text(), 'Xóa') or contains(text(), 'Delete')]]"));
+        if (confirmBtns.Count == 0 || !ClickElement(driver, confirmBtns[0]))
+        {
+            return "fail (confirm delete email button not found)";
+        }
+        Sleep(2.5);
+
+        HandleReauth(chrome, pass);
         return "success";
     }
     #endregion
@@ -691,11 +701,11 @@ public static class AccountsCenterHub
 
         // Click Review Change / Xem lại thay đổi
         var reviewBtns = driver.FindElements(By.XPath("//div[@role='button'][.//*[contains(text(), 'Xem lại thay đổi') or contains(text(), 'Review change') or contains(text(), 'Review Change')]] | (//div[@role='dialog']//div[@role='button'])[last()]"));
-        if (reviewBtns.Count > 0)
+        if (reviewBtns.Count == 0 || !ClickElement(driver, reviewBtns[0]))
         {
-            ClickElement(driver, reviewBtns[0]);
-            Sleep(3.0);
+            return ErrorJson("review_change_button_not_found");
         }
+        Sleep(3.0);
 
         // Select preview display option
         var radioOptions = driver.FindElements(By.XPath("//div[@role='radio'] | //input[@type='radio']"));
@@ -707,11 +717,11 @@ public static class AccountsCenterHub
 
         // Click Save Changes / Lưu thay đổi
         var saveBtns = driver.FindElements(By.XPath("//div[@role='button'][.//*[contains(text(), 'Lưu thay đổi') or contains(text(), 'Save changes') or contains(text(), 'Save Changes') or contains(text(), 'Lưu') or contains(text(), 'Save')]]"));
-        if (saveBtns.Count > 0)
+        if (saveBtns.Count == 0 || !ClickElement(driver, saveBtns[0]))
         {
-            ClickElement(driver, saveBtns[0]);
-            Sleep(3.0);
+            return ErrorJson("save_changes_button_not_found");
         }
+        Sleep(3.0);
 
         HandleReauth(chrome, pass);
         return SuccessJson();
@@ -763,18 +773,18 @@ public static class AccountsCenterHub
 
         // 1. Click Cover edit button
         var coverBtns = driver.FindElements(By.XPath("//div[contains(@aria-label, 'ảnh bìa') or contains(@aria-label, 'cover photo')][@role='button'] | //span[contains(text(), 'ảnh bìa') or contains(text(), 'cover photo')]/ancestor::div[@role='button']"));
-        if (coverBtns.Count > 0)
+        if (coverBtns.Count == 0 || !ClickElement(driver, coverBtns[0]))
         {
-            ClickElement(driver, coverBtns[0]);
-            Sleep(1.5);
+            return ErrorJson("cover_edit_button_not_found");
+        }
+        Sleep(1.5);
 
-            // Click "Tải ảnh lên" / "Upload photo" if menu opened
-            var uploadMenu = driver.FindElements(By.XPath("//div[@role='menuitem'][.//*[contains(text(), 'Tải ảnh lên') or contains(text(), 'Upload photo')]] | //span[contains(text(), 'Tải ảnh lên') or contains(text(), 'Upload photo')]"));
-            if (uploadMenu.Count > 0)
-            {
-                ClickElement(driver, uploadMenu[0]);
-                Sleep(1.5);
-            }
+        // Click "Tải ảnh lên" / "Upload photo" if menu opened
+        var uploadMenu = driver.FindElements(By.XPath("//div[@role='menuitem'][.//*[contains(text(), 'Tải ảnh lên') or contains(text(), 'Upload photo')]] | //span[contains(text(), 'Tải ảnh lên') or contains(text(), 'Upload photo')]"));
+        if (uploadMenu.Count > 0)
+        {
+            ClickElement(driver, uploadMenu[0]);
+            Sleep(1.5);
         }
 
         // 2. Unhide file inputs
@@ -794,21 +804,35 @@ public static class AccountsCenterHub
         var saveBtns = driver.FindElements(By.XPath("//div[contains(@aria-label, 'Lưu') or contains(@aria-label, 'Save')][@role='button'] | //div[@role='button'][.//*[contains(text(), 'Lưu thay đổi') or contains(text(), 'Save changes') or text()='Lưu' or text()='Save']]"));
         if (saveBtns.Count > 0)
         {
-            ClickElement(driver, saveBtns[0]);
+            if (!ClickElement(driver, saveBtns[0]))
+            {
+                return ErrorJson("save_cover_button_click_failed");
+            }
             Sleep(4.0);
         }
         else
         {
-            driver.ExecuteScript(@"
-                var btns = Array.from(document.querySelectorAll('div[role=""button""]'));
-                for (var b of btns) {
-                    var t = (b.innerText || b.getAttribute('aria-label') || '').toLowerCase();
-                    if (t.includes('lưu thay đổi') || t.includes('save changes') || t === 'lưu' || t === 'save') {
-                        b.click();
-                        return;
+            bool jsClicked = false;
+            try
+            {
+                object res = driver.ExecuteScript(@"
+                    var btns = Array.from(document.querySelectorAll('div[role=""button""]'));
+                    for (var b of btns) {
+                        var t = (b.innerText || b.getAttribute('aria-label') || '').toLowerCase();
+                        if (t.includes('lưu thay đổi') || t.includes('save changes') || t === 'lưu' || t === 'save') {
+                            b.click();
+                            return true;
+                        }
                     }
-                }
-            ");
+                    return false;
+                ");
+                jsClicked = res is bool b && b;
+            }
+            catch { }
+            if (!jsClicked)
+            {
+                return ErrorJson("save_cover_button_not_found");
+            }
             Sleep(4.0);
         }
 
@@ -860,21 +884,35 @@ public static class AccountsCenterHub
         var shareBtns = driver.FindElements(By.XPath("//div[@aria-label='Chia sẻ lên tin' or @aria-label='Share to story' or contains(@aria-label, 'Chia sẻ lên tin') or contains(@aria-label, 'Share to story')][@role='button'] | //div[@role='button'][.//*[contains(text(), 'Chia sẻ lên tin') or contains(text(), 'Share to story')]]"));
         if (shareBtns.Count > 0)
         {
-            ClickElement(driver, shareBtns[0]);
+            if (!ClickElement(driver, shareBtns[0]))
+            {
+                return ErrorJson("share_story_button_click_failed");
+            }
             Sleep(4.0);
         }
         else
         {
-            driver.ExecuteScript(@"
-                var btns = Array.from(document.querySelectorAll('div[role=""button""]'));
-                for (var b of btns) {
-                    var t = (b.innerText || b.getAttribute('aria-label') || '').toLowerCase();
-                    if (t.includes('chia sẻ lên tin') || t.includes('share to story')) {
-                        b.click();
-                        return;
+            bool jsClicked = false;
+            try
+            {
+                object res = driver.ExecuteScript(@"
+                    var btns = Array.from(document.querySelectorAll('div[role=""button""]'));
+                    for (var b of btns) {
+                        var t = (b.innerText || b.getAttribute('aria-label') || '').toLowerCase();
+                        if (t.includes('chia sẻ lên tin') || t.includes('share to story')) {
+                            b.click();
+                            return true;
+                        }
                     }
-                }
-            ");
+                    return false;
+                ");
+                jsClicked = res is bool b && b;
+            }
+            catch { }
+            if (!jsClicked)
+            {
+                return ErrorJson("share_story_button_not_found");
+            }
             Sleep(4.0);
         }
 
@@ -891,30 +929,30 @@ public static class AccountsCenterHub
 
         // 1. Open 3 dots menu on profile header
         var threeDotsBtns = driver.FindElements(By.XPath("//div[@aria-label='Xem thêm' or @aria-label='More' or contains(@aria-label, 'tùy chọn trang cá nhân') or contains(@aria-label, 'Profile settings')][@role='button'] | //div[@role='button'][.//*[name()='svg'] and (contains(@aria-label, 'Xem thêm') or contains(@aria-label, 'More'))]"));
-        if (threeDotsBtns.Count > 0)
+        if (threeDotsBtns.Count == 0 || !ClickElement(driver, threeDotsBtns[0]))
         {
-            ClickElement(driver, threeDotsBtns[0]);
-            Sleep(1.5);
+            return ErrorJson("profile_menu_button_not_found");
         }
+        Sleep(1.5);
 
         // 2. Click Unlock/Lock profile menuitem
         string keyword = unlock ? "Mở khóa" : "Khóa trang cá nhân";
         string keywordEn = unlock ? "Unlock" : "Lock profile";
 
         var menuItems = driver.FindElements(By.XPath($"//div[@role='menuitem'][.//*[contains(text(), '{keyword}') or contains(text(), '{keywordEn}')]]"));
-        if (menuItems.Count > 0)
+        if (menuItems.Count == 0 || !ClickElement(driver, menuItems[0]))
         {
-            ClickElement(driver, menuItems[0]);
-            Sleep(2.0);
-
-            // Confirm inside dialog
-            var confirmBtns = driver.FindElements(By.XPath($"//div[@role='dialog']//div[@role='button'][.//*[contains(text(), '{keyword}') or contains(text(), '{keywordEn}') or contains(text(), 'OK')]]"));
-            if (confirmBtns.Count > 0)
-            {
-                ClickElement(driver, confirmBtns[0]);
-                Sleep(2.0);
-            }
+            return ErrorJson(unlock ? "unlock_profile_menuitem_not_found" : "lock_profile_menuitem_not_found");
         }
+        Sleep(2.0);
+
+        // Confirm inside dialog
+        var confirmBtns = driver.FindElements(By.XPath($"//div[@role='dialog']//div[@role='button'][.//*[contains(text(), '{keyword}') or contains(text(), '{keywordEn}') or contains(text(), 'OK')]]"));
+        if (confirmBtns.Count == 0 || !ClickElement(driver, confirmBtns[0]))
+        {
+            return ErrorJson(unlock ? "unlock_profile_confirm_not_found" : "lock_profile_confirm_not_found");
+        }
+        Sleep(2.0);
 
         return SuccessJson();
     }
@@ -934,29 +972,29 @@ public static class AccountsCenterHub
 
         // 1. Open 3 dots menu
         var threeDotsBtns = driver.FindElements(By.XPath("//div[@aria-label='Xem thêm' or @aria-label='More' or contains(@aria-label, 'tùy chọn trang cá nhân') or contains(@aria-label, 'Profile settings')][@role='button'] | //div[@role='button'][.//*[name()='svg'] and (contains(@aria-label, 'Xem thêm') or contains(@aria-label, 'More'))]"));
-        if (threeDotsBtns.Count > 0)
+        if (threeDotsBtns.Count == 0 || !ClickElement(driver, threeDotsBtns[0]))
         {
-            ClickElement(driver, threeDotsBtns[0]);
-            Sleep(1.5);
+            return ErrorJson("profile_menu_button_not_found");
         }
+        Sleep(1.5);
 
         // 2. Click Professional mode menuitem
         var menuItems = driver.FindElements(By.XPath("//div[@role='menuitem'][.//*[contains(text(), 'chế độ chuyên nghiệp') or contains(text(), 'Professional mode') or contains(text(), 'professional mode')]]"));
-        if (menuItems.Count > 0)
+        if (menuItems.Count == 0 || !ClickElement(driver, menuItems[0]))
         {
-            ClickElement(driver, menuItems[0]);
-            Sleep(2.0);
-
-            // 3. Confirm inside dialog (Turn on / Turn off)
-            string btnText = isEnable ? "Bật" : "Tắt";
-            string btnTextEn = isEnable ? "Turn on" : "Turn off";
-            var actionBtns = driver.FindElements(By.XPath($"//div[@role='dialog']//div[@role='button'][.//*[contains(text(), '{btnText}') or contains(text(), '{btnTextEn}') or contains(text(), 'Tiếp tục') or contains(text(), 'Continue')]]"));
-            if (actionBtns.Count > 0)
-            {
-                ClickElement(driver, actionBtns[0]);
-                Sleep(3.0);
-            }
+            return ErrorJson("professional_mode_menuitem_not_found");
         }
+        Sleep(2.0);
+
+        // 3. Confirm inside dialog (Turn on / Turn off)
+        string btnText = isEnable ? "Bật" : "Tắt";
+        string btnTextEn = isEnable ? "Turn on" : "Turn off";
+        var actionBtns = driver.FindElements(By.XPath($"//div[@role='dialog']//div[@role='button'][.//*[contains(text(), '{btnText}') or contains(text(), '{btnTextEn}') or contains(text(), 'Tiếp tục') or contains(text(), 'Continue')]]"));
+        if (actionBtns.Count == 0 || !ClickElement(driver, actionBtns[0]))
+        {
+            return ErrorJson("professional_mode_confirm_not_found");
+        }
+        Sleep(3.0);
 
         return SuccessJson();
     }
@@ -1027,25 +1065,32 @@ public static class AccountsCenterHub
         Thread.Sleep((int)(seconds * 1000));
     }
 
-    private static void ClickElement(ChromeDriver driver, IWebElement element)
+    private static bool ClickElement(ChromeDriver driver, IWebElement element)
     {
+        if (element == null) return false;
         try
         {
             element.Click();
+            return true;
         }
         catch
         {
             try
             {
                 ((IJavaScriptExecutor)driver).ExecuteScript("arguments[0].scrollIntoView({block: 'center'}); arguments[0].click();", element);
+                return true;
             }
             catch
             {
                 try
                 {
                     new Actions(driver).MoveToElement(element).Click().Perform();
+                    return true;
                 }
-                catch { }
+                catch
+                {
+                    return false;
+                }
             }
         }
     }
@@ -1162,7 +1207,11 @@ public static class AccountsCenterHub
 
     public static bool IsSuccess(string json)
     {
-        return !string.IsNullOrEmpty(json) && json.IndexOf("\"success\": true", StringComparison.OrdinalIgnoreCase) >= 0;
+        if (string.IsNullOrWhiteSpace(json)) return false;
+        string trimmed = json.Trim();
+        if (trimmed.Equals("success", StringComparison.OrdinalIgnoreCase)) return true;
+        return trimmed.IndexOf("\"success\":true", StringComparison.OrdinalIgnoreCase) >= 0
+            || trimmed.IndexOf("\"success\": true", StringComparison.OrdinalIgnoreCase) >= 0;
     }
 
     private static string SuccessJson()

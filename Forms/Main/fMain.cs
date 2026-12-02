@@ -2185,7 +2185,7 @@ public partial class fMain : Form
 		bool result = true;
 		try
 		{
-			chrome_0.method_12("https://mobile.facebook.com/privacy/touch/timeline_and_tagging/");
+			chrome_0.method_12("https://www.facebook.com/privacy/touch/timeline_and_tagging/");
 			if (chrome_0.method_18("[data-store*=\"timeline_and_tagging_selectors\"]"))
 			{
 				chrome_0.method_45(2, 3);
@@ -2308,7 +2308,7 @@ public partial class fMain : Form
 						chrome_0.method_12(text2);
 					}
 					int num3 = Base.rd.Next(C416DE80, int_8 + 1);
-					int num4 = Convert.ToInt32(chrome_0.method_14("var count=0; document.querySelectorAll('a').forEach(e=>{if(e.getAttribute('href')!=null && e.getAttribute('href')!='') count++}); return count+''").ToString());
+					int num4 = SafeInt(chrome_0.method_14("var count=0; document.querySelectorAll('a').forEach(e=>{if(e.getAttribute('href')!=null && e.getAttribute('href')!='') count++}); return count+''").ToString());
 					for (int l = 0; l < num3; l++)
 					{
 						if (num4 == 0)
@@ -2389,7 +2389,7 @@ public partial class fMain : Form
 						D010C785.method_44();
 					}
 					int num2 = Base.rd.Next(int_4, int_5 + 1);
-					int num3 = Convert.ToInt32(D010C785.method_14("var count=0; document.querySelectorAll('a').forEach(e=>{if(e.getAttribute('href')!=null && e.getAttribute('href')!='') count++}); return count+''").ToString());
+					int num3 = SafeInt(D010C785.method_14("var count=0; document.querySelectorAll('a').forEach(e=>{if(e.getAttribute('href')!=null && e.getAttribute('href')!='') count++}); return count+''").ToString());
 					for (int j = 0; j < num2; j++)
 					{
 						if (num3 == 0)
@@ -3111,6 +3111,7 @@ public partial class fMain : Form
 							int num14 = 0;
 							while (true)
 							{
+								num2 = 0;
 								if (num14 < num13)
 								{
 									if (Base.smethod_5())
@@ -3712,10 +3713,13 @@ public partial class fMain : Form
 											num3 = 0;
 											goto end_IL_03b7;
 										}
-										num14++;
-										continue;
 									}
-									chrome.EE37E6A7 = true;
+									else
+									{
+										chrome.EE37E6A7 = true;
+									}
+									num14++;
+									continue;
 								}
 								if (C5034B95.smethod_0("configInteractGeneral").method_3("ckbCheckCreateProfile"))
 								{
@@ -4085,7 +4089,7 @@ public partial class fMain : Form
 				string input = chrome.C604C58C("https://mbasic.facebook.com/help/");
 				string value = Regex.Match(input, "href=\"(/logout\\.php.*?)\"").Groups[1].Value;
 				chrome.C604C58C("https://mbasic.facebook.com" + value.Replace("&amp;", "&"));
-				chrome.method_12("https://mbasic.facebook.com");
+				chrome.method_12("https://www.facebook.com");
 			}
 			string text36 = "";
 			if (num3 == 1)
@@ -4711,11 +4715,7 @@ public partial class fMain : Form
 				}
 			}
 		}
-		string text3 = "";
-		if (!text.StartsWith("https"))
-		{
-			text3 = "https://www.facebook.com/" + text;
-		}
+		string text3 = text.StartsWith("http") ? text.TrimEnd('/') : ("https://www.facebook.com/" + text);
 		text3 += "/reviews";
 		chrome_0.method_53();
 		chrome_0.method_12(text3, FC3A841F: true);
@@ -7054,7 +7054,6 @@ public partial class fMain : Form
 		string text3 = string_1 + Language.GetValue("Đang") + " " + C60A622C + ": ";
 		method_130(int_3, text3 + Language.GetValue("Đang chạy..."));
 		// Maximize browser to fullscreen for reliable selector matching on www.facebook.com
-		try { CEB22027.ChromeDriver_0.Manage().Window.Maximize(); } catch { }
 		CEB22027.F8091028(1.5);
 		// Ensure we are on www domain for profile editing
 		CEB22027.method_69(1);
@@ -7191,7 +7190,6 @@ public partial class fMain : Form
 					try
 					{
 						// Ensure maximized window and www domain for modern Meta Comet profile layout
-						try { chrome_0.ChromeDriver_0.Manage().Window.Maximize(); } catch { }
 						chrome_0.F8091028(1.5);
 						chrome_0.method_69(1);
 						chrome_0.F8091028(1.0);
@@ -7438,11 +7436,11 @@ public partial class fMain : Form
 					{
 						if (!flag3)
 						{
-							F50C9484.method_12("https://m.facebook.com/profile.php");
+							F50C9484.method_12("https://www.facebook.com/profile.php");
 						}
 						else
 						{
-							F50C9484.method_12("https://mbasic.facebook.com/profile.php");
+							F50C9484.method_12("https://www.facebook.com/profile.php");
 						}
 						F50C9484.F8091028(2.0);
 						int num = F50C9484.method_125();
@@ -7754,7 +7752,7 @@ public partial class fMain : Form
 							chrome_0.ChromeDriver_0.SwitchTo().Frame(0);
 							if (text2 != "")
 							{
-								int num5 = Convert.ToInt32(chrome_0.method_14("return document.querySelectorAll('[ajaxify*=\"/settings/account/email/primary\"]').length").ToString());
+								int num5 = SafeInt(chrome_0.method_14("return document.querySelectorAll('[ajaxify*=\"/settings/account/email/primary\"]').length").ToString());
 								for (int i = 0; i < num5; i++)
 								{
 									string value = text2.Replace("@", "%40");
@@ -8002,7 +8000,7 @@ public partial class fMain : Form
 					break;
 				}
 				chrome_0.method_49();
-				chrome_0.method_12("https://m.facebook.com/ntdelegatescreen/?params=%7B%22entry-point%22%3A%22profile%22%2C%22screen-id%22%3A%22[%5C%22tl0zxv%3A0%5C%22%2Cnull]%22%7D&path=%2Fcontacts%2Fmanagement%2F");
+				chrome_0.method_12("https://www.facebook.com/ntdelegatescreen/?params=%7B%22entry-point%22%3A%22profile%22%2C%22screen-id%22%3A%22[%5C%22tl0zxv%3A0%5C%22%2Cnull]%22%7D&path=%2Fcontacts%2Fmanagement%2F");
 				chrome_0.F8091028(2.0);
 				if (chrome_0.method_14("var isOk=0; document.querySelectorAll('[data-nt=\"NT:DECOR\"]>div').forEach(e => {if(e.innerText!='' && e.innerText.toLowerCase().includes('email')) {isOk=1;e.click();return;}}); return isOk+'';").ToString() == "0")
 				{
@@ -8105,7 +8103,7 @@ public partial class fMain : Form
 								continue;
 							case 4:
 							{
-								chrome_0.method_12("https://mbasic.facebook.com/entercode.php?cp=" + text12.smethod_3() + "&source_verified=m_settings&redirect_to_unified_contact_setting_page");
+								chrome_0.method_12("https://www.facebook.com/entercode.php?cp=" + text12.smethod_3() + "&source_verified=m_settings&redirect_to_unified_contact_setting_page");
 								string string_6 = "a[href*=\"/entercode.php\"]";
 								if (chrome_0.D7A424AE(string_6, 30.0))
 								{
@@ -8178,7 +8176,7 @@ public partial class fMain : Form
 								{
 									if (!chrome_0.D7A424AE("[action^=\"/entercode.php\"] [name=\"code\"]"))
 									{
-										chrome_0.method_12("https://mbasic.facebook.com/entercode.php?cp=" + text12.smethod_3() + "&source_verified=m_settings&redirect_to_unified_contact_setting_page");
+										chrome_0.method_12("https://www.facebook.com/entercode.php?cp=" + text12.smethod_3() + "&source_verified=m_settings&redirect_to_unified_contact_setting_page");
 									}
 									chrome_0.method_22("[action^=\"/entercode.php\"] [name=\"code\"]", text21);
 									chrome_0.F8091028(1.0);
@@ -8246,7 +8244,7 @@ public partial class fMain : Form
 			switch (num)
 			{
 			case 3:
-				chrome_0.method_12("https://m.facebook.com/ntdelegatescreen/?params=%7B%22entry-point%22%3A%22profile%22%2C%22screen-id%22%3A%22[%5C%22__ntid%3Aenp3zo%3A0__%5C%22%2Cnull]%22%7D&path=%2Fcontacts%2Fmanagement%2F");
+				chrome_0.method_12("https://www.facebook.com/ntdelegatescreen/?params=%7B%22entry-point%22%3A%22profile%22%2C%22screen-id%22%3A%22[%5C%22__ntid%3Aenp3zo%3A0__%5C%22%2Cnull]%22%7D&path=%2Fcontacts%2Fmanagement%2F");
 				chrome_0.F8091028(2.0);
 				if (chrome_0.method_21("//div[text()=\"" + text12 + "\"]"))
 				{
@@ -8290,7 +8288,7 @@ public partial class fMain : Form
 				break;
 			}
 			method_130(int_3, string_3 + Language.GetValue("Đang") + " Hide mail...");
-			chrome_0.method_12("https://m.facebook.com/settings/email/");
+			chrome_0.method_12("https://www.facebook.com/settings/email/");
 			chrome_0.F8091028(2.0);
 			num10 = chrome_0.method_30("a[data-store*=\"privacy\"]");
 			for (int l = 0; l < num10; l++)
@@ -8873,7 +8871,7 @@ public partial class fMain : Form
 			CF042DA5.C234EEAA = string_2;
 		}
 		CF042DA5.method_54();
-		return false;
+		return string_1 == "Success";
 	}
 
 	private int method_40(ref string D72C270F, int BEA14AB3, string CE12EF90, Chrome E9879629, GClass4 gclass4_0, string string_1)
@@ -9118,7 +9116,7 @@ public partial class fMain : Form
 					}
 					if (text3 == "[name=\"mirror_submit\"]")
 					{
-						int num5 = Convert.ToInt32(DD19ED37.method_14("return document.querySelectorAll('#mirror_section_phone .uiCloseButton.uiCloseButtonSmall').length").ToString());
+						int num5 = SafeInt(DD19ED37.method_14("return document.querySelectorAll('#mirror_section_phone .uiCloseButton.uiCloseButtonSmall').length").ToString());
 						for (int i = 0; i < num5; i++)
 						{
 							DD19ED37.method_19("#mirror_section_phone .uiCloseButton.uiCloseButtonSmall");
@@ -9130,7 +9128,7 @@ public partial class fMain : Form
 							DD19ED37.method_17("#pop_content [name=\"confirm\"]");
 							for (int j = 0; j < 10; j++)
 							{
-								if (Convert.ToInt32(DD19ED37.method_14("return document.querySelectorAll('#mirror_section_phone .uiCloseButton.uiCloseButtonSmall').length").ToString()) == num5 - i - 1)
+								if (SafeInt(DD19ED37.method_14("return document.querySelectorAll('#mirror_section_phone .uiCloseButton.uiCloseButtonSmall').length").ToString()) == num5 - i - 1)
 								{
 									break;
 								}
@@ -9441,7 +9439,7 @@ public partial class fMain : Form
 			chrome_0.F8091028(2.0);
 			int tickCount = Environment.TickCount;
 			int num3 = 60;
-			while (Environment.TickCount - tickCount <= num3 * 1000 && !chrome_0.CD930D04() && !chrome_0.CD930D04())
+			while (Environment.TickCount - tickCount <= num3 * 1000 && !chrome_0.CD930D04() && !chrome_0.E184CD03())
 			{
 				string text2 = chrome_0.method_15(0.0, new List<string> { "[aria-labelledby][role=\"dialog\"] [role=\"button\"] [aria-label][role=\"img\"]" });
 				string text3 = text2;
@@ -9841,7 +9839,7 @@ public partial class fMain : Form
 					D4AC6B12.method_19("[id*=\"month_" + dateTime.Year + "_" + dateTime.Month + "_more\"]");
 					D4AC6B12.F8091028(1.0);
 				}
-				int num2 = Convert.ToInt32(D4AC6B12.method_14("return document.querySelectorAll('[href*=\"activity_log/confirm_dialog\"]').length").ToString());
+				int num2 = SafeInt(D4AC6B12.method_14("return document.querySelectorAll('[href*=\"activity_log/confirm_dialog\"]').length").ToString());
 				for (int k = 0; k < num2; k++)
 				{
 					list.Add(D4AC6B12.method_14("return document.querySelectorAll('[href*=\"activity_log/confirm_dialog\"]')[" + k + "].href").ToString());
@@ -11447,7 +11445,7 @@ public partial class fMain : Form
 		int num = Base.rd.Next(AF2DFB36.method_2("nudSoLuongFrom"), AF2DFB36.method_2("nudSoLuongTo") + 1);
 		try
 		{
-			chrome_0.method_12("https://m.facebook.com/messages/");
+			chrome_0.method_12("https://www.facebook.com/messages/");
 			chrome_0.F8091028(1.0);
 			for (int i = 0; i < num; i++)
 			{
@@ -11497,7 +11495,7 @@ public partial class fMain : Form
 	{
 		try
 		{
-			chrome_0.method_12("https://m.facebook.com/settings/how_people_find_and_contact_you/");
+			chrome_0.method_12("https://www.facebook.com/settings/how_people_find_and_contact_you/");
 			chrome_0.F8091028(1.0);
 			if (chrome_0.D7A424AE("[data-store*=\"8787540733\"]", 20.0))
 			{
@@ -11509,7 +11507,7 @@ public partial class fMain : Form
 					chrome_0.F8091028(3.0);
 				}
 			}
-			chrome_0.method_12("https://m.facebook.com/settings/framework/msite/posts/?entry_point=unknown");
+			chrome_0.method_12("https://www.facebook.com/settings/framework/msite/posts/?entry_point=unknown");
 			chrome_0.F8091028(1.0);
 			if (chrome_0.D7A424AE("#root [role=\"button\"]", 15.0))
 			{
@@ -11521,7 +11519,7 @@ public partial class fMain : Form
 					chrome_0.F8091028(3.0);
 				}
 			}
-			chrome_0.method_12("https://m.facebook.com/privacy/touch/timeline_and_tagging");
+			chrome_0.method_12("https://www.facebook.com/privacy/touch/timeline_and_tagging");
 			chrome_0.F8091028(1.0);
 			if (chrome_0.D7A424AE("[data-store*=\"10153940308610734\"]", 15.0))
 			{
@@ -11533,7 +11531,7 @@ public partial class fMain : Form
 					chrome_0.F8091028(3.0);
 				}
 			}
-			chrome_0.method_12("https://m.facebook.com/privacy/touch/timeline_and_tagging");
+			chrome_0.method_12("https://www.facebook.com/privacy/touch/timeline_and_tagging");
 			if (chrome_0.D7A424AE("[data-store*=\"8787530733\"]", 15.0))
 			{
 				chrome_0.method_18("[data-store*=\"8787530733\"]");
@@ -11555,7 +11553,7 @@ public partial class fMain : Form
 		int result = 0;
 		try
 		{
-			chrome_0.method_12("https://m.facebook.com/privacy/touch/timeline_and_tagging");
+			chrome_0.method_12("https://www.facebook.com/privacy/touch/timeline_and_tagging");
 			chrome_0.F8091028(1.0);
 			if (chrome_0.D7A424AE("[data-store*=\"8787530733\"]", 15.0))
 			{
@@ -11567,7 +11565,7 @@ public partial class fMain : Form
 					chrome_0.F8091028(3.0);
 				}
 			}
-			chrome_0.method_12("https://m.facebook.com/settings/subscribe/");
+			chrome_0.method_12("https://www.facebook.com/settings/subscribe/");
 			chrome_0.F8091028(1.0);
 			if (chrome_0.D7A424AE("[action*=\"can_comment\"] label", 15.0))
 			{
@@ -11622,7 +11620,7 @@ public partial class fMain : Form
 			}
 			else
 			{
-				chrome_0.method_12("https://m.facebook.com/home.php");
+				chrome_0.method_12("https://www.facebook.com/home.php");
 			}
 		}
 		catch
@@ -11638,7 +11636,7 @@ public partial class fMain : Form
 		string string_ = F6061E95(int_3, "cPassword");
 		try
 		{
-			chrome_0.method_12("https://m.facebook.com/login_alerts/settings/");
+			chrome_0.method_12("https://www.facebook.com/login_alerts/settings/");
 			chrome_0.method_45(2, 3);
 			for (int i = 0; i < 2; i++)
 			{
@@ -11697,7 +11695,7 @@ public partial class fMain : Form
 		string text = "";
 		try
 		{
-			chrome_0.method_12("https://m.facebook.com/profile/intro/edit/public/");
+			chrome_0.method_12("https://www.facebook.com/profile/intro/edit/public/");
 			chrome_0.method_45(2, 3);
 			if (chrome_0.D7A424AE("[data-sigil=\"context-layer-root content-pane\"]", 10.0))
 			{
@@ -11726,7 +11724,7 @@ public partial class fMain : Form
 						list.Remove(text);
 						chrome_0.method_22("[type=\"text\"]", text);
 						chrome_0.method_45(3, 5);
-						num3 = Convert.ToInt32(chrome_0.method_14("return document.querySelectorAll('[data-sigil=\"content-pane\"] div:nth-child(2)>div:nth-child(2)>div>div').length").ToString());
+						num3 = SafeInt(chrome_0.method_14("return document.querySelectorAll('[data-sigil=\"content-pane\"] div:nth-child(2)>div:nth-child(2)>div>div').length").ToString());
 						if (num3 > 0)
 						{
 							chrome_0.method_18("[data-sigil=\"content-pane\"] div:nth-child(2)>div:nth-child(2)>div>div|" + Base.rd.Next(0, num3));
@@ -11937,7 +11935,7 @@ public partial class fMain : Form
 					}
 					else
 					{
-						chrome_0.method_12("https://mbasic.facebook.com/" + text3);
+						chrome_0.method_12("https://www.facebook.com/" + text3);
 					}
 					int num5 = chrome_0.method_125();
 					if (num5 == 1)
@@ -12160,7 +12158,7 @@ public partial class fMain : Form
 				}
 				else
 				{
-					chrome_0.method_12("https://m.facebook.com/send_page_invite/?pageid=" + text + "&reference=msite_friends_inviter_card");
+					chrome_0.method_12("https://www.facebook.com/send_page_invite/?pageid=" + text + "&reference=msite_friends_inviter_card");
 				}
 				int num3 = chrome_0.method_61();
 				if (num3 == 1)
@@ -12612,7 +12610,7 @@ public partial class fMain : Form
 			int num3 = 0;
 			int num4 = 0;
 			int num5 = 3;
-			chrome_0.method_12("https://mbasic.facebook.com/support/?num_to_show=1000");
+			chrome_0.method_12("https://www.facebook.com/support/?num_to_show=1000");
 			while (chrome_0.D7A424AE("[href^=\"/support/view_details\"]|" + num3, 5.0) && num2 < num)
 			{
 				num2++;
@@ -12633,7 +12631,7 @@ public partial class fMain : Form
 				if (chrome_0.D7A424AE("[href=\"/\"]"))
 				{
 					num3++;
-					chrome_0.method_12("https://mbasic.facebook.com/support/?num_to_show=1000");
+					chrome_0.method_12("https://www.facebook.com/support/?num_to_show=1000");
 					chrome_0.F8091028(2.0);
 					continue;
 				}
@@ -12711,7 +12709,7 @@ public partial class fMain : Form
 				}
 				if (num4 < num5)
 				{
-					chrome_0.method_12("https://mbasic.facebook.com/support/?num_to_show=1000");
+					chrome_0.method_12("https://www.facebook.com/support/?num_to_show=1000");
 					chrome_0.F8091028(2.0);
 					continue;
 				}
@@ -12732,7 +12730,7 @@ public partial class fMain : Form
 			int num;
 			do
 			{
-				chrome_0.method_12("https://mobile.facebook.com/profile.php");
+				chrome_0.method_12("https://www.facebook.com/profile.php");
 				chrome_0.F8091028(2.0);
 				num = chrome_0.method_61();
 				if (num != 1 || flag)
@@ -12823,7 +12821,7 @@ public partial class fMain : Form
 			int num5;
 			do
 			{
-				chrome_0.method_12("https://m.facebook.com/groups/?ref=bookmarks");
+				chrome_0.method_12("https://www.facebook.com/groups/?ref=bookmarks");
 				num5 = chrome_0.method_125();
 			}
 			while (num5 == 1);
@@ -12866,7 +12864,7 @@ public partial class fMain : Form
 							num5 = chrome_0.method_125();
 							if (num5 == 1)
 							{
-								chrome_0.method_12("https://m.facebook.com/groups/?ref=bookmarks");
+								chrome_0.method_12("https://www.facebook.com/groups/?ref=bookmarks");
 							}
 							else if (new List<int> { -3, -2, -1, 2 }.Contains(num5))
 							{
@@ -13071,11 +13069,11 @@ public partial class fMain : Form
 				{
 					if (flag8)
 					{
-						list.Sort((string C087B6AE, string A38FC626) => int.Parse(A38FC626.Split('|')[A38FC626.Split('|').Length - 2]).CompareTo(int.Parse(C087B6AE.Split('|')[C087B6AE.Split('|').Length - 2])));
+						list.Sort((string C087B6AE, string A38FC626) => SafeSortKey(A38FC626, 2).CompareTo(SafeSortKey(C087B6AE, 2)));
 					}
 					else
 					{
-						list.Sort((string string_0, string B42F9AAB) => int.Parse(B42F9AAB.Split('|').Last()).CompareTo(int.Parse(string_0.Split('|').Last())));
+						list.Sort((string string_0, string B42F9AAB) => SafeSortKey(B42F9AAB, 1).CompareTo(SafeSortKey(string_0, 1)));
 					}
 				}
 				else
@@ -14021,11 +14019,11 @@ public partial class fMain : Form
 				{
 					if (flag7)
 					{
-						list2.Sort((string BA2BD525, string string_0) => int.Parse(string_0.Split('|')[string_0.Split('|').Length - 2]).CompareTo(int.Parse(BA2BD525.Split('|')[BA2BD525.Split('|').Length - 2])));
+						list2.Sort((string BA2BD525, string string_0) => SafeSortKey(string_0, 2).CompareTo(SafeSortKey(BA2BD525, 2)));
 					}
 					else
 					{
-						list2.Sort((string string_0, string string_1) => int.Parse(string_1.Split('|').Last()).CompareTo(int.Parse(string_0.Split('|').Last())));
+						list2.Sort((string string_0, string string_1) => SafeSortKey(string_1, 1).CompareTo(SafeSortKey(string_0, 1)));
 					}
 				}
 				else
@@ -14076,7 +14074,7 @@ public partial class fMain : Form
 						IL_0683:
 						if (flag10)
 						{
-							F039B9BE.method_12("https://m.facebook.com/groups/" + text);
+							F039B9BE.method_12("https://www.facebook.com/groups/" + text);
 							F12A6CA2(int_3, E231BC22, F039B9BE, gclass4_0);
 						}
 						method_130(int_3, E231BC22 + string.Format(Language.GetValue("Đang share nhóm") + " ({0}/{1})", num5 + 1, num7) + "...");
@@ -14329,7 +14327,7 @@ public partial class fMain : Form
 							{
 								if (!text7.Contains("invite_response=accept"))
 								{
-									chrome_0.method_12("https://mobile.facebook.com/groups/" + text6 + "?view=info");
+									chrome_0.method_12("https://www.facebook.com/groups/" + text6 + "?view=info");
 									chrome_0.F8091028(2.0);
 									int num8 = chrome_0.method_125();
 									if (num8 == 1)
@@ -14373,7 +14371,7 @@ public partial class fMain : Form
 								}
 								else
 								{
-									chrome_0.method_12("https://mobile.facebook.com/groups/" + text6 + "/?notif_t=added_to_group_reminder");
+									chrome_0.method_12("https://www.facebook.com/groups/" + text6 + "/?notif_t=added_to_group_reminder");
 									chrome_0.F8091028(1.0);
 									string text8 = chrome_0.GetURL();
 									if (chrome_0.D7A424AE("[data-ajaxify-href*=\"invite_response=decline\"]", 10.0))
@@ -14513,7 +14511,7 @@ public partial class fMain : Form
 					int num6;
 					do
 					{
-						EE1CBB13.method_12("https://m.facebook.com/browse/group/members/?id=" + text + "&start=0&listType=list_nonfriend_nonadmin");
+						EE1CBB13.method_12("https://www.facebook.com/browse/group/members/?id=" + text + "&start=0&listType=list_nonfriend_nonadmin");
 						EE1CBB13.F8091028(2.0);
 						num6 = EE1CBB13.method_125();
 					}
@@ -14728,7 +14726,7 @@ public partial class fMain : Form
 				IL_055e:
 				if (!flag3)
 				{
-					chrome_0.method_12("https://mbasic.facebook.com/search/groups/?q=" + string_2.smethod_3() + "&source=filter&isTrending=0&paipv=0");
+					chrome_0.method_12("https://www.facebook.com/search/groups/?q=" + string_2.smethod_3() + "&source=filter&isTrending=0&paipv=0");
 				}
 				else
 				{
@@ -15015,7 +15013,7 @@ public partial class fMain : Form
 				{
 					if (!flag)
 					{
-						chrome_0.method_12("https://m.facebook.com/removefriend.php?friend_id=" + text4 + "&unref=bd_profile_button");
+						chrome_0.method_12("https://www.facebook.com/removefriend.php?friend_id=" + text4 + "&unref=bd_profile_button");
 					}
 					else
 					{
@@ -15169,7 +15167,7 @@ public partial class fMain : Form
 					IL_03be:
 					if (!flag)
 					{
-						chrome_0.method_12("https://m.facebook.com/groups/members/search/?group_id=" + list[num4]);
+						chrome_0.method_12("https://www.facebook.com/groups/members/search/?group_id=" + list[num4]);
 					}
 					else
 					{
@@ -15213,11 +15211,11 @@ public partial class fMain : Form
 											{
 												text = list2[Base.rd.Next(0, list2.Count)];
 												list2.Remove(text);
-												num8 = Convert.ToInt32(chrome_0.method_14("return document.querySelectorAll('[data-sigil=\"tokenizer-input-container\"]>div>span').length").ToString());
+												num8 = SafeInt(chrome_0.method_14("return document.querySelectorAll('[data-sigil=\"tokenizer-input-container\"]>div>span').length").ToString());
 												chrome_0.method_22("[data-sigil=\" tokenizer-input focus-receiver\"]", text);
 												chrome_0.F8091028(0.5);
 												chrome_0.F217FA96("[data-sigil=\" tokenizer-input focus-receiver\"]");
-												num9 = Convert.ToInt32(chrome_0.method_14("return document.querySelectorAll('[data-sigil=\"tokenizer-input-container\"]>div>span').length").ToString());
+												num9 = SafeInt(chrome_0.method_14("return document.querySelectorAll('[data-sigil=\"tokenizer-input-container\"]>div>span').length").ToString());
 												if (num8 == num9)
 												{
 													chrome_0.EB2B3FB0("[data-sigil=\" tokenizer-input focus-receiver\"]");
@@ -15236,7 +15234,7 @@ public partial class fMain : Form
 									chrome_0.method_45(3, 4);
 									if (chrome_0.D7A424AE("#addMembersInfoArea>span", 5.0))
 									{
-										num3 += Convert.ToInt32(Regex.Match(chrome_0.method_14("return document.querySelector('#addMembersInfoArea>span').innerText").ToString(), "(.*?) ").Groups[1].Value);
+										num3 += SafeInt(Regex.Match(chrome_0.method_14("return document.querySelector('#addMembersInfoArea>span').innerText").ToString(), "(.*?) ").Groups[1].Value);
 									}
 								}
 							}
@@ -15341,7 +15339,7 @@ public partial class fMain : Form
 						{
 							if (num5 < 5 && chrome_0.D7A424AE("#see_older_threads", 3.0))
 							{
-								num3 = Convert.ToInt32(chrome_0.method_14("return document.querySelectorAll('#threadlist_rows a').length").ToString()) - 1;
+								num3 = SafeInt(chrome_0.method_14("return document.querySelectorAll('#threadlist_rows a').length").ToString()) - 1;
 								if (num3 >= num2)
 								{
 									break;
@@ -15351,7 +15349,7 @@ public partial class fMain : Form
 								num5++;
 								continue;
 							}
-							num3 = Convert.ToInt32(chrome_0.method_14("return document.querySelectorAll('#threadlist_rows a').length").ToString());
+							num3 = SafeInt(chrome_0.method_14("return document.querySelectorAll('#threadlist_rows a').length").ToString());
 							if (num3 != 0)
 							{
 								break;
@@ -15855,7 +15853,7 @@ public partial class fMain : Form
 					C52B61BA.F8091028(1.0);
 				}
 			}
-			C52B61BA.method_12("https://m.facebook.com/");
+			C52B61BA.method_12("https://www.facebook.com/");
 		}
 		catch
 		{
@@ -15975,7 +15973,7 @@ public partial class fMain : Form
 									if (num11 != 0 && num10 < 2)
 									{
 										num10++;
-										chrome_0.method_12("https://m.facebook.com/friends/center/requests/all");
+										chrome_0.method_12("https://www.facebook.com/friends/center/requests/all");
 										chrome_0.method_45(2, 3);
 										num11 = -1;
 										continue;
@@ -16201,7 +16199,7 @@ public partial class fMain : Form
 			List<string> list2 = new List<string>();
 			if (!chrome_0.GetURL().StartsWith("https://mbasic.facebook.com"))
 			{
-				chrome_0.method_12("https://mbasic.facebook.com/");
+				chrome_0.method_12("https://www.facebook.com/");
 			}
 			string text7 = "https://mbasic.facebook.com/friends/center/requests/all";
 			do
@@ -16289,7 +16287,7 @@ public partial class fMain : Form
 			while (true)
 			{
 				IL_024f:
-				chrome_0.method_12("https://mobile.facebook.com/search/people/?q=" + string_ + "&source=filter&isTrending=0");
+				chrome_0.method_12("https://www.facebook.com/search/people/?q=" + string_ + "&source=filter&isTrending=0");
 				int num4 = chrome_0.method_125();
 				if (num4 == 1)
 				{
@@ -16422,7 +16420,7 @@ public partial class fMain : Form
 			int num3 = chrome_0.method_50(int_, f4960BA);
 			while (true)
 			{
-				chrome_0.method_12("https://m.facebook.com/friends/center/suggestions/?mff_nav=1&ref=bookmarks?Location=en_US");
+				chrome_0.method_12("https://www.facebook.com/friends/center/suggestions/?mff_nav=1&ref=bookmarks?Location=en_US");
 				chrome_0.F8091028(2.0);
 				int num4 = chrome_0.method_125();
 				if (num4 == 1)
@@ -16674,7 +16672,7 @@ public partial class fMain : Form
 					int num6;
 					do
 					{
-						chrome_0.method_12("https://mobile.facebook.com/profile.php");
+						chrome_0.method_12("https://www.facebook.com/profile.php");
 						chrome_0.F8091028(2.0);
 						num6 = chrome_0.method_125();
 					}
@@ -16814,7 +16812,7 @@ public partial class fMain : Form
 						{
 							for (int l = 0; l < 120; l++)
 							{
-								if (Convert.ToInt32(chrome_0.method_14("return (document.querySelectorAll('#structured_composer_form [role=\"presentation\"] img').length+'')").ToString()) >= num11 && chrome_0.method_30("#structured_composer_form [role=\"presentation\"]>div") == chrome_0.method_30("#structured_composer_form [role=\"presentation\"] img"))
+								if (SafeInt(chrome_0.method_14("return (document.querySelectorAll('#structured_composer_form [role=\"presentation\"] img').length+'')").ToString()) >= num11 && chrome_0.method_30("#structured_composer_form [role=\"presentation\"]>div") == chrome_0.method_30("#structured_composer_form [role=\"presentation\"] img"))
 								{
 									break;
 								}
@@ -16890,10 +16888,25 @@ public partial class fMain : Form
 		return num4;
 	}
 
+	private static int SafeInt(object value)
+	{
+		int result;
+		return (value != null && int.TryParse(value.ToString().Trim(), out result)) ? result : 0;
+	}
+
+	private static int SafeSortKey(string item, int fromEnd)
+	{
+		string[] array = item.Split('|');
+		int index = array.Length - fromEnd;
+		int result;
+		return (index >= 0 && index < array.Length && int.TryParse(array[index].Trim(), out result)) ? result : 0;
+	}
+
+
 	public int B8B090B3(int int_3, string string_1, Chrome chrome_0, GClass4 gclass4_0, string E105C011 = "")
 	{
 		int typeBrowserLogin = C5034B95.smethod_0("configInteractGeneral").method_2("typeBrowserLogin");
-		string text = (typeBrowserLogin == 0) ? "https://m.facebook.com/" : ((typeBrowserLogin == 2) ? "https://mbasic.facebook.com/" : "https://www.facebook.com/");
+		string text = "https://www.facebook.com/";
 		gclass4_0.method_4("link", text);
 		return C1A9CA02(int_3, string_1, chrome_0, gclass4_0, E105C011);
 	}
@@ -16901,7 +16914,7 @@ public partial class fMain : Form
 	public int method_92(int int_3, string string_1, Chrome chrome_0, GClass4 gclass4_0, string DA1D4496 = "")
 	{
 		int typeBrowserLogin = C5034B95.smethod_0("configInteractGeneral").method_2("typeBrowserLogin");
-		string text = (typeBrowserLogin == 0) ? "https://m.facebook.com/me" : ((typeBrowserLogin == 2) ? "https://mbasic.facebook.com/me" : "https://www.facebook.com/me");
+		string text = "https://www.facebook.com/me";
 		gclass4_0.method_4("link", text);
 		return C1A9CA02(int_3, string_1, chrome_0, gclass4_0, DA1D4496);
 	}
@@ -16917,7 +16930,7 @@ public partial class fMain : Form
 	{
 		List<string> list = gclass4_0.method_1("txtTuKhoa");
 		string string_ = list[int_3 % list.Count];
-		string text = "https://m.facebook.com/search/posts?q=" + Commom.smethod_54(string_) + "&filters=eyJyZWNlbnRfcG9zdHM6MCI6IntcIm5hbWVcIjpcInJlY2VudF9wb3N0c1wiLFwiYXJnc1wiOlwiXCJ9In0%3D";
+		string text = "https://www.facebook.com/search/posts?q=" + Commom.smethod_54(string_) + "&filters=eyJyZWNlbnRfcG9zdHM6MCI6IntcIm5hbWVcIjpcInJlY2VudF9wb3N0c1wiLFwiYXJnc1wiOlwiXCJ9In0%3D";
 		if (gclass4_0.method_3("ckbPostAds"))
 		{
 			text = "https://www.facebook.com/search/top/?q=" + Commom.smethod_54(string_);
@@ -17004,7 +17017,6 @@ public partial class fMain : Form
 						if (!flag)
 						{
 							flag = true;
-							try { chrome_0.ChromeDriver_0.Manage().Window.Maximize(); } catch { }
 							if (chrome_0.method_49() == 1)
 							{
 								continue;
@@ -18212,7 +18224,7 @@ public partial class fMain : Form
 			}
 		}
 		string_1 = $"{num2}/{list.Count}";
-		return 0;
+		return num2;
 	}
 
 	public int method_95(ref int F00C45B3, int DDA412A8, string D69B1D21, Chrome chrome_0, GClass4 gclass4_0, string string_1, int BFB244A7)
@@ -18290,7 +18302,7 @@ public partial class fMain : Form
 				}
 				string text = list.smethod_8();
 				list.Remove(text);
-				string text2 = "https://mobile.facebook.com/profile.php?id=" + text;
+				string text2 = "https://www.facebook.com/profile.php?id=" + text;
 				F4AB76AB.method_4("link", text2);
 				C1A9CA02(int_3, E1AE901C, chrome_0, F4AB76AB, $"{string_1} ({i + 1}/{num3}):");
 				int item = chrome_0.method_125();
@@ -18325,7 +18337,7 @@ public partial class fMain : Form
 				}
 				string text = source.smethod_8();
 				source.Remove(text);
-				string text2 = "https://mobile.facebook.com/groups/" + text + "?sorting_setting=CHRONOLOGICAL";
+				string text2 = "https://www.facebook.com/groups/" + text + "?sorting_setting=CHRONOLOGICAL";
 				DD17779B.method_4("link", text2);
 				C1A9CA02(int_3, string_1, B7BC5CA9, DD17779B, $"{string_2} ({i + 1}/{num3}):");
 				int item = B7BC5CA9.method_125();
@@ -18360,7 +18372,7 @@ public partial class fMain : Form
 				}
 				string text = list.smethod_8();
 				list.Remove(text);
-				string text2 = "https://mobile.facebook.com/" + text;
+				string text2 = "https://www.facebook.com/" + text;
 				AA2D998D.method_4("link", text2);
 				C1A9CA02(int_3, BB8A7AB4, chrome_0, AA2D998D, $"{F3190211} ({i + 1}/{num3}):");
 				int item = chrome_0.method_125();
@@ -18590,6 +18602,10 @@ public partial class fMain : Form
 						{
 							method_130(int_3, C89E33A7 + Language.GetValue("Đang") + $" {string_1} ({num6}/{num8}:{num7 + 1}/{num11})...");
 							if (num7 >= num11)
+							{
+								break;
+							}
+							if (i >= list3.Count)
 							{
 								break;
 							}
@@ -19220,7 +19236,7 @@ public partial class fMain : Form
 					method_130(int_3, string_1 + Language.GetValue("Đang") + $" {string_2} ({num5 + 1}/{num7})...");
 					if (flag5 && num4 == 0)
 					{
-						A525870C.method_12("https://mobile.facebook.com/" + (Commom.smethod_45(text) ? ("profile.php?id=" + text) : text));
+						A525870C.method_12("https://www.facebook.com/" + (Commom.smethod_45(text) ? ("profile.php?id=" + text) : text));
 						A525870C.method_69();
 						F12A6CA2(int_3, string_1, A525870C, gclass4_0);
 					}
@@ -19295,7 +19311,7 @@ public partial class fMain : Form
 						method_131(int_3, string_1 + Language.GetValue("Đang") + $" {string_2} ({num5}/{num7}), đợi {{time}}s...", int_4, int_5);
 						if (flag5 && num4 == 1)
 						{
-							A525870C.method_12("https://mobile.facebook.com/" + (Commom.smethod_45(text) ? ("profile.php?id=" + text) : text));
+							A525870C.method_12("https://www.facebook.com/" + (Commom.smethod_45(text) ? ("profile.php?id=" + text) : text));
 							A525870C.method_69();
 							F12A6CA2(int_3, string_1, A525870C, gclass4_0);
 						}
@@ -19584,6 +19600,9 @@ public partial class fMain : Form
 			while (!Base.smethod_5() && Environment.TickCount - tickCount < num4 * 1000 && !chrome_0.CD930D04() && num < num2 && chrome_0.D7A424AE("[role=\"main\"] [role=\"textbox\"]", 5.0))
 			{
 				chrome_0.method_20("[role=\"main\"] [role=\"textbox\"]");
+				string[] wishes = new string[] { "Chúc mừng sinh nhật! Chúc bạn luôn vui vẻ, mạnh khỏe và hạnh phúc!", "Happy birthday! Wishing you a wonderful day!", "Sinh nhật vui vẻ nhé! Chúc bạn mọi điều tốt đẹp nhất!" };
+				chrome_0.method_22("[role=\"main\"] [role=\"textbox\"]", wishes[Base.rd.Next(0, wishes.Length)]);
+				chrome_0.F8091028(1.0);
 				chrome_0.F217FA96("[role=\"main\"] [role=\"textbox\"]");
 				chrome_0.F8091028(2.0);
 				num++;
@@ -19707,7 +19726,7 @@ public partial class fMain : Form
 					}
 					else
 					{
-						B22AE883.method_12("https://mobile.facebook.com/" + (Commom.smethod_45(text) ? ("profile.php?id=" + text) : text));
+						B22AE883.method_12("https://www.facebook.com/" + (Commom.smethod_45(text) ? ("profile.php?id=" + text) : text));
 					}
 					if (!B22AE883.D6BBEDA3())
 					{
@@ -19746,7 +19765,7 @@ public partial class fMain : Form
 									F12A6CA2(int_3, F809C891, B22AE883, B9063D90);
 									if (num6 == 0)
 									{
-										B22AE883.method_12("https://mobile.facebook.com/" + (Commom.smethod_45(text) ? ("profile.php?id=" + text) : text));
+										B22AE883.method_12("https://www.facebook.com/" + (Commom.smethod_45(text) ? ("profile.php?id=" + text) : text));
 										B22AE883.method_69();
 									}
 									else
@@ -19816,7 +19835,7 @@ public partial class fMain : Form
 									F12A6CA2(int_3, F809C891, B22AE883, B9063D90);
 									if (num6 == 0)
 									{
-										B22AE883.method_12("https://mobile.facebook.com/" + (Commom.smethod_45(text) ? ("profile.php?id=" + text) : text));
+										B22AE883.method_12("https://www.facebook.com/" + (Commom.smethod_45(text) ? ("profile.php?id=" + text) : text));
 										B22AE883.method_69();
 									}
 									else
@@ -19917,7 +19936,7 @@ public partial class fMain : Form
 									chrome_0.method_45(2, 3);
 									if (chrome_0.D7A424AE("[data-sigil=\"m-add-friend-flyout\"] button", 10.0))
 									{
-										int num6 = Convert.ToInt32(chrome_0.method_14("return document.querySelectorAll('[data-sigil=\"touchable m-add-friend\"] button').length").ToString());
+										int num6 = SafeInt(chrome_0.method_14("return document.querySelectorAll('[data-sigil=\"touchable m-add-friend\"] button').length").ToString());
 										int num7 = 0;
 										while (num7 < num6)
 										{
@@ -20227,7 +20246,7 @@ public partial class fMain : Form
 	private void method_110(Chrome chrome_0, List<string> list_5, int int_3)
 	{
 		List<string> list = C499BE3B(list_5);
-		int num = Convert.ToInt32(chrome_0.method_14("return document.querySelectorAll('textarea').length").ToString());
+		int num = SafeInt(chrome_0.method_14("return document.querySelectorAll('textarea').length").ToString());
 		if (num > 0)
 		{
 			for (int i = 2; i < num + 2; i++)
@@ -22131,7 +22150,7 @@ public partial class fMain : Form
 		try
 		{
 			FC135F08.method_49("vi_VN");
-			FC135F08.method_12("https://m.facebook.com/account_status");
+			FC135F08.method_12("https://www.facebook.com/account_status");
 			string text = FC135F08.method_14("return document.querySelector('[data-nt=\"NT:DECOR\"]').innerText.split('\\n').filter(e => e.includes('không thể'))[0]??''").ToString();
 			if (text != "")
 			{
@@ -22423,7 +22442,7 @@ public partial class fMain : Form
 			{
 				if (!chrome_0.GetURL().StartsWith("https://mbasic.facebook.com/"))
 				{
-					chrome_0.method_12("https://mbasic.facebook.com/");
+					chrome_0.method_12("https://www.facebook.com/");
 				}
 				if (chrome_0.method_61() == 3)
 				{
@@ -22462,7 +22481,7 @@ public partial class fMain : Form
 			{
 				if (!chrome_0.GetURL().StartsWith("https://mobile.facebook.com/"))
 				{
-					chrome_0.method_12("https://mobile.facebook.com/");
+					chrome_0.method_12("https://www.facebook.com/");
 				}
 				if (chrome_0.method_61() == 2)
 				{
@@ -23419,7 +23438,7 @@ public partial class fMain : Form
 		{
 			return 0;
 		}
-		return Convert.ToInt32(text.Split(' ')[1].Trim());
+		return SafeInt(text.Split(' ')[1].Trim());
 	}
 
 	public void method_132(int int_3, int int_4)

@@ -2869,7 +2869,7 @@ public partial class fMain : Form
 									{
 										chrome.BE160BA0("i_user");
 										chrome.method_12(string_13);
-										chrome.method_54();
+										;
 										chrome.method_52();
 									}
 								}
@@ -4717,7 +4717,7 @@ public partial class fMain : Form
 		}
 		string text3 = text.StartsWith("http") ? text.TrimEnd('/') : ("https://www.facebook.com/" + text);
 		text3 += "/reviews";
-		chrome_0.method_53();
+		;
 		chrome_0.method_12(text3, FC3A841F: true);
 		chrome_0.method_60();
 		bool flag3 = chrome_0.A42C8002(text2);
@@ -4728,7 +4728,7 @@ public partial class fMain : Form
 				dictionary_25[string_2].Add(text2);
 			}
 		}
-		chrome_0.method_54();
+		;
 		return flag3 ? 1 : 0;
 	}
 
@@ -7144,7 +7144,7 @@ public partial class fMain : Form
 				CEB22027.method_98(string_2);
 			}
 		}
-		CEB22027.method_54();
+		;
 		return 1;
 	}
 
@@ -7255,7 +7255,7 @@ public partial class fMain : Form
 		}
 		if (flag5)
 		{
-			chrome_0.method_54();
+			;
 		}
 		return gClass;
 	}
@@ -7458,7 +7458,7 @@ public partial class fMain : Form
 							if (!flag4)
 							{
 								flag4 = true;
-								F50C9484.method_53();
+								;
 								if (F50C9484.method_49() == 1)
 								{
 									continue;
@@ -7532,7 +7532,7 @@ public partial class fMain : Form
 		}
 		if (flag4)
 		{
-			F50C9484.method_54();
+			;
 		}
 		return 1;
 	}
@@ -7743,7 +7743,7 @@ public partial class fMain : Form
 					if (num4 == 2)
 					{
 						chrome_0.method_49();
-						chrome_0.method_53();
+						;
 						while (true)
 						{
 							chrome_0.method_12("https://www.facebook.com/settings?tab=account&section=email");
@@ -8237,7 +8237,7 @@ public partial class fMain : Form
 				select string_0).First()).Replace(" ", "").ToLower() + Commom.B820DC86(6, "0") + Regex.Match(input, "@\\w+.\\w+").Value;
 			goto IL_04e4;
 			IL_1598:
-			chrome_0.method_54();
+			;
 			goto IL_1960;
 			IL_0ecf:
 			method_130(int_3, string_3 + Language.GetValue("Đang") + " Submit otp ok...");
@@ -8450,7 +8450,7 @@ public partial class fMain : Form
 
 	private bool method_37(int B036481B, Chrome E5053B9E, ref string string_1, string string_2, string AF90E621, string EC2BF091)
 	{
-		E5053B9E.method_53();
+		;
 		E5053B9E.method_49();
 		try
 		{
@@ -8634,7 +8634,7 @@ public partial class fMain : Form
 		}
 		goto IL_056d;
 		IL_0567:
-		E5053B9E.method_54();
+		;
 		goto IL_056d;
 		IL_056d:
 		return false;
@@ -8642,7 +8642,7 @@ public partial class fMain : Form
 
 	private bool method_38(int int_3, Chrome chrome_0, ref string D73724A5, string string_1, string string_2, string string_3)
 	{
-		chrome_0.method_53();
+		;
 		chrome_0.method_49();
 		try
 		{
@@ -8761,7 +8761,7 @@ public partial class fMain : Form
 		}
 		goto IL_03e3;
 		IL_03dd:
-		chrome_0.method_54();
+		;
 		goto IL_03e3;
 		IL_03e3:
 		return false;
@@ -8770,7 +8770,7 @@ public partial class fMain : Form
 	private bool method_39(int B4BC3F8E, Chrome CF042DA5, ref string string_1, string D59A8486, string string_2)
 	{
 		CF042DA5.method_49();
-		CF042DA5.method_53();
+		;
 		try
 		{
 			int num;
@@ -8870,7 +8870,7 @@ public partial class fMain : Form
 			method_134(B4BC3F8E, "cPassword", string_2, "pass");
 			CF042DA5.C234EEAA = string_2;
 		}
-		CF042DA5.method_54();
+		;
 		return string_1 == "Success";
 	}
 
@@ -9093,7 +9093,7 @@ public partial class fMain : Form
 			{
 			case 0:
 			{
-				DD19ED37.method_53();
+				;
 				DD19ED37.method_12("https://www.facebook.com/update_security_info.php");
 				DD19ED37.F8091028(1.0);
 				int num4 = 0;
@@ -9233,7 +9233,7 @@ public partial class fMain : Form
 							break;
 						}
 					}
-					DD19ED37.method_54();
+					;
 					goto IL_096f;
 				}
 				goto end_IL_0088;
@@ -9434,7 +9434,7 @@ public partial class fMain : Form
 			int num = 3;
 			int num2 = 3;
 			string text = "";
-			chrome_0.method_53();
+			;
 			chrome_0.method_12("https://accountscenter.facebook.com/password_and_security/login_activity?locale=en_US");
 			chrome_0.F8091028(2.0);
 			int tickCount = Environment.TickCount;
@@ -9519,7 +9519,7 @@ public partial class fMain : Form
 		catch
 		{
 		}
-		chrome_0.method_54();
+		;
 		return result;
 	}
 
@@ -9614,27 +9614,65 @@ public partial class fMain : Form
 			List<string> list = C499BE3B(F53E0407[string_2]);
 			try
 			{
-				for (int num3 = Base.rd.Next(minValue, num2 + 1); num < num3; D130FF1F.method_12("https://www.facebook.com/" + text + "/reviews/?ref=page_internal"), D130FF1F.F8091028(1.0))
+				int num3 = Base.rd.Next(minValue, num2 + 1);
+				int delayFrom = gclass4_0.method_2("nudDelayFrom", 3);
+				int delayTo = gclass4_0.method_2("nudDelayTo", 5);
+				List<string> reviewTexts = gclass4_0.method_1("txtComment");
+				while (num < num3 && !Base.smethod_5())
 				{
 					if (string_2 != "" && !flag)
 					{
-						if (list.Count != 0)
-						{
-							text = list[Base.rd.Next(0, list.Count)];
-							list.Remove(text);
-							continue;
-						}
-						break;
-					}
-					lock (F53E0407)
-					{
-						if (F53E0407[string_2].Count == 0)
+						if (list.Count == 0)
 						{
 							break;
 						}
-						text = F53E0407[string_2][Base.rd.Next(0, F53E0407[string_2].Count)];
-						F53E0407[string_2].Remove(text);
+						text = list[Base.rd.Next(0, list.Count)];
+						list.Remove(text);
+					}
+					else
+					{
+						lock (F53E0407)
+						{
+							if (F53E0407[string_2].Count == 0)
+							{
+								break;
+							}
+							text = F53E0407[string_2][Base.rd.Next(0, F53E0407[string_2].Count)];
+							F53E0407[string_2].Remove(text);
+						}
+					}
+					D130FF1F.method_12(text.StartsWith("http") ? (text.TrimEnd('/') + "/reviews") : ("https://www.facebook.com/" + text + "/reviews"));
+					D130FF1F.F8091028(2.0);
+					int reviewState = D130FF1F.method_125();
+					if (reviewState == 1)
+					{
 						continue;
+					}
+					if (new List<int> { -3, -2, -1, 2 }.Contains(reviewState))
+					{
+						return -1;
+					}
+					D130FF1F.method_60();
+					string recommendSel = "[aria-label=\"Yes\"], [aria-label=\"Có\"], [aria-label=\"Recommend\"], [aria-label=\"Đề xuất\"]";
+					if (!D130FF1F.D7A424AE(recommendSel, 8.0))
+					{
+						continue;
+					}
+					D130FF1F.method_18(recommendSel);
+					D130FF1F.F8091028(1.5);
+					string reviewBox = "[role=\"dialog\"] [role=\"textbox\"]";
+					if (reviewTexts != null && reviewTexts.Count > 0 && D130FF1F.D7A424AE(reviewBox, 5.0))
+					{
+						D130FF1F.method_22(reviewBox, reviewTexts[Base.rd.Next(0, reviewTexts.Count)]);
+						D130FF1F.F8091028(1.0);
+					}
+					string postSel = "[role=\"dialog\"] [aria-label=\"Post\"], [role=\"dialog\"] [aria-label=\"Đăng\"]";
+					if (D130FF1F.D7A424AE(postSel, 5.0))
+					{
+						D130FF1F.method_18(postSel);
+						D130FF1F.F8091028(3.0);
+						num++;
+						method_131(int_3, string_1 + Language.GetValue("Đang") + " " + B12597AD + " (" + num + "/" + num3 + "), {time}s...", delayFrom, delayTo);
 					}
 				}
 			}
@@ -9654,7 +9692,7 @@ public partial class fMain : Form
 	private int method_47(int int_3, string string_1, Chrome E38BDFB6, GClass4 gclass4_0, string string_2, string string_3)
 	{
 		E38BDFB6.method_49();
-		E38BDFB6.method_53();
+		;
 		int result = 0;
 		try
 		{
@@ -9677,9 +9715,13 @@ public partial class fMain : Form
 			int num3 = E38BDFB6.method_50(int_4, f4960BA);
 			string text = Commom.smethod_94(string_4);
 			E38BDFB6.method_12("https://www.facebook.com/" + text);
-			if (E38BDFB6.D7A424AE("[aria-label^=\"Play\"]", 10.0))
+			bool hasPlayBtn = E38BDFB6.D7A424AE("[aria-label^=\"Play\"], [aria-label^=\"Phát\"]", 10.0);
+			if (hasPlayBtn || E38BDFB6.D7A424AE("video", 5.0))
 			{
-				E38BDFB6.E11EB838("[aria-label^=\"Play\"]");
+				if (hasPlayBtn)
+				{
+					E38BDFB6.E11EB838("[aria-label^=\"Play\"], [aria-label^=\"Phát\"]");
+				}
 				E38BDFB6.F8091028(2.0);
 				if (!E38BDFB6.D7A424AE("[aria-label^=\"Write a comment\"]"))
 				{
@@ -9771,6 +9813,7 @@ public partial class fMain : Form
 								num8++;
 								continue;
 							}
+							result = 1;
 							goto end_IL_001e;
 						}
 					}
@@ -9779,6 +9822,7 @@ public partial class fMain : Form
 						int num10 = (Environment.TickCount - tickCount) / 1000;
 						if (num3 < num10)
 						{
+							result = 1;
 							break;
 						}
 						method_130(int_3, string_1 + Language.GetValue("Đang ") + string_2 + ", còn " + (num3 - num10) + "s...");
@@ -9791,7 +9835,7 @@ public partial class fMain : Form
 		catch
 		{
 		}
-		E38BDFB6.method_54();
+		;
 		return result;
 	}
 
@@ -10717,7 +10761,7 @@ public partial class fMain : Form
 			DA9C9817 = "data:,"
 		};
 		method_130(AE2D5F21, DC8D1B26 + "Unlock checkpoint...");
-		F631021C.method_53();
+		;
 		if (F631021C.method_61() != 1)
 		{
 			F631021C.method_12("https://www.facebook.com");
@@ -10907,7 +10951,7 @@ public partial class fMain : Form
 			F631021C.F8091028(2.0);
 			F631021C.method_33("#checkpointSubmitButton[disabled]", 30);
 		}
-		F631021C.method_54();
+		;
 		chrome.A4B307B3();
 		return result;
 	}
@@ -10934,7 +10978,7 @@ public partial class fMain : Form
 		int num = 0;
 		method_130(int_3, string_1 + "Unlock 956...");
 		chrome_0.method_49();
-		chrome_0.method_53();
+		;
 		chrome_0.method_12("https://facebook.com/");
 		string text6 = "";
 		int num2 = 0;
@@ -11397,7 +11441,7 @@ public partial class fMain : Form
 			Commom.smethod_57(chrome_0, null, "Unlock 956");
 			break;
 		}
-		chrome_0.method_54();
+		;
 		chrome.A4B307B3();
 		return result;
 	}
@@ -11595,7 +11639,7 @@ public partial class fMain : Form
 		gclass4_0.method_3("ckbFollow");
 		gclass4_0.method_3("ckbBio");
 		Base.rd.Next(gclass4_0.method_2("nudSoLuongFrom"), gclass4_0.method_2("nudSoLuongTo") + 1);
-		chrome_0.method_53();
+		;
 		try
 		{
 			string_1 = "fail";
@@ -11626,7 +11670,7 @@ public partial class fMain : Form
 		catch
 		{
 		}
-		chrome_0.method_54();
+		;
 		return result;
 	}
 
@@ -11809,7 +11853,7 @@ public partial class fMain : Form
 		int num2 = Base.rd.Next(int_4, int_5 + 1);
 		try
 		{
-			chrome_0.method_53();
+			;
 			int num3;
 			do
 			{
@@ -11849,7 +11893,7 @@ public partial class fMain : Form
 		catch (Exception)
 		{
 		}
-		chrome_0.method_54();
+		;
 		return num;
 	}
 
@@ -11959,7 +12003,7 @@ public partial class fMain : Form
 						if (!flag7)
 						{
 							flag7 = true;
-							chrome_0.method_53();
+							;
 							if (chrome_0.method_49() == 1)
 							{
 								continue;
@@ -12132,7 +12176,7 @@ public partial class fMain : Form
 		}
 		if (flag7)
 		{
-			chrome_0.method_54();
+			;
 		}
 		return num2;
 	}
@@ -12166,7 +12210,7 @@ public partial class fMain : Form
 					if (!flag)
 					{
 						flag = true;
-						chrome_0.method_53();
+						;
 						if (chrome_0.method_49() == 1)
 						{
 							continue;
@@ -12213,7 +12257,7 @@ public partial class fMain : Form
 		}
 		if (flag)
 		{
-			chrome_0.method_54();
+			;
 		}
 		return num;
 	}
@@ -12224,7 +12268,7 @@ public partial class fMain : Form
 		FA3D9931.method_65();
 		FA3D9931.method_49();
 		int num = 0;
-		FA3D9931.method_53();
+		;
 		try
 		{
 			bool flag = false;
@@ -12596,7 +12640,7 @@ public partial class fMain : Form
 		catch
 		{
 		}
-		FA3D9931.method_54();
+		;
 		return num;
 	}
 
@@ -12738,7 +12782,7 @@ public partial class fMain : Form
 					break;
 				}
 				flag = true;
-				chrome_0.method_53();
+				;
 			}
 			while (chrome_0.method_49() == 1);
 			if (num == 1 || num == 3)
@@ -12755,7 +12799,7 @@ public partial class fMain : Form
 		}
 		if (flag)
 		{
-			chrome_0.method_54();
+			;
 		}
 		return 0;
 	}
@@ -12835,7 +12879,7 @@ public partial class fMain : Form
 				if (!flag2)
 				{
 					flag2 = true;
-					chrome_0.method_53();
+					;
 					chrome_0.method_49();
 					chrome_0.method_12("https://www.facebook.com/groups/categories/");
 				}
@@ -12911,7 +12955,7 @@ public partial class fMain : Form
 		}
 		if (flag2)
 		{
-			chrome_0.method_54();
+			;
 		}
 		return num4;
 	}
@@ -12975,7 +13019,7 @@ public partial class fMain : Form
 		}
 		new List<string>();
 		List<string> list = new List<string>();
-		AA2A799C.method_53();
+		;
 		try
 		{
 			if (flag2)
@@ -13245,7 +13289,7 @@ public partial class fMain : Form
 		}
 		goto IL_0d88;
 		IL_0d88:
-		AA2A799C.method_54();
+		;
 		return num5;
 	}
 
@@ -13436,7 +13480,7 @@ public partial class fMain : Form
 		{
 			int_3 = 0;
 		}
-		chrome_0.method_53();
+		;
 		chrome_0.method_49();
 		int num = gclass4_0.method_2("nudSoLuongFrom", 1);
 		int num2 = gclass4_0.method_2("nudSoLuongTo", 1);
@@ -13665,7 +13709,7 @@ public partial class fMain : Form
 		}
 		goto IL_073a;
 		IL_073a:
-		chrome_0.method_54();
+		;
 		return num6;
 	}
 
@@ -13704,7 +13748,7 @@ public partial class fMain : Form
 					if (!flag6)
 					{
 						flag6 = true;
-						chrome_0.method_53();
+						;
 						if (chrome_0.method_49() == 1)
 						{
 							continue;
@@ -13800,7 +13844,7 @@ public partial class fMain : Form
 		}
 		if (flag6)
 		{
-			chrome_0.method_54();
+			;
 		}
 		return 0;
 	}
@@ -13947,7 +13991,7 @@ public partial class fMain : Form
 				{
 				}
 			}
-			F039B9BE.method_53();
+			;
 			if (flag4)
 			{
 				method_130(int_3, E231BC22 + Language.GetValue("Share tường") + "...");
@@ -14130,7 +14174,7 @@ public partial class fMain : Form
 					}
 				}
 			}
-			F039B9BE.method_54();
+			;
 		}
 		catch
 		{
@@ -14199,7 +14243,7 @@ public partial class fMain : Form
 			{
 				if (A20A160F == 0 && DC364126.Count == 0)
 				{
-					chrome_0.method_53();
+					;
 					string text = "";
 					int num3;
 					do
@@ -14273,7 +14317,7 @@ public partial class fMain : Form
 						}
 						chrome_0.F8091028(2.0);
 					}
-					chrome_0.method_54();
+					;
 					return num;
 				}
 				List<string> list = CB802318(chrome_0, A20A160F, bool_5, C5955636, BB0F2AA3, list_5, A68AD43F, CC18B639);
@@ -14316,7 +14360,7 @@ public partial class fMain : Form
 								if (!flag)
 								{
 									flag = true;
-									chrome_0.method_53();
+									;
 									chrome_0.method_49();
 									continue;
 								}
@@ -14417,7 +14461,7 @@ public partial class fMain : Form
 		}
 		if (flag)
 		{
-			chrome_0.method_54();
+			;
 		}
 		return num;
 	}
@@ -14587,7 +14631,7 @@ public partial class fMain : Form
 					Queue<string> queue = new Queue<string>();
 					queue.Enqueue("https://www.facebook.com/groups/" + text + "/members");
 					string text3 = queue.Dequeue();
-					EE1CBB13.method_53();
+					;
 					int num7;
 					do
 					{
@@ -14693,7 +14737,7 @@ public partial class fMain : Form
 		catch
 		{
 		}
-		EE1CBB13.method_54();
+		;
 		return num2;
 	}
 
@@ -14746,7 +14790,7 @@ public partial class fMain : Form
 						if (!flag3)
 						{
 							flag3 = true;
-							chrome_0.method_53();
+							;
 							if (chrome_0.method_49() == 1)
 							{
 								continue;
@@ -14913,7 +14957,7 @@ public partial class fMain : Form
 		}
 		if (flag3)
 		{
-			chrome_0.method_54();
+			;
 		}
 		return result;
 	}
@@ -14936,7 +14980,7 @@ public partial class fMain : Form
 		if (num == 0 && list.Count == 0)
 		{
 			new List<int>();
-			chrome_0.method_53();
+			;
 			int num4;
 			do
 			{
@@ -14983,7 +15027,7 @@ public partial class fMain : Form
 				}
 				chrome_0.F8091028(2.0);
 			}
-			chrome_0.method_54();
+			;
 			return num2;
 		}
 		List<string> list2 = chrome_0.method_57((num == 1) ? 2 : 0);
@@ -15038,7 +15082,7 @@ public partial class fMain : Form
 							break;
 						}
 						flag = true;
-						chrome_0.method_53();
+						;
 						chrome_0.method_49();
 					}
 				}
@@ -15070,7 +15114,7 @@ public partial class fMain : Form
 		}
 		if (flag)
 		{
-			chrome_0.method_54();
+			;
 		}
 		return num2;
 	}
@@ -15085,7 +15129,7 @@ public partial class fMain : Form
 		}
 		try
 		{
-			chrome_0.method_53();
+			;
 			int num3;
 			do
 			{
@@ -15136,7 +15180,7 @@ public partial class fMain : Form
 		catch
 		{
 		}
-		chrome_0.method_54();
+		;
 		return num2;
 	}
 
@@ -15186,7 +15230,7 @@ public partial class fMain : Form
 							if (!flag)
 							{
 								flag = true;
-								chrome_0.method_53();
+								;
 								chrome_0.method_49();
 								continue;
 							}
@@ -15308,7 +15352,7 @@ public partial class fMain : Form
 		}
 		if (flag)
 		{
-			chrome_0.method_54();
+			;
 		}
 		return num3;
 	}
@@ -15655,7 +15699,7 @@ public partial class fMain : Form
 		catch (Exception)
 		{
 		}
-		chrome_0.method_54();
+		;
 		return 1;
 	}
 
@@ -15911,7 +15955,7 @@ public partial class fMain : Form
 		gclass4_0.method_2("cbbFacebookWeb", 3);
 		int num3 = 0;
 		int num4 = 0;
-		chrome_0.method_53();
+		;
 		try
 		{
 			int num5 = Base.rd.Next(minValue, num + 1);
@@ -16264,7 +16308,7 @@ public partial class fMain : Form
 		catch
 		{
 		}
-		chrome_0.method_54();
+		;
 		return num4;
 	}
 
@@ -16305,7 +16349,7 @@ public partial class fMain : Form
 						if (!flag)
 						{
 							flag = true;
-							chrome_0.method_53();
+							;
 							if (chrome_0.method_49() == 1)
 							{
 								continue;
@@ -16398,7 +16442,7 @@ public partial class fMain : Form
 		}
 		if (flag)
 		{
-			chrome_0.method_54();
+			;
 		}
 		return num;
 	}
@@ -16439,7 +16483,7 @@ public partial class fMain : Form
 						if (!flag3)
 						{
 							flag3 = true;
-							chrome_0.method_53();
+							;
 							if (chrome_0.method_49() == 1)
 							{
 								continue;
@@ -16597,7 +16641,7 @@ public partial class fMain : Form
 		}
 		if (flag3)
 		{
-			chrome_0.method_54();
+			;
 		}
 		return num2;
 	}
@@ -17457,7 +17501,7 @@ public partial class fMain : Form
 		}
 		if (flag)
 		{
-			chrome_0.method_54();
+			;
 		}
 		return num;
 	}
@@ -17713,7 +17757,7 @@ public partial class fMain : Form
 						if (!flag15)
 						{
 							flag15 = true;
-							A7309AA1.method_53();
+							;
 							if (A7309AA1.method_49() == 1)
 							{
 								continue;
@@ -17987,7 +18031,7 @@ public partial class fMain : Form
 		}
 		if (flag15)
 		{
-			A7309AA1.method_54();
+			;
 		}
 		return num10;
 	}
@@ -18018,7 +18062,7 @@ public partial class fMain : Form
 				return 0;
 			}
 
-			chrome_0.method_53();
+			;
 			for (int i = 0; i < targetCount && i < listPosts.Count; i++)
 			{
 				if (chrome_0.CD930D04() || Base.smethod_5()) break;
@@ -18717,7 +18761,7 @@ public partial class fMain : Form
 							if (!flag11)
 							{
 								flag11 = true;
-								chrome_0.method_53();
+								;
 								chrome_0.method_49();
 								goto IL_0fe2_2;
 							}
@@ -18890,7 +18934,7 @@ public partial class fMain : Form
 		}
 		if (flag11)
 		{
-			chrome_0.method_54();
+			;
 		}
 		return num6;
 	}
@@ -19122,7 +19166,7 @@ public partial class fMain : Form
 	{
 		List<string> list = gclass4_0.method_1("txtLink");
 		string text = D1A2689B + Language.GetValue("Đang") + " " + string_1 + " ";
-		chrome_0.method_53();
+		;
 		for (int i = 0; i < list.Count; i++)
 		{
 			if (chrome_0.CD930D04())
@@ -19152,7 +19196,7 @@ public partial class fMain : Form
 				method_100(int_3, D1A2689B, chrome_0, gclass4_0, string_1, F328729E);
 			}
 		}
-		chrome_0.method_54();
+		;
 		return 1;
 	}
 
@@ -19437,7 +19481,7 @@ public partial class fMain : Form
 		{
 			num5 = -1;
 		}
-		A525870C.method_54();
+		;
 		return num5;
 	}
 
@@ -19746,7 +19790,7 @@ public partial class fMain : Form
 								{
 									continue;
 								}
-								string string_ = "[aria-label^=\"Add \"]";
+								string string_ = "[aria-label^=\"Add \"], [aria-label^=\"Thêm bạn bè\"]";
 								if (!B22AE883.D7A424AE(string_))
 								{
 									num9 = B22AE883.method_125();
@@ -20024,7 +20068,7 @@ public partial class fMain : Form
 			}
 			goto end_IL_009e;
 			IL_012e:
-			chrome_0.method_53();
+			;
 			int num6;
 			do
 			{
@@ -20085,7 +20129,7 @@ public partial class fMain : Form
 		catch
 		{
 		}
-		chrome_0.method_54();
+		;
 		return num3;
 	}
 
@@ -20158,7 +20202,7 @@ public partial class fMain : Form
 							if (num6 == 1 && !flag4)
 							{
 								flag4 = true;
-								C5B28206.method_53();
+								;
 								if (C5B28206.method_49() == 1)
 								{
 									continue;
@@ -20239,7 +20283,7 @@ public partial class fMain : Form
 		}
 		if (flag4)
 		{
-			C5B28206.method_54();
+			;
 		}
 		return num2;
 	}
@@ -20294,7 +20338,7 @@ public partial class fMain : Form
 		string f7A7DE = gclass4_0.BDB80B23("cbbPrompt");
 		int num2 = 1;
 		int num3 = 0;
-		chrome_0.method_53();
+		;
 		int num4;
 		do
 		{
@@ -20458,7 +20502,7 @@ public partial class fMain : Form
 				chrome_0.F8091028(2.0);
 			}
 		}
-		chrome_0.method_54();
+		;
 		return 1;
 	}
 
@@ -20496,7 +20540,7 @@ public partial class fMain : Form
 		{
 			list = C499BE3B(dictionary_15[string_2]);
 		}
-		chrome_0.method_53();
+		;
 		int num2 = 0;
 		int num3 = 0;
 		while (num3 < num + 10)
@@ -20671,7 +20715,7 @@ public partial class fMain : Form
 			}
 			return -1;
 		}
-		chrome_0.method_54();
+		;
 		return 1;
 	}
 

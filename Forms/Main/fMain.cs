@@ -3717,6 +3717,8 @@ public partial class fMain : Form
 									else
 									{
 										chrome.EE37E6A7 = true;
+										num14 = num13;
+										continue;
 									}
 									num14++;
 									continue;
@@ -7507,7 +7509,7 @@ public partial class fMain : Form
 						try
 						{
 							string upResult = AccountsCenterHub.Execute(F50C9484, "UpCoverWWW", "{\"image\": \"" + text2.Replace("\\", "\\\\").Replace("\"", "\\\"") + "\"}");
-							bool isUpOk = !string.IsNullOrEmpty(upResult) && upResult.Contains("\"success\":true");
+							bool isUpOk = AccountsCenterHub.IsSuccess(upResult);
 							string_1 = isUpOk ? "Success" : "Fail";
 							if (isUpOk && flag)
 							{
@@ -15875,7 +15877,7 @@ public partial class fMain : Form
 			{
 				method_130(B13032AE, string_1 + Language.GetValue("Đang") + $" {string_2} ({i + 1}/{list.Count})...");
 				string text = list[i];
-				C52B61BA.method_12(text.Replace("https://www.facebook.com/", "https://m.facebook.com/"));
+				C52B61BA.method_12(text);
 				string text2 = C52B61BA.method_15(8.0, new List<string> { "[data-sigil=\"m-stories-tap-overlay\"]", "[href=\"/help/?ref=404\"]" });
 				if (!(text2 == "[data-sigil=\"m-stories-tap-overlay\"]"))
 				{

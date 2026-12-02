@@ -3025,6 +3025,8 @@ public class Chrome
 			Size currentSize = ChromeDriver_0.Manage().Window.Size;
 			if (currentSize.Width >= int_4 && currentSize.Height >= int_5)
 			{
+				AA3B0EAA = 0;
+				FC8813AF = 0;
 				return;
 			}
 			AA3B0EAA = currentSize.Width;
@@ -3956,7 +3958,7 @@ public class Chrome
 				{
 					return "{\"success\": true, \"error\": \"\"}";
 				}
-				if (E93E6CA2 == "TurnOn2FA")
+				if (E93E6CA2 == "TurnOn2FA" && !acResult.StartsWith("fail", StringComparison.OrdinalIgnoreCase) && !acResult.StartsWith("wrong", StringComparison.OrdinalIgnoreCase))
 				{
 					return "{\"success\": true, \"fa2\": \"" + acResult.Replace("\"", "\\\"") + "\", \"error\": \"\"}";
 				}
@@ -4100,7 +4102,7 @@ public class Chrome
 				List<string> parts = SplitRunCodeArgs(inside);
 				string url = parts.Count > 0 ? parts[0] : "";
 				if (string.IsNullOrEmpty(url)) return "";
-				object resGet = ChromeDriver_0.ExecuteScript("try { var r = await fetch(arguments[0], { method: 'GET', credentials: 'include' }); return r.ok ? await r.text() : ''; } catch (e) { return ''; }", url);
+				object resGet = ChromeDriver_0.ExecuteAsyncScript("var cb = arguments[arguments.length - 1]; fetch(arguments[0], { method: 'GET', credentials: 'include' }).then(function(r){ return r.ok ? r.text() : ''; }).then(function(t){ cb(t); }).catch(function(){ cb(''); });", url);
 				return resGet?.ToString() ?? "";
 			}
 			if (trimmed.StartsWith("RequestPost(") && trimmed.EndsWith(")"))
@@ -4110,7 +4112,7 @@ public class Chrome
 				string url = parts.Count > 0 ? parts[0] : "";
 				string data = parts.Count > 1 ? parts[1] : "";
 				if (string.IsNullOrEmpty(url)) return "";
-				object resPost = ChromeDriver_0.ExecuteScript("try { var r = await fetch(arguments[0], { method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: arguments[1] }); return r.ok ? await r.text() : ''; } catch (e) { return ''; }", url, data);
+				object resPost = ChromeDriver_0.ExecuteAsyncScript("var cb = arguments[arguments.length - 1]; fetch(arguments[0], { method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: arguments[1] }).then(function(r){ return r.ok ? r.text() : ''; }).then(function(t){ cb(t); }).catch(function(){ cb(''); });", url, data);
 				return resPost?.ToString() ?? "";
 			}
 			if (trimmed.StartsWith("SwitchToFrame(") && trimmed.EndsWith(")"))
@@ -4136,7 +4138,23 @@ public class Chrome
 			}
 			if (trimmed.StartsWith("SetFbLanguage(") && trimmed.EndsWith(")"))
 			{
-				return "1";
+				string locale = trimmed.Substring(14, trimmed.Length - 15).Trim().Trim('\'', '"');
+				if (string.IsNullOrEmpty(locale)) locale = "en_US";
+				string langPrefix = locale.Split('_')[0].ToLower();
+				try
+				{
+					string curLang = Convert.ToString(ChromeDriver_0.ExecuteScript("return (document.documentElement.lang || '').toLowerCase();")) ?? "";
+					if (curLang.StartsWith(langPrefix)) return "1";
+					ChromeDriver_0.ExecuteScript("document.cookie = 'locale=' + arguments[0] + '; domain=.facebook.com; path=/';", locale);
+					ChromeDriver_0.Navigate().Refresh();
+					F8091028(2.0);
+					curLang = Convert.ToString(ChromeDriver_0.ExecuteScript("return (document.documentElement.lang || '').toLowerCase();")) ?? "";
+					return curLang.StartsWith(langPrefix) ? "1" : "0";
+				}
+				catch (Exception)
+				{
+					return "0";
+				}
 			}
 			if (trimmed.StartsWith("GetLinkFromId(") && trimmed.EndsWith(")"))
 			{

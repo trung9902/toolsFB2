@@ -8648,7 +8648,8 @@ public class Chrome
 		{
 			return false;
 		}
-		return DA2A8C96(0, "[action*=\"facebook.com/a/friends/profile/add\"] [type=\"submit\"]", "[data-sigil$=\"m-overlay-layer\"] [value=\"OK\"]", "[data-sigil$=\"m-overlay-layer\"] form button", "[data-sigil$=\"m-error-overlay-done\"]", "[data-sigil$=\"m-overlay-layer\"]", "[data-sigil$=\"m-error-overlay-cancel\"]", "[role=\"dialog\"] [aria-label^=\"Add \"]", "div[aria-label=\"OK\" i][role=\"button\"]");
+		string limitDialogOk = "//*[@role=\"dialog\"][.//*[contains(text(),\"You can't use this feature\") or contains(text(),\"You can\u2019t use this feature\") or contains(text(),\"We limit how often\") or contains(text(),\"không thể sử dụng tính năng\") or contains(text(),\"giới hạn tần suất\")]]//*[@role=\"button\"][.//*[text()=\"OK\" or text()=\"Ok\" or text()=\"Đóng\"]]";
+		return DA2A8C96(0, limitDialogOk, "[action*=\"facebook.com/a/friends/profile/add\"] [type=\"submit\"]", "[data-sigil$=\"m-overlay-layer\"] [value=\"OK\"]", "[data-sigil$=\"m-overlay-layer\"] form button", "[data-sigil$=\"m-error-overlay-done\"]", "[data-sigil$=\"m-overlay-layer\"]", "[data-sigil$=\"m-error-overlay-cancel\"]", "[role=\"dialog\"] [aria-label^=\"Add \"]", "div[aria-label=\"OK\" i][role=\"button\"]");
 	}
 
 	public List<string> method_119(bool E317088E = false)

@@ -3196,7 +3196,7 @@ public partial class fMain : Form
 												case 311671696u:
 													if (text31 == "HDKetBanGoiY")
 													{
-														num2 = F098622C(int_3, string_3, chrome, gClass3, text29);
+														num2 = RunFriendAction(int_3, string_3, gClass3, () => F098622C(int_3, string_3, chrome, gClass3, text29));
 														text5 = ((num2 > 0) ? "Yes" : "No");
 													}
 													goto end_IL_1d4b;
@@ -3239,7 +3239,7 @@ public partial class fMain : Form
 												case 852508141u:
 													if (text31 == "HDKetBanTepUid")
 													{
-														num2 = D8B8D010(int_3, string_3, chrome, gClass3, text29, text28);
+														num2 = RunFriendAction(int_3, string_3, gClass3, () => D8B8D010(int_3, string_3, chrome, gClass3, text29, text28));
 													}
 													goto end_IL_1d4b;
 												case 1411668073u:
@@ -3335,13 +3335,13 @@ public partial class fMain : Form
 												case 1952866892u:
 													if (text31 == "HDKetBanTheoTuKhoa")
 													{
-														num2 = method_90(int_3, string_3, chrome, gClass3, text29);
+														num2 = RunFriendAction(int_3, string_3, gClass3, () => method_90(int_3, string_3, chrome, gClass3, text29));
 													}
 													goto end_IL_1d4b;
 												case 1906272025u:
 													if (text31 == "HDKetBanVoiBanBeCuaUid")
 													{
-														num2 = method_106(int_3, string_3, chrome, gClass3, text29, text28);
+														num2 = RunFriendAction(int_3, string_3, gClass3, () => method_106(int_3, string_3, chrome, gClass3, text29, text28));
 													}
 													goto end_IL_1d4b;
 												case 2004466602u:
@@ -3559,7 +3559,7 @@ public partial class fMain : Form
 													case 3598280146u:
 														if (text31 == "HDKetBanNewfeed")
 														{
-															num2 = FF885FA2(int_3, string_3, chrome, gClass3.method_2("nudSoLuongFrom"), gClass3.method_2("nudSoLuongTo"), gClass3.method_2("nudDelayFrom"), gClass3.method_2("nudDelayTo"), text29);
+															num2 = RunFriendAction(int_3, string_3, gClass3, () => FF885FA2(int_3, string_3, chrome, gClass3.method_2("nudSoLuongFrom"), gClass3.method_2("nudSoLuongTo"), gClass3.method_2("nudDelayFrom"), gClass3.method_2("nudDelayTo"), text29));
 														}
 														break;
 													}
@@ -3660,7 +3660,7 @@ public partial class fMain : Form
 												case 4226158249u:
 													if (text31 == "HDKetBanThanhVienNhom")
 													{
-														num2 = BB8424AC(int_3, string_3, chrome, gClass3, text29);
+														num2 = RunFriendAction(int_3, string_3, gClass3, () => BB8424AC(int_3, string_3, chrome, gClass3, text29));
 													}
 													break;
 												case 4198930712u:
@@ -16932,6 +16932,37 @@ public partial class fMain : Form
 		{
 		}
 		return num4;
+	}
+
+	private int RunFriendAction(int int_3, string prefix, GClass4 cfg, Func<int> run)
+	{
+		if (!FriendQuota.IsEnabled())
+		{
+			return run();
+		}
+		string uid = F6061E95(int_3, "cUid");
+		if (string.IsNullOrEmpty(uid))
+		{
+			return run();
+		}
+		int cap;
+		int day;
+		int sent;
+		int remaining = FriendQuota.Remaining(uid, out cap, out day, out sent);
+		if (remaining <= 0)
+		{
+			method_130(int_3, prefix + Language.GetValue("Đã đủ giới hạn kết bạn hôm nay") + $" ({sent}/{cap}, " + Language.GetValue("ngày") + $" {day})");
+			return 0;
+		}
+		int from = Math.Max(1, cfg.method_2("nudSoLuongFrom", 1));
+		int to = Math.Max(from, cfg.method_2("nudSoLuongTo", from));
+		int planned = Math.Min(remaining, Base.rd.Next(from, to + 1));
+		cfg.method_4("nudSoLuongFrom", planned);
+		cfg.method_4("nudSoLuongTo", planned);
+		method_130(int_3, prefix + Language.GetValue("Kết bạn") + $": {planned} ({Language.GetValue("hôm nay")} {sent}/{cap}, " + Language.GetValue("ngày") + $" {day})");
+		int result = run();
+		FriendQuota.AddSent(uid, planned);
+		return result;
 	}
 
 	private static int SafeInt(object value)

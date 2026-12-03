@@ -432,7 +432,7 @@ public static class FacebookActionsHub
             }
 
             bool noPostScope = GetString(param, "noPostScope", "").Equals("true", StringComparison.OrdinalIgnoreCase);
-            IWebElement post = noPostScope ? null : GetPostElementWWW(driver, indexPost);
+            IWebElement post = noPostScope ? null : GetPostElementWWW(driver, indexPost, true);
             IWebElement box;
 
             if (noPostScope)
@@ -478,11 +478,13 @@ public static class FacebookActionsHub
             // Input text via STA Clipboard paste
             string snippet = "";
             int occurrencesBefore = 0;
+            HashSet<string> idsBefore = new HashSet<string>();
             if (!string.IsNullOrEmpty(content))
             {
                 string firstLine = content.Replace("\r", "").Trim().Split('\n')[0].Trim();
                 snippet = firstLine.Length > 20 ? firstLine.Substring(0, 20) : firstLine;
                 occurrencesBefore = CountTextOnPage(driver, snippet);
+                idsBefore = ListCommentIds(driver);
                 bool pasted = PasteViaClipboard(driver, box, content);
                 Commom.Log("CommentWWW: paste result=" + pasted);
                 Sleep(0.5);
@@ -573,7 +575,13 @@ public static class FacebookActionsHub
             }
 
             // Extract newly posted comment ID if present
-            string commentId = ExtractCommentId(driver);
+            string commentId = ListCommentIds(driver).FirstOrDefault(id => !idsBefore.Contains(id)) ?? "";
+            if (commentId == "") commentId = ExtractCommentId(driver);
+            try
+            {
+                if (post != null) ((IJavaScriptExecutor)driver).ExecuteScript("arguments[0].setAttribute('data-lush-commented','1');", post);
+            }
+            catch { }
             Commom.Log("CommentWWW: success, commentId=" + commentId);
             return ResultJson(true, commentId: commentId);
         }
@@ -1691,7 +1699,7 @@ public static class FacebookActionsHub
     /// <summary>
     /// Retrieves post container element on Facebook Desktop WWW.
     /// </summary>
-    private static IWebElement GetPostElementWWW(IWebDriver driver, int indexPost)
+    private static IWebElement GetPostElementWWW(IWebDriver driver, int indexPost, bool skipCommented = false)
     {
         if (driver == null) return null;
         try
@@ -1702,6 +1710,18 @@ public static class FacebookActionsHub
                 var valid = articles.Where(e => {
                     try { return e.Displayed && e.Size.Height > 100 && e.FindElements(By.XPath("ancestor::div[@role='article']")).Count == 0; } catch { return false; }
                 }).ToList();
+                if (skipCommented)
+                {
+                    var fresh = valid.Where(e => {
+                        try { return !"1".Equals(e.GetAttribute("data-lush-commented")); } catch { return true; }
+                    }).ToList();
+                    if (fresh.Count > 0)
+                    {
+                        Commom.Log("GetPostElementWWW: skipping " + (valid.Count - fresh.Count) + " already-commented post(s)");
+                        valid = fresh;
+                        indexPost = 1;
+                    }
+                }
                 if (valid.Count > 0)
                 {
                     int target = (indexPost > 0) ? (indexPost - 1) : 0;
@@ -1943,6 +1963,24 @@ public static class FacebookActionsHub
     /// <summary>
     /// Extracts recently submitted comment ID from DOM.
     /// </summary>
+    private static HashSet<string> ListCommentIds(IWebDriver driver)
+    {
+        var set = new HashSet<string>();
+        try
+        {
+            object res = ((IJavaScriptExecutor)driver).ExecuteScript(@"
+                var out = [];
+                document.querySelectorAll('a[href*=""comment_id=""], a[href*=""reply_comment_id=""]').forEach(function(a){
+                    var m = a.href.match(/(?:comment_id|reply_comment_id)=(\d+)/); if (m) out.push(m[1]);
+                });
+                document.querySelectorAll('[data-commentid]').forEach(function(e){ var v = e.getAttribute('data-commentid'); if (v) out.push(v); });
+                return out.join(',');");
+            foreach (var id in (res?.ToString() ?? "").Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries)) set.Add(id);
+        }
+        catch { }
+        return set;
+    }
+
     private static string ExtractCommentId(IWebDriver driver)
     {
         try

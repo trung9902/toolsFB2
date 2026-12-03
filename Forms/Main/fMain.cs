@@ -17645,6 +17645,10 @@ public partial class fMain : Form
 							{
 								c8199D0D.Remove(usedCommentText);
 							}
+							if (commentSucceeded)
+							{
+								flag16 = true;
+							}
 							if (chrome_0.EE37E6A7)
 							{
 								break;

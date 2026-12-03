@@ -1737,6 +1737,7 @@ public static class FacebookActionsHub
     /// </summary>
     private const string PickPostJs = @"
         var skipKey = arguments[0], preferKey = arguments[1];
+        function isNested(el, root) { var a = el.closest('div[role=""article""]'); if (!a) return false; var up = a.parentElement ? a.parentElement.closest('div[role=""article""]') : null; return !!(up && root.contains(up)); }
         function sig(el) {
             var href = '';
             var links = el.querySelectorAll('a[href*=""pfbid""], a[href*=""/posts/""], a[href*=""story_fbid""], a[href*=""/reel/""], a[href*=""/videos/""], a[href*=""/photo""], a[href*=""/permalink""]');
@@ -1748,7 +1749,7 @@ public static class FacebookActionsHub
             var txt = '';
             var tbs = el.querySelectorAll('div[dir=""auto""]');
             for (var j = 0; j < tbs.length; j++) {
-                if (tbs[j].closest('div[role=""article""]') || tbs[j].closest('[role=""textbox""]')) continue;
+                if (isNested(tbs[j], el) || tbs[j].closest('[role=""textbox""]')) continue;
                 txt = (tbs[j].textContent || '').replace(/\s+/g, ' ').trim().substring(0, 100);
                 if (txt.length > 5) break;
             }
@@ -1774,8 +1775,7 @@ public static class FacebookActionsHub
             var ok = false;
             var bs = p.querySelectorAll('[role=""button""][aria-label]');
             for (var z = 0; z < bs.length; z++) {
-                var ar = bs[z].closest('div[role=""article""]');
-                if (ar && ar !== p && p.contains(ar)) continue;
+                if (isNested(bs[z], p)) continue;
                 var a = (bs[z].getAttribute('aria-label') || '').normalize('NFC').toLowerCase().trim();
                 if (a === 'like' || a === 'th\u00edch' || a === 'react' || a.indexOf('remove ') === 0 || a.indexOf('b\u1ecf ') === 0 || a.indexOf('change ') === 0 || a.indexOf('thay \u0111\u1ed5i') === 0) { ok = true; break; }
             }
@@ -1903,6 +1903,7 @@ public static class FacebookActionsHub
         try
         {
             string js = @"
+                function isNested(el, root) { var a = el.closest('div[role=""article""]'); if (!a) return false; var up = a.parentElement ? a.parentElement.closest('div[role=""article""]') : null; return !!(up && root.contains(up)); }
                 var root = arguments[0] || document;
                 var btns = root.querySelectorAll('[role=""button""][aria-label]');
                 var cands = [];
@@ -1911,8 +1912,7 @@ public static class FacebookActionsHub
                     var aria = (b.getAttribute('aria-label') || '').normalize('NFC').toLowerCase().trim();
                     var r = b.getBoundingClientRect();
                     if (r.width <= 0 || r.height <= 0) continue;
-                    var art = b.closest('div[role=""article""]');
-                    if (art && art !== root && root.contains(art)) continue;
+                    if (isNested(b, root)) continue;
                     if ((b.getAttribute('aria-pressed') || '').toLowerCase() === 'true') continue;
                     if (aria === 'like' || aria === 'thích' || aria === 'react' || aria === 'bày tỏ cảm xúc') cands.push(b);
                 }
@@ -2108,6 +2108,7 @@ public static class FacebookActionsHub
     }
 
     private const string PostSigJs = @"
+        function isNested(el, root) { var a = el.closest('div[role=""article""]'); if (!a) return false; var up = a.parentElement ? a.parentElement.closest('div[role=""article""]') : null; return !!(up && root.contains(up)); }
         function lushSig(el) {
             var href = '';
             var links = el.querySelectorAll('a[href*=""pfbid""], a[href*=""/posts/""], a[href*=""story_fbid""], a[href*=""/reel/""], a[href*=""/videos/""], a[href*=""/photo""], a[href*=""/permalink""]');
@@ -2119,7 +2120,7 @@ public static class FacebookActionsHub
             var txt = '';
             var tbs = el.querySelectorAll('div[dir=""auto""]');
             for (var j = 0; j < tbs.length; j++) {
-                if (tbs[j].closest('div[role=""article""]') || tbs[j].closest('[role=""textbox""]')) continue;
+                if (isNested(tbs[j], el) || tbs[j].closest('[role=""textbox""]')) continue;
                 txt = (tbs[j].textContent || '').replace(/\s+/g, ' ').trim().substring(0, 100);
                 if (txt.length > 5) break;
             }
@@ -2156,9 +2157,10 @@ public static class FacebookActionsHub
         try
         {
             object r = ((IJavaScriptExecutor)driver).ExecuteScript(@"
+                function isNested(el, root) { var a = el.closest('div[role=""article""]'); if (!a) return false; var up = a.parentElement ? a.parentElement.closest('div[role=""article""]') : null; return !!(up && root.contains(up)); }
                 var root = arguments[0]; var bs = root.querySelectorAll('[role=""button""][aria-label]');
                 for (var i = 0; i < bs.length; i++) {
-                    var art = bs[i].closest('div[role=""article""]'); if (art && art !== root && root.contains(art)) continue;
+                    if (isNested(bs[i], root)) continue;
                     var a = (bs[i].getAttribute('aria-label') || '').normalize('NFC').toLowerCase().trim();
                     if (a.indexOf('remove ') === 0 || a.indexOf('bỏ ') === 0 || a.indexOf('change ') === 0 || a.indexOf('thay đổi') === 0) return true;
                 }

@@ -177,7 +177,7 @@ public static class FacebookActionsHub
             if (!string.IsNullOrEmpty(url)) NavigateIfNeeded(driver, url);
             else if (!string.IsNullOrEmpty(postId)) NavigateIfNeeded(driver, "https://www.facebook.com/" + postId);
 
-            IWebElement post = GetPostElementWWW(driver, indexPost);
+            IWebElement post = GetPostElementWWW(driver, indexPost, "data-lush-reacted");
             IWebElement likeBtn = FindLikeButtonInPost(driver, post);
 
             if (likeBtn == null)
@@ -185,19 +185,23 @@ public static class FacebookActionsHub
                 // Fallback: try scrolling down slightly to lazy-load feed and search again
                 ScrollDown(driver, 500);
                 Sleep(1.2);
-                post = GetPostElementWWW(driver, indexPost);
+                post = GetPostElementWWW(driver, indexPost, "data-lush-reacted");
                 likeBtn = FindLikeButtonInPost(driver, post);
             }
 
             if (likeBtn == null)
             {
+                Commom.Log("ReactionWWW: Like button not found");
                 return ResultJson(false, "Could not find Like/Reaction button in post index " + indexPost);
             }
 
             if (PerformReaction(driver, likeBtn, reaction))
             {
+                try { if (post != null) ((IJavaScriptExecutor)driver).ExecuteScript("arguments[0].setAttribute('data-lush-reacted','1');", post); } catch { }
+                Commom.Log("ReactionWWW: reacted '" + reaction + "' on a post, url=" + SafeUrl(driver));
                 return ResultJson(true);
             }
+            Commom.Log("ReactionWWW: click failed");
             return ResultJson(false, "Failed to click Like/Reaction button");
         }
         catch (Exception ex)
@@ -435,7 +439,7 @@ public static class FacebookActionsHub
             }
 
             bool noPostScope = GetString(param, "noPostScope", "").Equals("true", StringComparison.OrdinalIgnoreCase);
-            IWebElement post = noPostScope ? null : GetPostElementWWW(driver, indexPost, true);
+            IWebElement post = noPostScope ? null : GetPostElementWWW(driver, indexPost, "data-lush-commented", "data-lush-reacted");
             IWebElement box;
 
             if (noPostScope)
@@ -571,6 +575,12 @@ public static class FacebookActionsHub
                 }
                 Commom.Log("CommentWWW: verify occurrences before=" + occurrencesBefore + " after=" + occurrencesAfter + " verified=" + verified + " url=" + SafeUrl(driver));
             }
+            try
+            {
+                ((IJavaScriptExecutor)driver).ExecuteScript(@"var w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT,null),n,last=null;while((n=w.nextNode())){if(n.nodeValue.indexOf(arguments[0])!==-1&&n.parentElement&&!n.parentElement.closest('[contenteditable=""true""],[role=""textbox""],textarea'))last=n.parentElement;}if(last)last.scrollIntoView({block:'center'});", snippet);
+                Sleep(0.6);
+            }
+            catch { }
             SaveCommentScreenshot(driver, verified ? "ok" : "unverified");
             if (!verified)
             {
@@ -1702,7 +1712,7 @@ public static class FacebookActionsHub
     /// <summary>
     /// Retrieves post container element on Facebook Desktop WWW.
     /// </summary>
-    private static IWebElement GetPostElementWWW(IWebDriver driver, int indexPost, bool skipCommented = false)
+    private static IWebElement GetPostElementWWW(IWebDriver driver, int indexPost, string skipAttr = null, string preferAttr = null)
     {
         if (driver == null) return null;
         try
@@ -1713,7 +1723,7 @@ public static class FacebookActionsHub
                 var valid = articles.Where(e => {
                     try { return e.Displayed && e.Size.Height > 100 && e.FindElements(By.XPath("ancestor::div[@role='article']")).Count == 0; } catch { return false; }
                 }).ToList();
-                if (skipCommented)
+                if (skipAttr != null)
                 {
                     // Ignore skeleton/unloaded posts (grey placeholders): they have almost no text and no buttons
                     var loaded = valid.Where(e => {
@@ -1733,8 +1743,13 @@ public static class FacebookActionsHub
                         Sleep(1.5);
                     }
                     var fresh = valid.Where(e => {
-                        try { return !"1".Equals(e.GetAttribute("data-lush-commented")); } catch { return true; }
+                        try { return !"1".Equals(e.GetAttribute(skipAttr)); } catch { return true; }
                     }).ToList();
+                    if (preferAttr != null)
+                    {
+                        var preferred = fresh.Where(e => { try { return "1".Equals(e.GetAttribute(preferAttr)); } catch { return false; } }).ToList();
+                        if (preferred.Count > 0) fresh = preferred;
+                    }
                     if (fresh.Count > 0)
                     {
                         Commom.Log("GetPostElementWWW: skipping " + (valid.Count - fresh.Count) + " already-commented post(s)");
@@ -2190,7 +2205,7 @@ public static class FacebookActionsHub
         try
         {
             object res = ((IJavaScriptExecutor)driver).ExecuteScript(
-                "var t = (document.body && document.body.innerText) || ''; var s = arguments[0]; var n = 0, i = 0; while ((i = t.indexOf(s, i)) !== -1) { n++; i += s.length; } return n;", snippet);
+                "var s = arguments[0]; var n = 0; var w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null); var node; while ((node = w.nextNode())) { if (node.nodeValue.indexOf(s) === -1) continue; var p = node.parentElement; if (p && p.closest('[contenteditable=\"true\"], [role=\"textbox\"], textarea')) continue; n++; } return n;", snippet);
             return Convert.ToInt32(res ?? 0);
         }
         catch

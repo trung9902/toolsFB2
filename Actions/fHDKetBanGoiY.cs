@@ -118,13 +118,13 @@ public class fHDKetBanGoiY : Form
 	{
 		try
 		{
-			nudSoLuongFrom.Value = gclass4_0.method_2("nudSoLuongFrom");
-			nudSoLuongTo.Value = gclass4_0.method_2("nudSoLuongTo");
-			nudDelayFrom.Value = gclass4_0.method_2("nudDelayFrom");
-			nudDelayTo.Value = gclass4_0.method_2("nudDelayTo");
+			FormLoadHelper.SetNud(nudSoLuongFrom, gclass4_0.method_2("nudSoLuongFrom"));
+			FormLoadHelper.SetNud(nudSoLuongTo, gclass4_0.method_2("nudSoLuongTo"));
+			FormLoadHelper.SetNud(nudDelayFrom, gclass4_0.method_2("nudDelayFrom"));
+			FormLoadHelper.SetNud(nudDelayTo, gclass4_0.method_2("nudDelayTo"));
 			ckbChiKetBanTenCoDau.Checked = gclass4_0.method_3("ckbChiKetBanTenCoDau");
 			DD12C7B7.Checked = gclass4_0.method_3("ckbOnlyAddFriendWithMutualFriends");
-			nudTimesWarning.Value = gclass4_0.method_2("nudTimesWarning", 5);
+			FormLoadHelper.SetNud(nudTimesWarning, gclass4_0.method_2("nudTimesWarning", 5));
 		}
 		catch
 		{

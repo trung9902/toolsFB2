@@ -108,10 +108,10 @@ public class fHDHuyLoiMoiKetBan : Form
 	{
 		try
 		{
-			nudSoLuongFrom.Value = FE1461A9.method_2("nudSoLuongFrom", 2);
-			B0266D21.Value = FE1461A9.method_2("nudSoLuongTo", 2);
-			nudDelayFrom.Value = FE1461A9.method_2("nudDelayFrom", 3);
-			nudDelayTo.Value = FE1461A9.method_2("nudDelayTo", 5);
+			FormLoadHelper.SetNud(nudSoLuongFrom, FE1461A9.method_2("nudSoLuongFrom", 2));
+			FormLoadHelper.SetNud(B0266D21, FE1461A9.method_2("nudSoLuongTo", 2));
+			FormLoadHelper.SetNud(nudDelayFrom, FE1461A9.method_2("nudDelayFrom", 3));
+			FormLoadHelper.SetNud(nudDelayTo, FE1461A9.method_2("nudDelayTo", 5));
 		}
 		catch
 		{

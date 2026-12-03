@@ -917,6 +917,19 @@ public class Commom
         return stringBuilder.ToString();
     }
 
+    public static void Log(string message)
+    {
+        try
+        {
+            string dir = Path.Combine(smethod_95(), "log");
+            Directory.CreateDirectory(dir);
+            File.AppendAllText(Path.Combine(dir, "app.log"), DateTime.Now.ToString("dd/MM/yyyy HH:mm:ss") + " | " + message + Environment.NewLine);
+        }
+        catch
+        {
+        }
+    }
+
     public static string smethod_49(string A4BE9F37)
     {
         byte[] bytes = Encoding.UTF8.GetBytes(A4BE9F37);
@@ -1270,7 +1283,9 @@ public class Commom
     {
         try
         {
-            using StreamWriter streamWriter = new StreamWriter("log\\log.txt", append: true);
+            string dir = Path.Combine(smethod_95(), "log");
+            Directory.CreateDirectory(dir);
+            using StreamWriter streamWriter = new StreamWriter(Path.Combine(dir, "log.txt"), append: true);
             streamWriter.WriteLine("-----------------------------------------------------------------------------");
             streamWriter.WriteLine("Date: " + DateTime.Now.ToString("dd/MM/yyyy HH:mm:ss"));
             if (string_1 != "")
@@ -1278,7 +1293,7 @@ public class Commom
                 streamWriter.WriteLine("Error: " + string_1);
             }
             streamWriter.WriteLine();
-            if (exception_0 != null)
+            while (exception_0 != null)
             {
                 streamWriter.WriteLine("Type: " + exception_0.GetType().FullName);
                 streamWriter.WriteLine("Message: " + exception_0.Message);

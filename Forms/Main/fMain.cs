@@ -1625,6 +1625,13 @@ public partial class fMain : Form
 								dictionary_19 = BE9D9A93(BE074EA2, "HDDangBai", "txtNoiDung");
 								dictionary_20 = new Dictionary<string, List<string>>();
 								DBB0FB3E = BE9D9A93(BE074EA2, "HDDangBai", "txtTTBVComment", "cbbTTBVTuyChonNoiDung");
+								foreach (KeyValuePair<string, List<string>> item_share in BE9D9A93(BE074EA2, "HDShareBai", "txtTTBVComment", "cbbTTBVTuyChonNoiDung"))
+								{
+									if (!DBB0FB3E.ContainsKey(item_share.Key))
+									{
+										DBB0FB3E.Add(item_share.Key, item_share.Value);
+									}
+								}
 								A91273B2 = BE9D9A93(BE074EA2, "HDAddMail", "lstHotmail");
 								dictionary_22 = new Dictionary<string, List<string>>();
 								FE314201 = new Dictionary<string, List<string>>();
@@ -3120,11 +3127,13 @@ public partial class fMain : Form
 										num3 = 1;
 										break;
 									}
+									int handlerResult = 0;
 									try
 									{
 										text29 = dataTable.Rows[num14]["TenHanhDong"].ToString();
 										text28 = dataTable.Rows[num14]["Id_HanhDong"].ToString();
 										method_130(int_3, string_3 + Language.GetValue("Đang") + " " + text29 + "...");
+										Commom.Log("Kịch bản: chạy hành động " + text29 + " (id " + text28 + ")");
 										dataTable2 = Class154.E6AD9687(text28);
 										GClass4 gClass3 = new GClass4(dataTable2.Rows[0]["CauHinh"].ToString(), F79F9AB5: true);
 										try
@@ -3681,15 +3690,32 @@ public partial class fMain : Form
 											IL_2ef4:
 											num2 = B8B090B3(int_3, string_3, chrome, gClass3, text29);
 											end_IL_1d4b:;
+											handlerResult = num2;
 										}
 										catch (Exception exception_)
 										{
-											Commom.smethod_58(exception_, dataTable2.Rows[0]["TenTuongTac"].ToString());
+											Commom.smethod_58(exception_, text29);
+											method_130(int_3, string_3 + "Lỗi " + text29 + ": " + exception_.Message);
 										}
 									}
 									catch (Exception exception_2)
 									{
 										Commom.smethod_58(exception_2, "Tuong tac theo kich ban");
+										method_130(int_3, string_3 + "Lỗi " + text29 + ": " + exception_2.Message);
+									}
+									if (handlerResult == -4)
+									{
+										Commom.Log("Kịch bản: hành động " + text29 + " yêu cầu dừng kịch bản (-4)");
+										method_130(int_3, string_3 + "Dừng kịch bản tại hành động " + text29);
+									}
+									else if (handlerResult < 0)
+									{
+										Commom.Log("Kịch bản: hành động " + text29 + " trả về mã " + handlerResult);
+										method_130(int_3, string_3 + text29 + ": không hoàn thành (mã " + handlerResult + ")");
+									}
+									else if (handlerResult == 0)
+									{
+										Commom.Log("Kịch bản: hành động " + text29 + " trả về 0 (không có kết quả)");
 									}
 									if (num2 != -4 && !chrome.EE37E6A7)
 									{
@@ -12172,8 +12198,9 @@ public partial class fMain : Form
 				goto IL_04ac;
 			}
 		}
-		catch
+		catch (Exception ex)
 		{
+			Commom.smethod_58(ex, "method_66");
 			num2 = -1;
 		}
 		if (flag7)
@@ -12664,6 +12691,10 @@ public partial class fMain : Form
 				{
 					break;
 				}
+				if (num2 > 1)
+				{
+					method_131(int_3, string_1 + Language.GetValue("Đang") + $" ({num2}/{num}), delay {{time}}s...", gclass4_0.method_2("nudDelayFrom", 3), gclass4_0.method_2("nudDelayTo", 3));
+				}
 				chrome_0.method_21("[href^=\"/support/view_details\"]|" + num3);
 				chrome_0.F8091028(2.0);
 				if (chrome_0.D7A424AE("[href^=\"/support/reporter/remove/\"]"))
@@ -12855,7 +12886,7 @@ public partial class fMain : Form
 	public int method_70(int D5125B96, string string_1, Chrome chrome_0, GClass4 gclass4_0, string BD0F4CA3)
 	{
 		int int_ = gclass4_0.method_2("nudSoLuongFrom");
-		int num = gclass4_0.method_2("nudSoLuongFrom");
+		int num = gclass4_0.method_2("nudSoLuongTo");
 		int num2 = gclass4_0.method_2("nudDelayFrom");
 		int num3 = gclass4_0.method_2("nudDelayTo");
 		bool flag = gclass4_0.method_3("ckbTuDongTraLoiCauHoi");
@@ -12897,7 +12928,7 @@ public partial class fMain : Form
 				string text = "";
 				string text2 = "";
 				int num7 = 0;
-				int num8 = chrome_0.method_50(int_, num);
+				int num8 = Commom.BF833227(int_, num);
 				if (chrome_0.D7A424AE("#root > div > div > div > div > div:nth-child(1) > div a", 10.0))
 				{
 					chrome_0.method_18("#root > div > div > div > div > div:nth-child(1) > div a");
@@ -13286,8 +13317,10 @@ public partial class fMain : Form
 				}
 			}
 		}
-		catch
+		catch (Exception ex)
 		{
+			Commom.smethod_58(ex, "method_71");
+			method_130(int_3, string_1 + " error: " + ex.Message);
 		}
 		goto IL_0d88;
 		IL_0d88:
@@ -13806,16 +13839,30 @@ public partial class fMain : Form
 						{
 							lock (DBB0FB3E)
 							{
-								if (DBB0FB3E[EFBEB81E].Count > 0)
+								if (DBB0FB3E.ContainsKey(EFBEB81E))
 								{
-									text3 = DBB0FB3E[EFBEB81E].smethod_8();
-									DBB0FB3E[EFBEB81E].Remove(text3);
+									if (DBB0FB3E[EFBEB81E].Count > 0)
+									{
+										text3 = DBB0FB3E[EFBEB81E].smethod_8();
+										DBB0FB3E[EFBEB81E].Remove(text3);
+									}
+								}
+								else
+								{
+									Commom.Log("CF031D16: no comment list for key '" + EFBEB81E + "'");
 								}
 							}
 						}
-						else if (DBB0FB3E[EFBEB81E].Count > 0)
+						else if (DBB0FB3E.ContainsKey(EFBEB81E))
 						{
-							text3 = DBB0FB3E[EFBEB81E].smethod_8();
+							if (DBB0FB3E[EFBEB81E].Count > 0)
+							{
+								text3 = DBB0FB3E[EFBEB81E].smethod_8();
+							}
+						}
+						else
+						{
+							Commom.Log("CF031D16: no comment list for key '" + EFBEB81E + "'");
 						}
 						string newValue = CommonChrome.smethod_1(chrome_0);
 						text3 = text3.Replace("[u]", newValue);
@@ -13978,7 +14025,7 @@ public partial class fMain : Form
 			{
 				F039B9BE.method_12(string_3);
 				F039B9BE.F8091028(2.0);
-				CF031D16(int_3, E231BC22 + Language.GetValue("Đang tương tác bài viết "), F039B9BE, gclass4_0);
+				CF031D16(int_3, E231BC22 + Language.GetValue("Đang tương tác bài viết "), F039B9BE, gclass4_0, string_2);
 			}
 			string d30F = "";
 			if (flag && gclass4_0.method_3("ckbTaoNoiDungAI"))
@@ -15478,6 +15525,12 @@ public partial class fMain : Form
 			int delayTo = Math.Max(delayFrom, F804943F.method_2("nudDelayTo", 4));
 			bool doInteract = F804943F.method_3("ckbInteract");
 			int percentLike = F804943F.method_2("nudPercentLike", 100);
+			bool doComment = F804943F.method_3("ckbComment");
+			bool autoDeleteComment = F804943F.method_3("ckbAutoDeleteComment");
+			bool aiRequested = F804943F.method_3("ckbTaoNoiDungAI");
+			bool aiNoteShown = false;
+			int percentComment = F804943F.method_2("nudPercentCommentText", 100);
+			List<string> commentPool = F804943F.method_1("txtComment", F804943F.method_2("typeNganCach"));
 			string rawTypeReaction = F804943F.BDB80B23("typeReaction", "Like");
 			List<string> reactionPool = rawTypeReaction.Split(new[] { '|' }, StringSplitOptions.RemoveEmptyEntries)
 				.Select(s => s.Trim())
@@ -15568,35 +15621,150 @@ public partial class fMain : Form
 						OpenQA.Selenium.IWebElement likeBtn = ((OpenQA.Selenium.IJavaScriptExecutor)chrome_0.ChromeDriver_0).ExecuteScript(@"
 							var watchedVideos = document.querySelectorAll('video[data-lush-watched=""1""]');
 							if (watchedVideos.length === 0) return null;
-							var cur = watchedVideos[watchedVideos.length - 1];
+							var video = watchedVideos[watchedVideos.length - 1];
+							var vr = video.getBoundingClientRect();
+							var vx = vr.left + vr.width / 2, vy = vr.top + vr.height / 2;
+							function norm(x) { return (x || '').normalize('NFC').toLowerCase().trim(); }
+							var cur = video;
 							for (var depth = 0; depth < 16 && cur && cur.tagName !== 'BODY'; depth++) {
-								var btns = cur.querySelectorAll('[role=""button""]');
-								for (var j = 0; j < btns.length; j++) {
-									var b = btns[j];
-									var r = b.getBoundingClientRect();
-									if (r.width <= 0 || r.height <= 0) continue;
-									var pressed = (b.getAttribute('aria-pressed') || '').toLowerCase();
-									if (pressed === 'true') continue;
-									var aria = (b.getAttribute('aria-label') || '').toLowerCase().trim();
-									var txt = (b.innerText || '').toLowerCase().trim();
-									if (aria.indexOf('bỏ thích') !== -1 || aria.indexOf('unlike') !== -1 || aria.indexOf('remove') !== -1 || aria.indexOf('gỡ') !== -1 ||
-									    aria.indexOf('xem ai') !== -1 || aria.indexOf('see who') !== -1 || aria.indexOf('cảm xúc:') !== -1) continue;
-									if (aria === 'like' || aria === 'thích' || txt === 'like' || txt === 'thích' ||
-									    aria.indexOf('thích') === 0 || aria.indexOf('like') === 0 ||
-									    aria.indexOf('bày tỏ cảm xúc') !== -1 || aria.indexOf('react') === 0) {
-										return b;
+								var n = cur.querySelectorAll('video[data-lush-watched]').length;
+								if (n > 1) break;
+								if (n === 1) {
+									var btns = cur.querySelectorAll('[role=""button""]');
+									var best = null, bestD = 1e12;
+									for (var j = 0; j < btns.length; j++) {
+										var b = btns[j];
+										var r = b.getBoundingClientRect();
+										if (r.width <= 0 || r.height <= 0) continue;
+										var pressed = (b.getAttribute('aria-pressed') || '').toLowerCase();
+										if (pressed === 'true') continue;
+										var aria = norm(b.getAttribute('aria-label'));
+										var txt = norm(b.innerText);
+										if (aria.indexOf('bỏ thích') !== -1 || aria.indexOf('unlike') !== -1 || aria.indexOf('remove') !== -1 || aria.indexOf('gỡ') !== -1 ||
+										    aria.indexOf('xem ai') !== -1 || aria.indexOf('see who') !== -1 || aria.indexOf('cảm xúc:') !== -1) continue;
+										if (aria === 'like' || aria === 'thích' || txt === 'like' || txt === 'thích' ||
+										    aria.indexOf('thích') === 0 || aria.indexOf('like') === 0 ||
+										    aria.indexOf('bày tỏ cảm xúc') !== -1 || aria.indexOf('react') === 0) {
+											var d = Math.pow(r.left + r.width / 2 - vx, 2) + Math.pow(r.top + r.height / 2 - vy, 2);
+											if (d < bestD) { bestD = d; best = b; }
+										}
 									}
+									if (best) return best;
 								}
 								cur = cur.parentElement;
 							}
 							return null;
-						") as OpenQA.Selenium.IWebElement;
+") as OpenQA.Selenium.IWebElement;
 						if (likeBtn != null)
 						{
 							FacebookActionsHub.ReactToElement(chrome_0.ChromeDriver_0, likeBtn, chosenReaction);
 						}
 					}
-					catch { }
+					catch (Exception exLike)
+					{
+						Commom.smethod_58(exLike, "HDXemWatch.Like");
+						method_130(CFAD1B05, D39A8225 + "Lỗi: " + exLike.Message);
+					}
+				}
+
+				if (doComment && commentPool != null && commentPool.Count > 0 && Commom.smethod_51(percentComment))
+				{
+					try
+					{
+						method_130(CFAD1B05, D39A8225 + Language.GetValue("Đang") + $" {ACA2BEBF} ({watched}), Comment...");
+						OpenQA.Selenium.IWebElement commentBtn = ((OpenQA.Selenium.IJavaScriptExecutor)chrome_0.ChromeDriver_0).ExecuteScript(@"
+							var watchedVideos = document.querySelectorAll('video[data-lush-watched=""1""]');
+							if (watchedVideos.length === 0) return null;
+							var video = watchedVideos[watchedVideos.length - 1];
+							var vr = video.getBoundingClientRect();
+							var vx = vr.left + vr.width / 2, vy = vr.top + vr.height / 2;
+							function norm(x) { return (x || '').normalize('NFC').toLowerCase().trim(); }
+							var exact = ['comment', 'leave a comment', 'write a comment', 'bình luận', 'viết bình luận', 'để lại bình luận'];
+							function isCommentLabel(t) {
+								if (!t) return false;
+								if (exact.indexOf(t) !== -1) return true;
+								if (/^[0-9]/.test(t)) return false;
+								return t.indexOf('comment') === 0 || t.indexOf('bình luận') === 0;
+							}
+							var cur = video;
+							for (var depth = 0; depth < 16 && cur && cur.tagName !== 'BODY'; depth++) {
+								var n = cur.querySelectorAll('video[data-lush-watched]').length;
+								if (n > 1) break;
+								if (n === 1) {
+									var btns = cur.querySelectorAll('[role=""button""]');
+									var best = null, bestD = 1e12;
+									for (var j = 0; j < btns.length; j++) {
+										var b = btns[j];
+										var r = b.getBoundingClientRect();
+										if (r.width <= 0 || r.height <= 0) continue;
+										var aria = norm(b.getAttribute('aria-label'));
+										var txt = norm(b.innerText);
+										if (isCommentLabel(aria) || isCommentLabel(txt)) {
+											var d = Math.pow(r.left + r.width / 2 - vx, 2) + Math.pow(r.top + r.height / 2 - vy, 2);
+											if (d < bestD) { bestD = d; best = b; }
+										}
+									}
+									if (best) return best;
+								}
+								cur = cur.parentElement;
+							}
+							return null;
+						") as OpenQA.Selenium.IWebElement;
+						if (commentBtn != null)
+						{
+							((OpenQA.Selenium.IJavaScriptExecutor)chrome_0.ChromeDriver_0).ExecuteScript("arguments[0].scrollIntoView({block:'center'}); arguments[0].click();", commentBtn);
+							chrome_0.F8091028(1.5);
+							JObject commentParam = new JObject();
+							string commentText = commentPool[Commom.BF833227(0, commentPool.Count - 1)];
+							if (aiRequested && !aiNoteShown)
+							{
+								aiNoteShown = true;
+								method_130(CFAD1B05, D39A8225 + "Watch: AI comment chưa hỗ trợ, dùng nội dung nhập tay");
+							}
+							commentParam["content"] = commentText;
+							commentParam["noPostScope"] = "true";
+							string commentRes = FacebookActionsHub.Execute(chrome_0, "CommentWWW", commentParam.ToString());
+							Commom.Log("Watch comment result: " + commentRes);
+							bool commentOk = false;
+							string commentErr = "";
+							try
+							{
+								JObject commentJson = JObject.Parse(commentRes);
+								commentOk = string.Equals(commentJson["success"]?.ToString(), "true", StringComparison.OrdinalIgnoreCase);
+								commentErr = commentJson["error"]?.ToString() ?? "";
+							}
+							catch
+							{
+								commentErr = "phản hồi không hợp lệ";
+							}
+							if (!commentOk)
+							{
+								Commom.Log("Watch comment thất bại: " + commentErr);
+								method_130(CFAD1B05, D39A8225 + "Comment thất bại" + (commentErr != "" ? ": " + commentErr : ""));
+							}
+							else if (autoDeleteComment && !aiRequested)
+							{
+								commentPool.Remove(commentText);
+							}
+							chrome_0.F8091028(1.0);
+							try { chrome_0.ChromeDriver_0.SwitchTo().ActiveElement().SendKeys(OpenQA.Selenium.Keys.Escape); } catch { }
+							try { chrome_0.ChromeDriver_0.FindElement(OpenQA.Selenium.By.TagName("body")).SendKeys(OpenQA.Selenium.Keys.Escape); } catch { }
+							if (!Regex.IsMatch(chrome_0.GetURL() ?? "", @"facebook\.com/watch/?(\?(?!v=)|$)"))
+							{
+								chrome_0.method_12("https://www.facebook.com/watch/");
+								chrome_0.F8091028(2.0);
+							}
+						}
+						else
+						{
+							Commom.Log("Watch comment: comment button not found near the watched video");
+						}
+					}
+					catch (Exception exComment)
+					{
+						Commom.smethod_58(exComment, "HDXemWatch.Comment");
+						method_130(CFAD1B05, D39A8225 + "Lỗi: " + exComment.Message);
+					}
 				}
 
 				if (watched < targetCount)
@@ -15610,7 +15778,11 @@ public partial class fMain : Form
 				}
 			}
 		}
-		catch { }
+		catch (Exception exWatch)
+		{
+			Commom.smethod_58(exWatch, "HDXemWatch");
+			method_130(CFAD1B05, D39A8225 + "Lỗi: " + exWatch.Message);
+		}
 		return watched;
 	}
 
@@ -17007,7 +17179,7 @@ public partial class fMain : Form
 	{
 		List<string> list = gclass4_0.method_1("txtTuKhoa");
 		string string_ = list[int_3 % list.Count];
-		string text = "https://www.facebook.com/search/posts?q=" + Commom.smethod_54(string_) + "&filters=eyJyZWNlbnRfcG9zdHM6MCI6IntcIm5hbWVcIjpcInJlY2VudF9wb3N0c1wiLFwiYXJnc1wiOlwiXCJ9In0%3D";
+		string text = "https://www.facebook.com/search/posts?q=" + Commom.smethod_54(string_);
 		if (gclass4_0.method_3("ckbPostAds"))
 		{
 			text = "https://www.facebook.com/search/top/?q=" + Commom.smethod_54(string_);
@@ -17040,6 +17212,7 @@ public partial class fMain : Form
 			bool flag3 = B02F271D.method_3("ckbComment");
 			int f5A84D2 = B02F271D.method_2("nudPercentCommentText", 100);
 			List<string> c8199D0D = B02F271D.method_1("txtComment", B02F271D.method_2("typeNganCach"));
+			bool autoDeleteContent = B02F271D.method_3("ckbAutoDeleteComment");
 			bool flag4 = B02F271D.method_3("ckbSendAnh");
 			int f5A84D3 = B02F271D.method_2("nudPercentCommentImage", 100);
 			string string_3 = B02F271D.BDB80B23("txtAnh");
@@ -17419,6 +17592,7 @@ public partial class fMain : Form
 								string text11 = c8199D0D2.smethod_8();
 								gClass2.method_4("image", text11);
 							}
+							string usedCommentText = null;
 							if (flag17)
 							{
 								string text12 = "";
@@ -17450,6 +17624,7 @@ public partial class fMain : Form
 								else
 								{
 									text12 = c8199D0D.smethod_8();
+									usedCommentText = text12;
 								}
 								gClass2.method_4("content", text12);
 							}
@@ -17460,7 +17635,16 @@ public partial class fMain : Form
 							gClass2.method_4("nudDelayDeleteFrom", num12);
 							gClass2.method_4("nudDelayDeleteTo", num13);
 							gClass2.method_4("postAds", flag8);
-							chrome_0.DD052422(num9, gClass2, (num9 == 3) ? 1 : i);
+							bool commentSucceeded = chrome_0.DD052422(num9, gClass2, (num9 == 3) ? 1 : i);
+							if (!commentSucceeded)
+							{
+								Commom.Log("C1A9CA02: comment thất bại (" + string_2 + ")");
+								method_130(BD346F81, string_1 + "Comment thất bại");
+							}
+							else if (autoDeleteContent && usedCommentText != null && c8199D0D.Count > 1)
+							{
+								c8199D0D.Remove(usedCommentText);
+							}
 							if (chrome_0.EE37E6A7)
 							{
 								break;
@@ -17529,8 +17713,10 @@ public partial class fMain : Form
 				break;
 			}
 		}
-		catch
+		catch (Exception exC1A9)
 		{
+			Commom.smethod_58(exC1A9, "C1A9CA02");
+			method_130(BD346F81, string_1 + "Lỗi: " + exC1A9.Message);
 		}
 		if (flag)
 		{
@@ -17632,12 +17818,13 @@ public partial class fMain : Form
 						string key = list[j];
 						if (array.Length > 1)
 						{
-							try
+							if (!int.TryParse(array[0].Trim(), out var parsedCount))
 							{
-								value = Convert.ToInt32(array[0]);
+								Commom.Log("method_93: malformed count '" + array[0] + "' in line '" + list[j] + "', default " + value + " kept");
 							}
-							catch
+							else
 							{
+								value = parsedCount;
 							}
 							key = array[1];
 						}
@@ -17869,8 +18056,9 @@ public partial class fMain : Form
 							JObject jObject = JObject.Parse(json);
 							text11 = jObject["content"]!.ToString();
 						}
-						catch (Exception)
+						catch (Exception ex)
 						{
+							Commom.smethod_58(ex, "method_93.AIContent");
 						}
 						if (text11 == "")
 						{
@@ -18058,8 +18246,9 @@ public partial class fMain : Form
 			}
 			end_IL_0228:;
 		}
-		catch
+		catch (Exception ex)
 		{
+			Commom.smethod_58(ex, "method_93");
 			num10 = -1;
 		}
 		if (flag15)
@@ -18084,11 +18273,7 @@ public partial class fMain : Form
 			int delayDeleteTo = gclass4_0.method_2("nudDelayDeleteTo", 5);
 
 			List<string> listPosts = gclass4_0.method_1("txtIdPost");
-			List<string> listComments = gclass4_0.method_1("txtComment");
-			if (listComments.Count == 0)
-			{
-				listComments = gclass4_0.method_1("txtCommentEdit", gclass4_0.method_2("cbbTuyChonNoiDungEdit"));
-			}
+			List<string> listComments = gclass4_0.method_1("txtComment", gclass4_0.method_2("typeNganCach"));
 
 			if (listPosts.Count == 0 || listComments.Count == 0)
 			{
@@ -18164,6 +18349,10 @@ public partial class fMain : Form
 					int delayWait = Commom.BF833227(delayFrom, delayTo);
 					method_130(A915C611, EBA98F17 + string.Format(Language.GetValue("Nghỉ {0}s..."), delayWait));
 					chrome_0.F8091028(delayWait);
+				}
+				else
+				{
+					Commom.Log("HDUptopBaiViet: CommentWWW failed for " + postUrl + " -> " + (res ?? "null"));
 				}
 			}
 		}
@@ -20656,8 +20845,9 @@ public partial class fMain : Form
 									JObject jObject = JObject.Parse(json);
 									text5 = jObject["content"]!.ToString();
 								}
-								catch (Exception)
+								catch (Exception ex)
 								{
+									Commom.smethod_58(ex, "method_112");
 								}
 								if (text5 == "")
 								{

@@ -231,13 +231,13 @@ public class fHDSpamBaiViet : Form
 		method_1();
 		try
 		{
-			nudSoLuongUidFrom.Value = gclass4_0.method_2("nudSoLuongUidFrom", 1);
-			nudSoLuongUidTo.Value = gclass4_0.method_2("nudSoLuongUidTo", 1);
-			nudSoLuongBaiVietFrom.Value = gclass4_0.method_2("nudSoLuongBaiVietFrom", 1);
-			B92E4433.Value = gclass4_0.method_2("nudSoLuongBaiVietTo", 1);
-			nudDelayFrom.Value = gclass4_0.method_2("nudDelayFrom", 3);
-			E5174B16.Value = gclass4_0.method_2("nudDelayTo", 5);
-			cbbLoaiDoiTuong.SelectedIndex = gclass4_0.method_2("typeID", 1);
+			FormLoadHelper.SetNud(nudSoLuongUidFrom, gclass4_0.method_2("nudSoLuongUidFrom", 1));
+			FormLoadHelper.SetNud(nudSoLuongUidTo, gclass4_0.method_2("nudSoLuongUidTo", 1));
+			FormLoadHelper.SetNud(nudSoLuongBaiVietFrom, gclass4_0.method_2("nudSoLuongBaiVietFrom", 1));
+			FormLoadHelper.SetNud(B92E4433, gclass4_0.method_2("nudSoLuongBaiVietTo", 1));
+			FormLoadHelper.SetNud(nudDelayFrom, gclass4_0.method_2("nudDelayFrom", 3));
+			FormLoadHelper.SetNud(E5174B16, gclass4_0.method_2("nudDelayTo", 5));
+			FormLoadHelper.SetCombo(cbbLoaiDoiTuong, gclass4_0.method_2("typeID", 1));
 			E00EBA9D.Text = gclass4_0.BDB80B23("txtUid");
 			C5325A9B.Checked = gclass4_0.method_3("ckbInteract");
 			string text = gclass4_0.BDB80B23("typeReaction", "0");
@@ -256,15 +256,15 @@ public class fHDSpamBaiViet : Form
 			DCBA7C9B.Checked = gclass4_0.method_3("ckbTuDongXoaUid");
 			A404060A.Checked = gclass4_0.method_3("ckbKhongCommentTrungBaiCu");
 			ckbBoQua.Checked = gclass4_0.method_3("ckbBoQua");
-			B3128014.Value = gclass4_0.method_2("nudBoQuaFrom", 1);
-			nudBoQuaTo.Value = gclass4_0.method_2("nudBoQuaTo", 1);
+			FormLoadHelper.SetNud(B3128014, gclass4_0.method_2("nudBoQuaFrom", 1));
+			FormLoadHelper.SetNud(nudBoQuaTo, gclass4_0.method_2("nudBoQuaTo", 1));
 			ckbTuDongThamGiaNhom.Checked = gclass4_0.method_3("ckbTuDongThamGiaNhom");
-			cbbTuyChonNoiDung.SelectedIndex = gclass4_0.method_2("typeNganCach");
+			FormLoadHelper.SetCombo(cbbTuyChonNoiDung, gclass4_0.method_2("typeNganCach"));
 			ckbEditComment.Checked = gclass4_0.method_3("ckbEditComment");
-			E53AA4B4.Value = gclass4_0.method_2("nudDelayEditFrom", 1);
-			F4974C9D.Value = gclass4_0.method_2("nudDelayEditTo", 1);
+			FormLoadHelper.SetNud(E53AA4B4, gclass4_0.method_2("nudDelayEditFrom", 1));
+			FormLoadHelper.SetNud(F4974C9D, gclass4_0.method_2("nudDelayEditTo", 1));
 			txtCommentEdit.Text = gclass4_0.BDB80B23("txtCommentEdit");
-			cbbTuyChonNoiDungEdit.SelectedIndex = gclass4_0.method_2("cbbTuyChonNoiDungEdit");
+			FormLoadHelper.SetCombo(cbbTuyChonNoiDungEdit, gclass4_0.method_2("cbbTuyChonNoiDungEdit"));
 			BAA5540E.Checked = gclass4_0.method_3("ckbUuTienMbasic");
 		}
 		catch

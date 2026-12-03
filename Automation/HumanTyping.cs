@@ -223,6 +223,7 @@ public static class HumanTyping
         }
         catch (Exception ex)
         {
+            Commom.Log("HumanTyping: " + ex.Message);
             // Ghi nhận lỗi nhưng không để crash thread tự động hóa
             try
             {

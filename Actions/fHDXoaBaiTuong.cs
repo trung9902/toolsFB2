@@ -110,10 +110,10 @@ public class fHDXoaBaiTuong : Form
 	{
 		try
 		{
-			AC84BE1A.Value = gclass4_0.method_2("nudSoLuongBaiFrom", 3);
-			CFBF549E.Value = gclass4_0.method_2("nudSoLuongBaiTo", 3);
-			nudDelayFrom.Value = gclass4_0.method_2("nudDelayFrom", 3);
-			nudDelayTo.Value = gclass4_0.method_2("nudDelayTo", 5);
+			FormLoadHelper.SetNud(AC84BE1A, gclass4_0.method_2("nudSoLuongBaiFrom", 3));
+			FormLoadHelper.SetNud(CFBF549E, gclass4_0.method_2("nudSoLuongBaiTo", 3));
+			FormLoadHelper.SetNud(nudDelayFrom, gclass4_0.method_2("nudDelayFrom", 3));
+			FormLoadHelper.SetNud(nudDelayTo, gclass4_0.method_2("nudDelayTo", 5));
 			ckbOnlyDeleteTagPost.Checked = gclass4_0.method_3("ckbOnlyDeleteTagPost");
 		}
 		catch

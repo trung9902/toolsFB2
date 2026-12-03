@@ -199,14 +199,14 @@ public class fHDTuongTacReelChiDinh : Form
 		method_0();
 		try
 		{
-			D534FBAD.Value = gclass4_0.method_2("nudSoLuongUidFrom", 1);
-			A8020EB4.Value = gclass4_0.method_2("nudSoLuongUidTo", 1);
-			F3A4E316.Value = gclass4_0.method_2("nudDelayFrom", 3);
-			EF374299.Value = gclass4_0.method_2("nudDelayTo", 5);
+			FormLoadHelper.SetNud(D534FBAD, gclass4_0.method_2("nudSoLuongUidFrom", 1));
+			FormLoadHelper.SetNud(A8020EB4, gclass4_0.method_2("nudSoLuongUidTo", 1));
+			FormLoadHelper.SetNud(F3A4E316, gclass4_0.method_2("nudDelayFrom", 3));
+			FormLoadHelper.SetNud(EF374299, gclass4_0.method_2("nudDelayTo", 5));
 			txtIdPost.Text = gclass4_0.BDB80B23("txtIdPost");
 			ckbTuDongXoa.Checked = gclass4_0.method_3("ckbTuDongXoa");
-			nudTimeFrom.Value = gclass4_0.method_2("nudTimeFrom", 3);
-			nudTimeTo.Value = gclass4_0.method_2("nudTimeTo", 5);
+			FormLoadHelper.SetNud(nudTimeFrom, gclass4_0.method_2("nudTimeFrom", 3));
+			FormLoadHelper.SetNud(nudTimeTo, gclass4_0.method_2("nudTimeTo", 5));
 			ckbInteract.Checked = gclass4_0.method_3("ckbInteract");
 			string text = gclass4_0.BDB80B23("typeReaction", "Like");
 			if (Commom.smethod_45(text.Replace("|", "")))
@@ -231,14 +231,14 @@ public class fHDTuongTacReelChiDinh : Form
 			AD95788B.Checked = gclass4_0.method_3("ckbComment");
 			ckbTaoNoiDungAI.Checked = gclass4_0.method_3("ckbTaoNoiDungAI");
 			BFA7461B.Text = gclass4_0.BDB80B23("txtComment");
-			cbbTuyChonNoiDung.SelectedIndex = gclass4_0.method_2("typeNganCach");
+			FormLoadHelper.SetCombo(cbbTuyChonNoiDung, gclass4_0.method_2("typeNganCach"));
 			ckbAutoDeleteComment.Checked = gclass4_0.method_3("ckbAutoDeleteComment");
 			ckbSendAnh.Checked = gclass4_0.method_3("ckbSendAnh");
 			txtAnh.Text = gclass4_0.BDB80B23("txtAnh");
 			Commom.AttachFolderPicker(txtAnh);
 			ckbShareWall.Checked = gclass4_0.method_3("ckbShareWall");
 			txtContentShare.Text = gclass4_0.BDB80B23("txtContentShare");
-			cbbTuyChonNoiDungShare.SelectedIndex = gclass4_0.method_2("cbbTuyChonNoiDungShare");
+			FormLoadHelper.SetCombo(cbbTuyChonNoiDungShare, gclass4_0.method_2("cbbTuyChonNoiDungShare"));
 			ckbAutoDeleteContentShare.Checked = gclass4_0.method_3("ckbAutoDeleteContentShare");
 		}
 		catch

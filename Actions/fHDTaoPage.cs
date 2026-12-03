@@ -124,10 +124,10 @@ public class fHDTaoPage : Form
 	{
 		try
 		{
-			nudSoLuongFrom.Value = F82E652C.method_2("nudSoLuongFrom", 1);
-			nudSoLuongTo.Value = F82E652C.method_2("nudSoLuongTo", 1);
-			nudDelayFrom.Value = F82E652C.method_2("nudDelayFrom", 3);
-			nudDelayTo.Value = F82E652C.method_2("nudDelayTo", 5);
+			FormLoadHelper.SetNud(nudSoLuongFrom, F82E652C.method_2("nudSoLuongFrom", 1));
+			FormLoadHelper.SetNud(nudSoLuongTo, F82E652C.method_2("nudSoLuongTo", 1));
+			FormLoadHelper.SetNud(nudDelayFrom, F82E652C.method_2("nudDelayFrom", 3));
+			FormLoadHelper.SetNud(nudDelayTo, F82E652C.method_2("nudDelayTo", 5));
 			txtPageName.Text = F82E652C.BDB80B23("txtPageName");
 			B3AE4A3F.Text = F82E652C.BDB80B23("txtCatagory");
 			F80D11AA.Checked = F82E652C.method_3("ckbAutoDeleteContent");

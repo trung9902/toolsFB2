@@ -189,20 +189,20 @@ public class fHDShareBai : Form
 		D21CFFBF();
 		try
 		{
-			AA1F9008.Value = A708AA04.method_2("nudDelayFrom", 3);
-			nudDelayTo.Value = A708AA04.method_2("nudDelayTo", 5);
+			FormLoadHelper.SetNud(AA1F9008, A708AA04.method_2("nudDelayFrom", 3));
+			FormLoadHelper.SetNud(nudDelayTo, A708AA04.method_2("nudDelayTo", 5));
 			txtLinkChiaSe.Text = A708AA04.BDB80B23("txtLinkChiaSe");
-			A2964395.SelectedIndex = A708AA04.method_2("cbbKieuShare");
+			FormLoadHelper.SetCombo(A2964395, A708AA04.method_2("cbbKieuShare"));
 			ckbVanBan.Checked = A708AA04.method_3("ckbVanBan");
 			FE264C10.Checked = A708AA04.method_3("ckbTaoNoiDungAI");
 			txtNoiDung.Text = A708AA04.BDB80B23("txtNoiDung");
-			cbbTuyChonNoiDung.SelectedIndex = A708AA04.method_2("typeNganCach");
+			FormLoadHelper.SetCombo(cbbTuyChonNoiDung, A708AA04.method_2("typeNganCach"));
 			BF3DF22C.Checked = A708AA04.method_3("ckbTuDongXoaNoiDung");
 			B905163A.Checked = A708AA04.method_3("ckbTuongTacBaiViet");
 			ckbShareBaiLenTuong.Checked = A708AA04.method_3("ckbShareBaiLenTuong");
 			D09B491D.Checked = A708AA04.method_3("ckbShareBaiLenNhom");
-			AD3A5298.Value = A708AA04.method_2("nudCountGroupFrom", 1);
-			nudCountGroupTo.Value = A708AA04.method_2("nudCountGroupTo", 1);
+			FormLoadHelper.SetNud(AD3A5298, A708AA04.method_2("nudCountGroupFrom", 1));
+			FormLoadHelper.SetNud(nudCountGroupTo, A708AA04.method_2("nudCountGroupTo", 1));
 			if (A708AA04.method_2("typeShare") == 0)
 			{
 				B1176638.Checked = true;
@@ -218,8 +218,8 @@ public class fHDShareBai : Form
 			B98EDB3F.Checked = A708AA04.method_3("ckbKhongShareTrung");
 			ckbTuongTacNhom.Checked = A708AA04.method_3("ckbTuongTacNhom");
 			AE831EB7.Checked = A708AA04.method_3("ckbShareBaiLenPage");
-			nudCountPageFrom.Value = A708AA04.method_2("nudCountPageFrom", 1);
-			nudCountPageTo.Value = A708AA04.method_2("nudCountPageTo", 1);
+			FormLoadHelper.SetNud(nudCountPageFrom, A708AA04.method_2("nudCountPageFrom", 1));
+			FormLoadHelper.SetNud(nudCountPageTo, A708AA04.method_2("nudCountPageTo", 1));
 		}
 		catch (Exception)
 		{

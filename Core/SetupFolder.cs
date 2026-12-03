@@ -175,6 +175,7 @@ internal class SetupFolder
 
 	public static void CreateBasicFolder()
 	{
+		Commom.CreateFolder("log");
 		Commom.CreateFolder("backup");
 		Commom.CreateFolder("settings");
 		Commom.CreateFolder("profiles");

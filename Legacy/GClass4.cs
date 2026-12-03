@@ -21,7 +21,20 @@ public class GClass4
 				{
 					string_1 = "{}";
 				}
-				jobject_0 = JObject.Parse(string_1);
+				try
+				{
+					if (JToken.Parse(string_1) is JObject jobject)
+					{
+						jobject_0 = jobject;
+						return;
+					}
+					Commom.Log("GClass4 config parse failed: token is not a JSON object");
+				}
+				catch (Exception ex)
+				{
+					Commom.Log("GClass4 config parse failed: " + ex.Message);
+				}
+				jobject_0 = new JObject();
 				return;
 			}
 			string_0 = "settings\\" + string_1 + ".json";
@@ -67,7 +80,8 @@ public class GClass4
 		List<string> list = new List<string>();
 		try
 		{
-			list = ((F4076A09 != 0) ? BDB80B23(string_1).Split(new string[1] { "\n|\n" }, StringSplitOptions.RemoveEmptyEntries).ToList() : BDB80B23(string_1).Split(new string[1] { "\n" }, StringSplitOptions.RemoveEmptyEntries).ToList());
+			string text = BDB80B23(string_1).Replace("\r\n", "\n");
+			list = ((F4076A09 != 0) ? System.Text.RegularExpressions.Regex.Split(text, "\\n\\s*\\|\\s*\\n").Where((string string_2) => string_2.Length > 0).ToList() : text.Split(new string[1] { "\n" }, StringSplitOptions.RemoveEmptyEntries).ToList());
 			list = Commom.smethod_36(list);
 		}
 		catch
@@ -81,7 +95,18 @@ public class GClass4
 		int result = E0B32829;
 		try
 		{
-			result = ((jobject_0[string_1] == null) ? E0B32829 : Convert.ToInt32(jobject_0[string_1]!.ToString()));
+			if (jobject_0[string_1] != null)
+			{
+				string text = jobject_0[string_1]!.ToString().Trim();
+				if (int.TryParse(text, out var result2))
+				{
+					result = result2;
+				}
+				else if (decimal.TryParse(text, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var result3) && result3 >= -2147483648m && result3 <= 2147483647m)
+				{
+					result = (int)Math.Round(result3);
+				}
+			}
 		}
 		catch
 		{
@@ -94,7 +119,22 @@ public class GClass4
 		bool result = C9B3010F;
 		try
 		{
-			result = ((jobject_0[string_1] == null) ? C9B3010F : Convert.ToBoolean(jobject_0[string_1]!.ToString()));
+			if (jobject_0[string_1] != null)
+			{
+				switch (jobject_0[string_1]!.ToString().Trim().ToLowerInvariant())
+				{
+				case "true":
+				case "1":
+				case "yes":
+					result = true;
+					break;
+				case "false":
+				case "0":
+				case "no":
+					result = false;
+					break;
+				}
+			}
 			return result;
 		}
 		catch
@@ -116,8 +156,9 @@ public class GClass4
 				jobject_0[string_1] = (JToken)object_0.ToString();
 			}
 		}
-		catch
+		catch (Exception ex)
 		{
+			Commom.Log("GClass4.method_4 failed for key '" + string_1 + "': " + ex.Message);
 		}
 	}
 
@@ -168,6 +209,7 @@ public class GClass4
 			}
 			Commom.smethod_52(1.0);
 		}
+		Commom.Log("GClass4.AEBFED04 gave up writing '" + string_1 + "' after 5 attempts");
 	}
 
 	public string ED11179C()

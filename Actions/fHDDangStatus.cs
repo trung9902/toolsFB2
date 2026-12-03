@@ -167,19 +167,19 @@ public class fHDDangStatus : Form
 		method_0();
 		try
 		{
-			nudSoLuongFrom.Value = gclass4_0.method_2("nudSoLuongFrom", 1);
-			nudSoLuongTo.Value = gclass4_0.method_2("nudSoLuongTo", 1);
-			F2BE1EBD.Value = gclass4_0.method_2("nudKhoangCachFrom", 5);
-			nudKhoangCachTo.Value = gclass4_0.method_2("nudKhoangCachTo", 10);
+			FormLoadHelper.SetNud(nudSoLuongFrom, gclass4_0.method_2("nudSoLuongFrom", 1));
+			FormLoadHelper.SetNud(nudSoLuongTo, gclass4_0.method_2("nudSoLuongTo", 1));
+			FormLoadHelper.SetNud(F2BE1EBD, gclass4_0.method_2("nudKhoangCachFrom", 5));
+			FormLoadHelper.SetNud(nudKhoangCachTo, gclass4_0.method_2("nudKhoangCachTo", 10));
 			ckbVanBan.Checked = gclass4_0.method_3("ckbVanBan");
 			D802AEB7.Checked = gclass4_0.method_3("ckbUseBackground");
 			D88CF0BD.Text = gclass4_0.BDB80B23("txtNoiDung");
 			ckbAnh.Checked = gclass4_0.method_3("ckbAnh");
-			nudSoLuongAnhFrom.Value = gclass4_0.method_2("nudSoLuongAnhFrom", 1);
-			nudSoLuongAnhTo.Value = gclass4_0.method_2("nudSoLuongAnhTo", 1);
+			FormLoadHelper.SetNud(nudSoLuongAnhFrom, gclass4_0.method_2("nudSoLuongAnhFrom", 1));
+			FormLoadHelper.SetNud(nudSoLuongAnhTo, gclass4_0.method_2("nudSoLuongAnhTo", 1));
 			txtPathAnh.Text = gclass4_0.BDB80B23("txtPathAnh");
 			Commom.AttachFolderPicker(txtPathAnh);
-			cbbTuyChonNoiDung.SelectedIndex = gclass4_0.method_2("typeNganCach");
+			FormLoadHelper.SetCombo(cbbTuyChonNoiDung, gclass4_0.method_2("typeNganCach"));
 			if (gclass4_0.method_2("typeUidTag") == 0)
 			{
 				rbUidBanBe.Checked = true;
@@ -190,8 +190,8 @@ public class fHDDangStatus : Form
 			}
 			F19DB80B.Checked = gclass4_0.method_3("ckbTag");
 			D4B5AD27.Text = gclass4_0.BDB80B23("txtUidTag");
-			nudUidFrom.Value = gclass4_0.method_2("nudUidFrom", 1);
-			nudUidTo.Value = gclass4_0.method_2("nudUidTo", 1);
+			FormLoadHelper.SetNud(nudUidFrom, gclass4_0.method_2("nudUidFrom", 1));
+			FormLoadHelper.SetNud(nudUidTo, gclass4_0.method_2("nudUidTo", 1));
 		}
 		catch (Exception)
 		{

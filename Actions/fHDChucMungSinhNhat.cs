@@ -108,10 +108,10 @@ public class fHDChucMungSinhNhat : Form
 	{
 		try
 		{
-			nudSoLuongFrom.Value = gclass4_0.method_2("nudSoLuongFrom", 2);
-			BAA6042A.Value = gclass4_0.method_2("nudSoLuongTo", 2);
-			A2066235.Value = gclass4_0.method_2("nudDelayFrom", 3);
-			BBA9CB82.Value = gclass4_0.method_2("nudDelayTo", 5);
+			FormLoadHelper.SetNud(nudSoLuongFrom, gclass4_0.method_2("nudSoLuongFrom", 2));
+			FormLoadHelper.SetNud(BAA6042A, gclass4_0.method_2("nudSoLuongTo", 2));
+			FormLoadHelper.SetNud(A2066235, gclass4_0.method_2("nudDelayFrom", 3));
+			FormLoadHelper.SetNud(BBA9CB82, gclass4_0.method_2("nudDelayTo", 5));
 		}
 		catch
 		{

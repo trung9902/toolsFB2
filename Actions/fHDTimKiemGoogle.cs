@@ -138,14 +138,14 @@ public class fHDTimKiemGoogle : Form
 	{
 		try
 		{
-			CD093925.Value = gclass4_0.method_2("nudCountTuKhoaFrom", 1);
-			nudCountTuKhoaTo.Value = gclass4_0.method_2("nudCountTuKhoaTo", 1);
-			nudCountPageFrom.Value = gclass4_0.method_2("nudCountPageFrom", 3);
-			nudCountPageTo.Value = gclass4_0.method_2("nudCountPageTo", 3);
-			C2A29BA9.Value = gclass4_0.method_2("nudCountLinkClickFrom", 3);
-			nudCountLinkClickTo.Value = gclass4_0.method_2("nudCountLinkClickTo", 5);
-			nudCountTimeScrollFrom.Value = gclass4_0.method_2("nudCountTimeScrollFrom", 30);
-			nudCountTimeScrollTo.Value = gclass4_0.method_2("nudCountTimeScrollTo", 30);
+			FormLoadHelper.SetNud(CD093925, gclass4_0.method_2("nudCountTuKhoaFrom", 1));
+			FormLoadHelper.SetNud(nudCountTuKhoaTo, gclass4_0.method_2("nudCountTuKhoaTo", 1));
+			FormLoadHelper.SetNud(nudCountPageFrom, gclass4_0.method_2("nudCountPageFrom", 3));
+			FormLoadHelper.SetNud(nudCountPageTo, gclass4_0.method_2("nudCountPageTo", 3));
+			FormLoadHelper.SetNud(C2A29BA9, gclass4_0.method_2("nudCountLinkClickFrom", 3));
+			FormLoadHelper.SetNud(nudCountLinkClickTo, gclass4_0.method_2("nudCountLinkClickTo", 5));
+			FormLoadHelper.SetNud(nudCountTimeScrollFrom, gclass4_0.method_2("nudCountTimeScrollFrom", 30));
+			FormLoadHelper.SetNud(nudCountTimeScrollTo, gclass4_0.method_2("nudCountTimeScrollTo", 30));
 			txtTuKhoa.Text = gclass4_0.BDB80B23("txtTuKhoa");
 		}
 		catch

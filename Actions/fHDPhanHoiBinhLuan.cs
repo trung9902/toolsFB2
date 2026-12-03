@@ -188,12 +188,12 @@ public class fHDPhanHoiBinhLuan : Form
 		CD8C2832();
 		try
 		{
-			nudTimeFrom.Value = A8B991BC.method_2("nudTimeFrom", 3);
-			AC3F7387.Value = A8B991BC.method_2("nudTimeTo", 5);
-			nudDelayFrom.Value = A8B991BC.method_2("nudDelayFrom", 3);
-			nudDelayTo.Value = A8B991BC.method_2("nudDelayTo", 5);
-			nudSoLuongUidFrom.Value = A8B991BC.method_2("nudSoLuongUidFrom", 1);
-			EE1BE69B.Value = A8B991BC.method_2("nudSoLuongUidTo", 1);
+			FormLoadHelper.SetNud(nudTimeFrom, A8B991BC.method_2("nudTimeFrom", 3));
+			FormLoadHelper.SetNud(AC3F7387, A8B991BC.method_2("nudTimeTo", 5));
+			FormLoadHelper.SetNud(nudDelayFrom, A8B991BC.method_2("nudDelayFrom", 3));
+			FormLoadHelper.SetNud(nudDelayTo, A8B991BC.method_2("nudDelayTo", 5));
+			FormLoadHelper.SetNud(nudSoLuongUidFrom, A8B991BC.method_2("nudSoLuongUidFrom", 1));
+			FormLoadHelper.SetNud(EE1BE69B, A8B991BC.method_2("nudSoLuongUidTo", 1));
 			ckbInteract.Checked = A8B991BC.method_3("ckbInteract");
 			string text = A8B991BC.BDB80B23("typeReaction", "Like");
 			List<string> list = text.Split('|').ToList();
@@ -215,7 +215,7 @@ public class fHDPhanHoiBinhLuan : Form
 			ckbSendAnh.Checked = A8B991BC.method_3("ckbSendAnh");
 			txtAnh.Text = A8B991BC.BDB80B23("txtAnh");
 			Commom.AttachFolderPicker(txtAnh);
-			cbbTuyChonNoiDung.SelectedIndex = A8B991BC.method_2("typeNganCach");
+			FormLoadHelper.SetCombo(cbbTuyChonNoiDung, A8B991BC.method_2("typeNganCach"));
 			if (A8B991BC.method_2("typeComment") == 1)
 			{
 				rbCommentNgauNhien.Checked = true;

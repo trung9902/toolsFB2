@@ -113,10 +113,10 @@ public class fHDMoiLikePage : Form
 		try
 		{
 			A4AA01B3.Text = gclass4_0.BDB80B23("txtIdPage");
-			nudSoLuongFrom.Value = gclass4_0.method_2("nudSoLuongFrom", 10);
-			nudSoLuongTo.Value = gclass4_0.method_2("nudSoLuongTo", 10);
-			nudDelayFrom.Value = gclass4_0.method_2("nudDelayFrom", 3);
-			FEBA4132.Value = gclass4_0.method_2("nudDelayTo", 5);
+			FormLoadHelper.SetNud(nudSoLuongFrom, gclass4_0.method_2("nudSoLuongFrom", 10));
+			FormLoadHelper.SetNud(nudSoLuongTo, gclass4_0.method_2("nudSoLuongTo", 10));
+			FormLoadHelper.SetNud(nudDelayFrom, gclass4_0.method_2("nudDelayFrom", 3));
+			FormLoadHelper.SetNud(FEBA4132, gclass4_0.method_2("nudDelayTo", 5));
 		}
 		catch
 		{

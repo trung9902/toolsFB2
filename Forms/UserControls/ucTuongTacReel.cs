@@ -73,13 +73,13 @@ public class ucTuongTacReel : UserControl
 		try
 		{
 			E0396E25();
-			nudTimeFrom.Value = B7200221.method_2("nudTimeFrom", 15);
-			nudTimeTo.Value = B7200221.method_2("nudTimeTo", 30);
+			FormLoadHelper.SetNud(nudTimeFrom, B7200221.method_2("nudTimeFrom", 15));
+			FormLoadHelper.SetNud(nudTimeTo, B7200221.method_2("nudTimeTo", 30));
 			ckbInteract.Checked = B7200221.method_3("ckbInteract");
 			ckbComment.Checked = B7200221.method_3("ckbComment");
 			ckbShareWall.Checked = B7200221.method_3("ckbShareWall");
 			txtComment.Text = B7200221.BDB80B23("txtComment");
-			CE9B3829.SelectedIndex = B7200221.method_2("typeNganCachCommentReel");
+			FormLoadHelper.SetCombo(CE9B3829, B7200221.method_2("typeNganCachCommentReel"));
 			ckbComment_CheckedChanged(null, null);
 		}
 		catch

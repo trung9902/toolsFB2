@@ -104,8 +104,8 @@ public class fHDBuffFollowCaNhan : Form
 	{
 		try
 		{
-			E9014C9F.Value = F203E29A.method_2("nudDelayFrom", 3);
-			nudDelayTo.Value = F203E29A.method_2("nudDelayTo", 5);
+			FormLoadHelper.SetNud(E9014C9F, F203E29A.method_2("nudDelayFrom", 3));
+			FormLoadHelper.SetNud(nudDelayTo, F203E29A.method_2("nudDelayTo", 5));
 			txtUid.Text = F203E29A.BDB80B23("txtUid");
 		}
 		catch

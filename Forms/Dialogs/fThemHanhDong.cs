@@ -261,6 +261,7 @@ public class fThemHanhDong : Form
 				select propertyInfo_0).ToList();
 			if (list.Count == 0)
 			{
+				Commom.Log("fThemHanhDong.method_0: " + type.Name + " has no static bool properties; treated as not saved");
 				return false;
 			}
 			foreach (PropertyInfo item in list)
@@ -271,6 +272,7 @@ public class fThemHanhDong : Form
 					return true;
 				}
 			}
+			Commom.Log("fThemHanhDong.method_0: " + type.Name + " closed without any static bool property set (not saved)");
 			return false;
 		}
 		catch (Exception exception_)

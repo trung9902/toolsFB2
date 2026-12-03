@@ -147,10 +147,10 @@ public class fHDXemStory : Form
 	{
 		try
 		{
-			CB253109.Value = D006E632.method_2("nudSoLuongFrom", 1);
-			B825F3B8.Value = D006E632.method_2("nudSoLuongTo", 3);
-			nudDelayFrom.Value = D006E632.method_2("nudDelayFrom", 3);
-			nudDelayTo.Value = D006E632.method_2("nudDelayTo", 5);
+			FormLoadHelper.SetNud(CB253109, D006E632.method_2("nudSoLuongFrom", 1));
+			FormLoadHelper.SetNud(B825F3B8, D006E632.method_2("nudSoLuongTo", 3));
+			FormLoadHelper.SetNud(nudDelayFrom, D006E632.method_2("nudDelayFrom", 3));
+			FormLoadHelper.SetNud(nudDelayTo, D006E632.method_2("nudDelayTo", 5));
 			C6BEDE8D.Checked = D006E632.method_3("ckbInteract");
 			string text = D006E632.BDB80B23("typeReaction", "Like");
 			if (Commom.smethod_45(text.Replace("|", "")))

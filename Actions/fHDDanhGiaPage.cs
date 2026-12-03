@@ -118,7 +118,7 @@ public class fHDDanhGiaPage : Form
 			A12DE523.Text = gclass4_0.BDB80B23("txtUid");
 			AD8F5DB9.Checked = gclass4_0.method_3("ckbTaoNoiDungAI");
 			txtComment.Text = gclass4_0.BDB80B23("txtComment");
-			DEA09035.SelectedIndex = gclass4_0.method_2("typeNganCach");
+			FormLoadHelper.SetCombo(DEA09035, gclass4_0.method_2("typeNganCach"));
 			ckbTuDongXoaNoiDung.Checked = gclass4_0.method_3("ckbTuDongXoaNoiDung");
 		}
 		catch

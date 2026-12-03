@@ -303,8 +303,9 @@ internal class Class154
 			string string_ = "SELECT t1.TenHanhDong,t1.CauHinh,t2.Id_TuongTac,t2.TenTuongTac, t2.MoTa FROM Hanh_Dong t1 JOIN Tuong_Tac t2 ON t1.Id_TuongTac = t2.Id_TuongTac WHERE t1.Id_HanhDong = " + string_0;
 			result = ConnectorKichBan.ConnectorKichBan_0.method_1(string_);
 		}
-		catch
+		catch (Exception ex)
 		{
+			Commom.smethod_58(ex, "Class154.E6AD9687");
 		}
 		return result;
 	}
@@ -383,7 +384,7 @@ internal class Class154
 			{
 			}
 			text = ((text == "") ? "1" : (Convert.ToInt32(text) + 1).ToString());
-			string string_ = "INSERT INTO Hanh_Dong (STT,Id_KichBan, TenHanhDong, Id_TuongTac, CauHinh) VALUES (" + text + "," + dataTable.Rows[0]["Id_KichBan"].ToString() + ", '" + F831373E.Replace("'", "''") + "', " + dataTable.Rows[0]["Id_TuongTac"].ToString() + ", '" + dataTable.Rows[0]["CauHinh"].ToString() + "')";
+			string string_ = "INSERT INTO Hanh_Dong (STT,Id_KichBan, TenHanhDong, Id_TuongTac, CauHinh) VALUES (" + text + "," + dataTable.Rows[0]["Id_KichBan"].ToString() + ", '" + F831373E.Replace("'", "''") + "', " + dataTable.Rows[0]["Id_TuongTac"].ToString() + ", '" + dataTable.Rows[0]["CauHinh"].ToString().Replace("'", "''") + "')";
 			if (ConnectorKichBan.ConnectorKichBan_0.method_2(string_) > 0)
 			{
 				result = true;

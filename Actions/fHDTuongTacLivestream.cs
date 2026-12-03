@@ -172,8 +172,8 @@ public class fHDTuongTacLivestream : Form
 		try
 		{
 			txtLinkVideo.Text = gclass4_0.BDB80B23("txtLinkVideo");
-			nudTimeFrom.Value = gclass4_0.method_2("nudTimeFrom", 30);
-			nudTimeTo.Value = gclass4_0.method_2("nudTimeTo", 30);
+			FormLoadHelper.SetNud(nudTimeFrom, gclass4_0.method_2("nudTimeFrom", 30));
+			FormLoadHelper.SetNud(nudTimeTo, gclass4_0.method_2("nudTimeTo", 30));
 			C225933D.Checked = gclass4_0.method_3("ckbInteract");
 			string text = gclass4_0.BDB80B23("typeReaction");
 			new List<CheckBox> { ckbLike, A00BF933, ckbHaha, ckbWow, ckbBuon, ckbGian };
@@ -185,8 +185,8 @@ public class fHDTuongTacLivestream : Form
 			CF04C19D.Text = gclass4_0.BDB80B23("txtComment");
 			BD8FA2B7.Checked = gclass4_0.method_3("ckbTuDongXoaNoiDung");
 			D98DB012.Checked = gclass4_0.method_3("ckbLapLaiTuongTac");
-			D11181BA.Value = gclass4_0.method_2("nudLapLaiTuongTacDelayFrom", 10);
-			nudLapLaiTuongTacDelayTo.Value = gclass4_0.method_2("nudLapLaiTuongTacDelayTo", 10);
+			FormLoadHelper.SetNud(D11181BA, gclass4_0.method_2("nudLapLaiTuongTacDelayFrom", 10));
+			FormLoadHelper.SetNud(nudLapLaiTuongTacDelayTo, gclass4_0.method_2("nudLapLaiTuongTacDelayTo", 10));
 			ckbLapLaiTuongTacInteract.Checked = gclass4_0.method_3("ckbLapLaiTuongTacInteract");
 			ED2FF032.Checked = gclass4_0.method_3("ckbLapLaiTuongTacComment");
 		}

@@ -179,21 +179,21 @@ public class fHDDangReel : Form
 		method_0();
 		try
 		{
-			nudSoLuongFrom.Value = gclass4_0.method_2("nudSoLuongFrom", 1);
-			nudSoLuongTo.Value = gclass4_0.method_2("nudSoLuongTo", 1);
-			nudKhoangCachFrom.Value = gclass4_0.method_2("nudKhoangCachFrom", 5);
-			nudKhoangCachTo.Value = gclass4_0.method_2("nudKhoangCachTo", 10);
+			FormLoadHelper.SetNud(nudSoLuongFrom, gclass4_0.method_2("nudSoLuongFrom", 1));
+			FormLoadHelper.SetNud(nudSoLuongTo, gclass4_0.method_2("nudSoLuongTo", 1));
+			FormLoadHelper.SetNud(nudKhoangCachFrom, gclass4_0.method_2("nudKhoangCachFrom", 5));
+			FormLoadHelper.SetNud(nudKhoangCachTo, gclass4_0.method_2("nudKhoangCachTo", 10));
 			F482C702.Checked = gclass4_0.method_3("ckbVanBan");
 			ckbXoaNguyenLieuDaDung.Checked = gclass4_0.method_3("ckbXoaNguyenLieuDaDung");
 			txtNoiDung.Text = gclass4_0.BDB80B23("txtNoiDung");
-			cbbTuyChonNoiDung.SelectedIndex = gclass4_0.method_2("typeNganCach");
+			FormLoadHelper.SetCombo(cbbTuyChonNoiDung, gclass4_0.method_2("typeNganCach"));
 			ckbHashtag.Checked = gclass4_0.method_3("ckbHashtag");
 			FAA5379B.Text = gclass4_0.BDB80B23("txtHashtag");
-			A91C9F86.Value = gclass4_0.method_2("nudSoHashtagFrom", 1);
-			F017F4A2.Value = gclass4_0.method_2("nudSoHashtagTo", 1);
+			FormLoadHelper.SetNud(A91C9F86, gclass4_0.method_2("nudSoHashtagFrom", 1));
+			FormLoadHelper.SetNud(F017F4A2, gclass4_0.method_2("nudSoHashtagTo", 1));
 			txtPathAnh.Text = gclass4_0.BDB80B23("txtPathAnh");
 			ckbXoaVideoDaDang.Checked = gclass4_0.method_3("ckbXoaVideoDaDang");
-			nudTimeOutLoadVideo.Value = gclass4_0.method_2("nudTimeOutLoadVideo", 300);
+			FormLoadHelper.SetNud(nudTimeOutLoadVideo, gclass4_0.method_2("nudTimeOutLoadVideo", 300));
 			D79C4A01.Checked = gclass4_0.method_3("ckbXuatLinkReel");
 			ckbKhoNoiDung.Checked = gclass4_0.method_3("ckbKhoNoiDung");
 			txtKhoNoiDung.Text = gclass4_0.BDB80B23("txtKhoNoiDung");

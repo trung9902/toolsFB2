@@ -148,18 +148,22 @@ public class fHDXemWatch : Form
 		DD945428();
 		try
 		{
-			cbbOptionsPost.SelectedIndex = gclass4_0.method_2("cbbOptionsPost");
-			nudSoLuongFrom.Value = gclass4_0.method_2("nudSoLuongFrom", 1);
-			AFA71203.Value = gclass4_0.method_2("nudSoLuongTo", 2);
-			nudThoiGianFrom.Value = gclass4_0.method_2("nudThoiGianFrom", 30);
-			nudThoiGianTo.Value = gclass4_0.method_2("nudThoiGianTo", 30);
-			nudDelayFrom.Value = gclass4_0.method_2("nudDelayFrom", 3);
-			nudDelayTo.Value = gclass4_0.method_2("nudDelayTo", 5);
+			FormLoadHelper.SetCombo(cbbOptionsPost, gclass4_0.method_2("cbbOptionsPost"));
+			FormLoadHelper.SetNud(nudSoLuongFrom, gclass4_0.method_2("nudSoLuongFrom", 1));
+			FormLoadHelper.SetNud(AFA71203, gclass4_0.method_2("nudSoLuongTo", 2));
+			FormLoadHelper.SetNud(nudThoiGianFrom, gclass4_0.method_2("nudThoiGianFrom", 30));
+			FormLoadHelper.SetNud(nudThoiGianTo, gclass4_0.method_2("nudThoiGianTo", 30));
+			FormLoadHelper.SetNud(nudDelayFrom, gclass4_0.method_2("nudDelayFrom", 3));
+			FormLoadHelper.SetNud(nudDelayTo, gclass4_0.method_2("nudDelayTo", 5));
 			ucTuongTacBaiVietv2_0 = new ucTuongTacBaiVietv2(gclass4_0);
 			plTuongTacBaiViet.Controls.Add(ucTuongTacBaiVietv2_0);
+			ucTuongTacBaiVietv2_0.DisableUnsupportedForWatch();
 			ckbDieuKien.Checked = gclass4_0.method_3("ckbDieuKien");
 			txtTuKhoa.Text = gclass4_0.BDB80B23("txtTuKhoa");
-			F02D2B8F.Value = gclass4_0.method_2("nudLuotToiDa", 50);
+			FormLoadHelper.SetNud(F02D2B8F, gclass4_0.method_2("nudLuotToiDa", 50));
+			ckbDieuKien.Checked = false;
+			ckbDieuKien.Enabled = false;
+			plDieuKien.Enabled = false;
 		}
 		catch
 		{

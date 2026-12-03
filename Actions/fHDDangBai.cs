@@ -263,11 +263,11 @@ public class fHDDangBai : Form
 		method_1();
 		try
 		{
-			nudDelayFrom.Value = gclass4_0.method_2("nudDelayFrom", 3);
-			nudDelayTo.Value = gclass4_0.method_2("nudDelayTo", 5);
+			FormLoadHelper.SetNud(nudDelayFrom, gclass4_0.method_2("nudDelayFrom", 3));
+			FormLoadHelper.SetNud(nudDelayTo, gclass4_0.method_2("nudDelayTo", 5));
 			D91633AC.Checked = gclass4_0.method_3("ckbVanBan");
 			DEABC818.Text = gclass4_0.BDB80B23("txtNoiDung");
-			EB96C086.SelectedIndex = gclass4_0.method_2("typeNganCach");
+			FormLoadHelper.SetCombo(EB96C086, gclass4_0.method_2("typeNganCach"));
 			ckbUseBackground.Checked = gclass4_0.method_3("ckbUseBackground");
 			ckbXoaNoiDung.Checked = gclass4_0.method_3("ckbXoaNoiDung");
 			ckbTaoNoiDungAI.Checked = gclass4_0.method_3("ckbTaoNoiDungAI");
@@ -279,17 +279,17 @@ public class fHDDangBai : Form
 			{
 			}
 			ckbAnh.Checked = gclass4_0.method_3("ckbAnh");
-			nudSoLuongAnhFrom.Value = gclass4_0.method_2("nudSoLuongAnhFrom", 1);
-			nudSoLuongAnhTo.Value = gclass4_0.method_2("nudSoLuongAnhTo", 1);
+			FormLoadHelper.SetNud(nudSoLuongAnhFrom, gclass4_0.method_2("nudSoLuongAnhFrom", 1));
+			FormLoadHelper.SetNud(nudSoLuongAnhTo, gclass4_0.method_2("nudSoLuongAnhTo", 1));
 			A90CC304.Checked = gclass4_0.method_3("ckbUseAvatar");
 			txtPathAnh.Text = gclass4_0.BDB80B23("txtPathAnh");
 			CF8C19A4.Checked = gclass4_0.method_3("ckbXoaAnh");
 			ckbDangBaiLenTuong.Checked = gclass4_0.method_3("ckbDangBaiLenTuong");
-			nudCountWallFrom.Value = gclass4_0.method_2("nudCountWallFrom", 1);
-			nudCountWallTo.Value = gclass4_0.method_2("nudCountWallTo", 1);
+			FormLoadHelper.SetNud(nudCountWallFrom, gclass4_0.method_2("nudCountWallFrom", 1));
+			FormLoadHelper.SetNud(nudCountWallTo, gclass4_0.method_2("nudCountWallTo", 1));
 			ckbDangBaiLenNhom.Checked = gclass4_0.method_3("ckbDangBaiLenNhom");
-			nudCountGroupFrom.Value = gclass4_0.method_2("nudCountGroupFrom", 1);
-			nudCountGroupTo.Value = gclass4_0.method_2("nudCountGroupTo", 1);
+			FormLoadHelper.SetNud(nudCountGroupFrom, gclass4_0.method_2("nudCountGroupFrom", 1));
+			FormLoadHelper.SetNud(nudCountGroupTo, gclass4_0.method_2("nudCountGroupTo", 1));
 			if (gclass4_0.method_2("typePost") == 0)
 			{
 				rbRandom.Checked = true;
@@ -307,8 +307,8 @@ public class fHDDangBai : Form
 			ckbTuongTac.Checked = gclass4_0.method_3("ckbTuongTac");
 			BD8D590F.Checked = gclass4_0.method_3("ckbTuongTacBaiVietDaDang");
 			DF303181.Checked = gclass4_0.method_3("ckbDangBaiLenPage");
-			D105C48A.Value = gclass4_0.method_2("nudCountPageFrom", 1);
-			C69CBF1F.Value = gclass4_0.method_2("nudCountPageTo", 1);
+			FormLoadHelper.SetNud(D105C48A, gclass4_0.method_2("nudCountPageFrom", 1));
+			FormLoadHelper.SetNud(C69CBF1F, gclass4_0.method_2("nudCountPageTo", 1));
 			ckbCopyPost.Checked = gclass4_0.method_3("ckbCopyPost");
 			txtIdPost.Text = gclass4_0.BDB80B23("txtIdPost");
 			ckbXoaIdPostDaDung.Checked = gclass4_0.method_3("ckbXoaIdPostDaDung");

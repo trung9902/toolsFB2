@@ -103,9 +103,9 @@ public class fHDScriptGemLogin : Form
 	{
 		try
 		{
-			nudWidthChrome.Value = A912570A.method_2("nudWidthChrome", 500);
-			A998F48A.Value = A912570A.method_2("nudHeighChrome", 700);
-			nudScriptTimeout.Value = A912570A.method_2("nudScriptTimeout", 600);
+			FormLoadHelper.SetNud(nudWidthChrome, A912570A.method_2("nudWidthChrome", 500));
+			FormLoadHelper.SetNud(A998F48A, A912570A.method_2("nudHeighChrome", 700));
+			FormLoadHelper.SetNud(nudScriptTimeout, A912570A.method_2("nudScriptTimeout", 600));
 			C9A6D207.Enabled = EB3B8908 == "";
 			btnReload.Enabled = EB3B8908 == "";
 			method_0();

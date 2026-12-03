@@ -167,25 +167,25 @@ public class fHDDangStatusV2 : Form
 		method_0();
 		try
 		{
-			AFAD93B3.Value = gclass4_0.method_2("nudSoLuongFrom", 1);
-			nudSoLuongTo.Value = gclass4_0.method_2("nudSoLuongTo", 1);
-			nudKhoangCachFrom.Value = gclass4_0.method_2("nudKhoangCachFrom", 5);
-			CD21F290.Value = gclass4_0.method_2("nudKhoangCachTo", 10);
+			FormLoadHelper.SetNud(AFAD93B3, gclass4_0.method_2("nudSoLuongFrom", 1));
+			FormLoadHelper.SetNud(nudSoLuongTo, gclass4_0.method_2("nudSoLuongTo", 1));
+			FormLoadHelper.SetNud(nudKhoangCachFrom, gclass4_0.method_2("nudKhoangCachFrom", 5));
+			FormLoadHelper.SetNud(CD21F290, gclass4_0.method_2("nudKhoangCachTo", 10));
 			ckbVanBan.Checked = gclass4_0.method_3("ckbVanBan");
 			C3282B9A.Text = gclass4_0.BDB80B23("txtNoiDung");
 			ckbAnh.Checked = gclass4_0.method_3("ckbAnh");
 			ckbDangAnhTheoThuTu.Checked = gclass4_0.method_3("ckbDangAnhTheoThuTu");
-			AC09AF85.Value = gclass4_0.method_2("nudSoLuongAnhFrom", 1);
-			BD11B82C.Value = gclass4_0.method_2("nudSoLuongAnhTo", 1);
+			FormLoadHelper.SetNud(AC09AF85, gclass4_0.method_2("nudSoLuongAnhFrom", 1));
+			FormLoadHelper.SetNud(BD11B82C, gclass4_0.method_2("nudSoLuongAnhTo", 1));
 			txtPathAnh.Text = gclass4_0.BDB80B23("txtPathAnh");
 			Commom.AttachFolderPicker(txtPathAnh);
-			cbbTuyChonNoiDung.SelectedIndex = gclass4_0.method_2("typeNganCach");
+			FormLoadHelper.SetCombo(cbbTuyChonNoiDung, gclass4_0.method_2("typeNganCach"));
 			ckbTag.Checked = gclass4_0.method_3("ckbTag");
-			B6B3DE84.Value = gclass4_0.method_2("nudUidFrom", 1);
-			nudUidTo.Value = gclass4_0.method_2("nudUidTo", 1);
+			FormLoadHelper.SetNud(B6B3DE84, gclass4_0.method_2("nudUidFrom", 1));
+			FormLoadHelper.SetNud(nudUidTo, gclass4_0.method_2("nudUidTo", 1));
 			ckbOnlyTagVNName.Checked = gclass4_0.method_3("ckbOnlyTagVNName");
-			nudDelayTagFrom.Value = gclass4_0.method_2("nudDelayTagFrom");
-			nudDelayTagTo.Value = gclass4_0.method_2("nudDelayTagTo");
+			FormLoadHelper.SetNud(nudDelayTagFrom, gclass4_0.method_2("nudDelayTagFrom"));
+			FormLoadHelper.SetNud(nudDelayTagTo, gclass4_0.method_2("nudDelayTagTo"));
 			ckbClickPrivacy.Checked = gclass4_0.method_3("ckbClickPrivacy", C9B3010F: true);
 		}
 		catch (Exception)

@@ -175,7 +175,7 @@ public class fHDAddMail : Form
 			{
 				C4B17805.Add("starmail.net");
 			}
-			A2BAAF0F.Value = gclass4_0.method_2("nudDelayOtp", 60);
+			FormLoadHelper.SetNud(A2BAAF0F, gclass4_0.method_2("nudDelayOtp", 60));
 			DA2D473C.Checked = gclass4_0.method_3("ckbXoaMailCu");
 			cbbXoaMailCu.SelectedValue = gclass4_0.BDB80B23("typeXoaMail", "0");
 			txtNewPass.Text = gclass4_0.BDB80B23("txtNewPass");

@@ -183,12 +183,12 @@ public class fHDBuffTinNhanProfile : Form
 		method_4();
 		try
 		{
-			nudSoLuongUidFrom.Value = D493212A.method_2("nudSoLuongUidFrom", 1);
-			nudSoLuongUidTo.Value = D493212A.method_2("nudSoLuongUidTo", 1);
-			F0AEF39D.Value = D493212A.method_2("nudSoLuongAnhFrom", 1);
-			BC8ED191.Value = D493212A.method_2("nudSoLuongAnhTo", 1);
-			nudDelayFrom.Value = D493212A.method_2("nudDelayFrom", 3);
-			nudDelayTo.Value = D493212A.method_2("nudDelayTo", 5);
+			FormLoadHelper.SetNud(nudSoLuongUidFrom, D493212A.method_2("nudSoLuongUidFrom", 1));
+			FormLoadHelper.SetNud(nudSoLuongUidTo, D493212A.method_2("nudSoLuongUidTo", 1));
+			FormLoadHelper.SetNud(F0AEF39D, D493212A.method_2("nudSoLuongAnhFrom", 1));
+			FormLoadHelper.SetNud(BC8ED191, D493212A.method_2("nudSoLuongAnhTo", 1));
+			FormLoadHelper.SetNud(nudDelayFrom, D493212A.method_2("nudDelayFrom", 3));
+			FormLoadHelper.SetNud(nudDelayTo, D493212A.method_2("nudDelayTo", 5));
 			txtUid.Text = D493212A.BDB80B23("txtUid");
 			ckbNhanTinVanBan.Checked = D493212A.method_3("ckbNhanTinVanBan");
 			DB2E6416.Text = D493212A.BDB80B23("txtNoiDung");
@@ -205,9 +205,9 @@ public class fHDBuffTinNhanProfile : Form
 			C1139C0F.Text = D493212A.BDB80B23("txtAnh");
 			Commom.AttachFolderPicker(C1139C0F);
 			E0A0AD8A.Checked = D493212A.method_3("ckbTuongTacKhiNhanTin");
-			cbbTuongTac.SelectedIndex = D493212A.method_2("typeTuongTacKhiNhanTin");
+			FormLoadHelper.SetCombo(cbbTuongTac, D493212A.method_2("typeTuongTacKhiNhanTin"));
 			ckbTuDongXoaUid.Checked = D493212A.method_3("ckbTuDongXoaUid");
-			cbbTuyChonNoiDung.SelectedIndex = D493212A.method_2("typeNganCach");
+			FormLoadHelper.SetCombo(cbbTuyChonNoiDung, D493212A.method_2("typeNganCach"));
 			C1BEED9C.SelectedValue = D493212A.BDB80B23("typeDoiTuong", "0");
 		}
 		catch

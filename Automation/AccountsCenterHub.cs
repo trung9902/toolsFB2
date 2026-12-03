@@ -45,6 +45,8 @@ public static class AccountsCenterHub
 
                 case "AddMailAccountCenter":
                 case "AddMail":
+                case "AddEmail":
+                case "AddEmail2":
                     return ExecuteAddMail(chrome, paramJson);
 
                 case "SubmitOtpAddMail":
@@ -53,6 +55,7 @@ public static class AccountsCenterHub
 
                 case "DeletePhone":
                 case "XoaSdt":
+                case "RemovePhone":
                     return ExecuteDeletePhone(chrome, paramJson);
 
                 case "DeleteOtherEmail":
@@ -75,6 +78,7 @@ public static class AccountsCenterHub
 
                 case "UpCoverWWW":
                 case "UpCover":
+                case "UpCoverMbasic":
                     return ExecuteUpCoverWWW(chrome, paramJson);
 
                 case "DangStoryWWW":

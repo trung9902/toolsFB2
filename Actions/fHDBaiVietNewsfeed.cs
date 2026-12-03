@@ -127,11 +127,11 @@ public class fHDBaiVietNewsfeed : Form
 		C59D5E19();
 		try
 		{
-			cbbOptionsPost.SelectedIndex = gclass4_0.method_2("cbbOptionsPost");
-			nudSoLuongFrom.Value = gclass4_0.method_2("nudSoLuongFrom", 1);
-			nudSoLuongTo.Value = gclass4_0.method_2("nudSoLuongTo", 2);
-			nudThoiGianFrom.Value = gclass4_0.method_2("nudThoiGianFrom", 30);
-			nudThoiGianTo.Value = gclass4_0.method_2("nudThoiGianTo", 30);
+			FormLoadHelper.SetCombo(cbbOptionsPost, gclass4_0.method_2("cbbOptionsPost"));
+			FormLoadHelper.SetNud(nudSoLuongFrom, gclass4_0.method_2("nudSoLuongFrom", 1));
+			FormLoadHelper.SetNud(nudSoLuongTo, gclass4_0.method_2("nudSoLuongTo", 2));
+			FormLoadHelper.SetNud(nudThoiGianFrom, gclass4_0.method_2("nudThoiGianFrom", 30));
+			FormLoadHelper.SetNud(nudThoiGianTo, gclass4_0.method_2("nudThoiGianTo", 30));
 			ucTuongTacBaiVietv2_0 = new ucTuongTacBaiVietv2(gclass4_0);
 			plTuongTacBaiViet.Controls.Add(ucTuongTacBaiVietv2_0);
 		}

@@ -114,10 +114,10 @@ public class fHDKetBanTheoTuKhoa : Form
 	{
 		try
 		{
-			D2062803.Value = gclass4_0.method_2("nudSoLuongFrom", 1);
-			E10499AC.Value = gclass4_0.method_2("nudSoLuongTo", 1);
-			nudDelayFrom.Value = gclass4_0.method_2("nudDelayFrom", 3);
-			C4810708.Value = gclass4_0.method_2("nudDelayTo", 5);
+			FormLoadHelper.SetNud(D2062803, gclass4_0.method_2("nudSoLuongFrom", 1));
+			FormLoadHelper.SetNud(E10499AC, gclass4_0.method_2("nudSoLuongTo", 1));
+			FormLoadHelper.SetNud(nudDelayFrom, gclass4_0.method_2("nudDelayFrom", 3));
+			FormLoadHelper.SetNud(C4810708, gclass4_0.method_2("nudDelayTo", 5));
 			txtTuKhoa.Text = gclass4_0.BDB80B23("txtTuKhoa");
 		}
 		catch

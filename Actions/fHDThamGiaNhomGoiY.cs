@@ -122,10 +122,10 @@ public class fHDThamGiaNhomGoiY : Form
 	{
 		try
 		{
-			D5B48916.Value = gclass4_0.method_2("nudSoLuongFrom", 3);
-			nudSoLuongTo.Value = gclass4_0.method_2("nudSoLuongTo", 5);
-			nudDelayFrom.Value = gclass4_0.method_2("nudDelayFrom", 3);
-			nudDelayTo.Value = gclass4_0.method_2("nudDelayTo", 5);
+			FormLoadHelper.SetNud(D5B48916, gclass4_0.method_2("nudSoLuongFrom", 3));
+			FormLoadHelper.SetNud(nudSoLuongTo, gclass4_0.method_2("nudSoLuongTo", 5));
+			FormLoadHelper.SetNud(nudDelayFrom, gclass4_0.method_2("nudDelayFrom", 3));
+			FormLoadHelper.SetNud(nudDelayTo, gclass4_0.method_2("nudDelayTo", 5));
 			ckbTuDongTraLoiCauHoi.Checked = gclass4_0.method_3("ckbTuDongTraLoiCauHoi");
 			txtCauTraLoi.Text = gclass4_0.BDB80B23("txtCauTraLoi");
 		}

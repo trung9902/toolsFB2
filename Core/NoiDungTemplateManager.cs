@@ -84,7 +84,7 @@ public static class NoiDungTemplateManager
 			}
 			catch (Exception ex)
 			{
-				Commom.smethod_49("EnsureDatabaseAndDefaults error: " + ex.Message);
+				Commom.Log("EnsureDatabaseAndDefaults error: " + ex.Message);
 			}
 		}
 	}
@@ -155,7 +155,7 @@ public static class NoiDungTemplateManager
 			}
 			catch (Exception ex)
 			{
-				Commom.smethod_49("GetAll templates db error: " + ex.Message);
+				Commom.Log("GetAll templates db error: " + ex.Message);
 			}
 
 			if (list.Count == 0)
@@ -212,7 +212,7 @@ public static class NoiDungTemplateManager
 			}
 			catch (Exception ex)
 			{
-				Commom.smethod_49("Update template error: " + ex.Message);
+				Commom.Log("Update template error: " + ex.Message);
 				return false;
 			}
 		}
@@ -230,7 +230,7 @@ public static class NoiDungTemplateManager
 			}
 			catch (Exception ex)
 			{
-				Commom.smethod_49("Delete template error: " + ex.Message);
+				Commom.Log("Delete template error: " + ex.Message);
 				return false;
 			}
 		}
@@ -257,7 +257,7 @@ public static class NoiDungTemplateManager
 		}
 		catch (Exception ex)
 		{
-			Commom.smethod_49("InsertToDb template error: " + ex.Message);
+			Commom.Log("InsertToDb template error: " + ex.Message);
 		}
 		return 0;
 	}

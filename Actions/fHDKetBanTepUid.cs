@@ -130,16 +130,16 @@ public class fHDKetBanTepUid : Form
 	{
 		try
 		{
-			nudSoLuongFrom.Value = A92BCE11.method_2("nudSoLuongFrom", 1);
-			FCAC7EA1.Value = A92BCE11.method_2("nudSoLuongTo", 1);
-			D885800A.Value = A92BCE11.method_2("nudDelayFrom", 3);
-			nudDelayTo.Value = A92BCE11.method_2("nudDelayTo", 5);
+			FormLoadHelper.SetNud(nudSoLuongFrom, A92BCE11.method_2("nudSoLuongFrom", 1));
+			FormLoadHelper.SetNud(FCAC7EA1, A92BCE11.method_2("nudSoLuongTo", 1));
+			FormLoadHelper.SetNud(D885800A, A92BCE11.method_2("nudDelayFrom", 3));
+			FormLoadHelper.SetNud(nudDelayTo, A92BCE11.method_2("nudDelayTo", 5));
 			EB12531E.Checked = A92BCE11.method_3("ckbKetBanTrungNhau");
 			txtUid.Text = A92BCE11.BDB80B23("txtUid");
 			ckbTuongTac.Checked = A92BCE11.method_3("ckbTuongTac");
 			EB12531E.Checked = A92BCE11.method_3("ckbTuDongXoaUid");
 			ckbAddFriendApi.Checked = A92BCE11.method_3("ckbAddFriendApi");
-			nudTimesWarning.Value = A92BCE11.method_2("nudTimesWarning", 1);
+			FormLoadHelper.SetNud(nudTimesWarning, A92BCE11.method_2("nudTimesWarning", 1));
 		}
 		catch
 		{

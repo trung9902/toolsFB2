@@ -114,8 +114,8 @@ public class fHDDocThongBao : Form
 	{
 		try
 		{
-			nudSoLuongFrom.Value = gclass4_0.method_2("nudSoLuongFrom", 2);
-			nudSoLuongTo.Value = gclass4_0.method_2("nudSoLuongTo", 2);
+			FormLoadHelper.SetNud(nudSoLuongFrom, gclass4_0.method_2("nudSoLuongFrom", 2));
+			FormLoadHelper.SetNud(nudSoLuongTo, gclass4_0.method_2("nudSoLuongTo", 2));
 			if (gclass4_0.method_2("typeDocThongBao") == 0)
 			{
 				rbLanLuot.Checked = true;
@@ -124,8 +124,8 @@ public class fHDDocThongBao : Form
 			{
 				C5AD4A92.Checked = true;
 			}
-			C58BC72E.Value = gclass4_0.method_2("nudDelayFrom", 3);
-			FC17D997.Value = gclass4_0.method_2("nudDelayTo", 5);
+			FormLoadHelper.SetNud(C58BC72E, gclass4_0.method_2("nudDelayFrom", 3));
+			FormLoadHelper.SetNud(FC17D997, gclass4_0.method_2("nudDelayTo", 5));
 		}
 		catch
 		{

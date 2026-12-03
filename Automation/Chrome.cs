@@ -3977,10 +3977,13 @@ public class Chrome
 				return actionResult;
 			}
 
+			// Kept as "" (not JSON) so callers that compare the raw reply with "" keep working; just make it visible in the log.
+			Commom.Log("method_66: unhandled/unknown action: " + E93E6CA2);
 			return "";
 		}
-		catch
+		catch (Exception ex66)
 		{
+			Commom.Log("method_66 exception in action '" + E93E6CA2 + "': " + ex66.Message);
 			return "";
 		}
 	}
@@ -7189,11 +7192,15 @@ public class Chrome
 			break;
 		}
 		string json = method_66(e93E6CA, string_);
-		JObject jObject = JObject.Parse(json);
+		JObject jObject = ParseHubReply(e93E6CA, json);
+		if (jObject == null)
+		{
+			return false;
+		}
 		bool result;
 		if (!(result = Convert.ToBoolean(jObject["success"])))
 		{
-			EE37E6A7 = jObject["error"]!.ToString() == "fb_blocked";
+			EE37E6A7 = jObject["error"]?.ToString() == "fb_blocked";
 		}
 		return result;
 	}
@@ -7376,23 +7383,34 @@ public class Chrome
 
 	internal bool DD052422(int int_4, GClass4 gclass4_0, int A0A52B9B = -1)
 	{
-		string text = gclass4_0.BDB80B23("content").Replace("\r\n", "\n").Replace("\n", "\\\\n")
-			.Replace("\"", "\\\"");
-		string text2 = gclass4_0.BDB80B23("image").Replace("\\", "\\\\\\\\");
+		string text = gclass4_0.BDB80B23("content");
+		string text2 = gclass4_0.BDB80B23("image");
 		bool flag = gclass4_0.method_3("ckbDeleteComment");
 		int num = gclass4_0.method_2("nudDelayDeleteFrom");
 		int num2 = gclass4_0.method_2("nudDelayDeleteTo");
 		bool flag2 = gclass4_0.method_3("ckbEditComment");
 		int num3 = gclass4_0.method_2("nudDelayEditFrom");
 		int num4 = gclass4_0.method_2("nudDelayEditTo");
-		string text3 = gclass4_0.BDB80B23("contentEdit").Replace("\r\n", "\n").Replace("\n", "\\\\n")
-			.Replace("\"", "\\\"");
+		string text3 = gclass4_0.BDB80B23("contentEdit");
 		bool flag3 = gclass4_0.method_3("postAds");
 		if (text == "" && text2 == "")
 		{
 			return false;
 		}
-		string string_ = "[{\"name\":\"content\", \"value\":\"" + text + "\", \"type\":\"text\"},{\"name\":\"image\", \"value\":\"" + text2 + "\", \"type\":\"text\"}" + $",{{\"name\":\"ckbDeleteComment\", \"value\":\"{flag}\", \"type\":\"bool\"}}" + $",{{\"name\":\"nudDelayDeleteFrom\", \"value\":\"{num}\", \"type\":\"number\"}}" + $",{{\"name\":\"nudDelayDeleteTo\", \"value\":\"{num2}\", \"type\":\"number\"}}" + $",{{\"name\":\"ckbEditComment\", \"value\":\"{flag2}\", \"type\":\"bool\"}}" + $",{{\"name\":\"nudDelayEditFrom\", \"value\":\"{num3}\", \"type\":\"number\"}}" + $",{{\"name\":\"nudDelayEditTo\", \"value\":\"{num4}\", \"type\":\"number\"}}" + ",{\"name\":\"contentEdit\", \"value\":\"" + text3 + "\", \"type\":\"text\"}" + $",{{\"name\":\"indexPost\", \"value\":\"{A0A52B9B}\", \"type\":\"number\"}}" + $",{{\"name\":\"postAds\", \"value\":\"{flag3}\", \"type\":\"bool\"}}]";
+		string string_ = new JObject
+		{
+			["content"] = text,
+			["image"] = text2,
+			["ckbDeleteComment"] = flag.ToString(),
+			["nudDelayDeleteFrom"] = num.ToString(),
+			["nudDelayDeleteTo"] = num2.ToString(),
+			["ckbEditComment"] = flag2.ToString(),
+			["nudDelayEditFrom"] = num3.ToString(),
+			["nudDelayEditTo"] = num4.ToString(),
+			["contentEdit"] = text3,
+			["indexPost"] = A0A52B9B.ToString(),
+			["postAds"] = flag3.ToString()
+		}.ToString(Newtonsoft.Json.Formatting.None);
 		string e93E6CA = "";
 		switch (int_4)
 		{
@@ -7407,29 +7425,73 @@ public class Chrome
 			break;
 		}
 		string json = method_66(e93E6CA, string_);
-		JObject jobject_0 = JObject.Parse(json);
-		bool result;
-		if ((result = Convert.ToBoolean(jobject_0["success"])) && jobject_0["commentId"]!.ToString() != "" && !flag)
+		JObject jobject_0 = ParseHubReply(e93E6CA, json);
+		if (jobject_0 == null)
 		{
-			string string_0 = Commom.smethod_95() + "\\output\\comment_" + DateTime.Now.ToString("dd_MM_yyyy") + ".txt";
-			Commom.smethod_98(string_0, delegate
+			return false;
+		}
+		bool result = Convert.ToBoolean(jobject_0["success"]);
+		string commentId = jobject_0["commentId"]?.ToString();
+		if (result)
+		{
+			if (!string.IsNullOrEmpty(commentId))
 			{
-				File.AppendAllText(string_0, B4208531 + "|https://fb.com/" + jobject_0["commentId"]?.ToString() + Environment.NewLine);
-			});
+				Commom.Log(e93E6CA + " succeeded, commentId=" + commentId + (flag ? " (comment will be deleted)" : ""));
+				if (!flag)
+				{
+					string string_0 = Commom.smethod_95() + "\\output\\comment_" + DateTime.Now.ToString("dd_MM_yyyy") + ".txt";
+					Commom.smethod_98(string_0, delegate
+					{
+						File.AppendAllText(string_0, B4208531 + "|https://fb.com/" + commentId + Environment.NewLine);
+					});
+				}
+			}
+			else
+			{
+				Commom.Log(e93E6CA + " succeeded but no commentId was returned");
+			}
 		}
 		else
 		{
-			EE37E6A7 = jobject_0["error"]!.ToString() == "fb_blocked";
+			string err = jobject_0["error"]?.ToString();
+			Commom.Log(e93E6CA + " failed: " + err);
+			EE37E6A7 = err == "fb_blocked";
 		}
 		return result;
+	}
+
+	private static JObject ParseHubReply(string actionName, string json)
+	{
+		if (string.IsNullOrWhiteSpace(json))
+		{
+			Commom.Log(actionName + ": empty reply from method_66");
+			return null;
+		}
+		try
+		{
+			if (JToken.Parse(json) is JObject reply)
+			{
+				return reply;
+			}
+			Commom.Log(actionName + ": reply is not a JSON object: " + json);
+		}
+		catch (Exception ex)
+		{
+			Commom.Log(actionName + ": non-JSON reply (" + ex.Message + "): " + json);
+		}
+		return null;
 	}
 
 	internal bool AF0F44B1(int D5B7FB25, GClass4 F8AD3DB6, int DDA165B4 = -1)
 	{
 		bool flag = F8AD3DB6.method_3("postAds");
-		string text = F8AD3DB6.BDB80B23("content").Replace("\r\n", "\n").Replace("\n", "\\\\n")
-			.Replace("\"", "\\\"");
-		string string_ = "[{\"name\":\"content\", \"value\":\"" + text + "\", \"type\":\"text\"}" + $",{{\"name\":\"indexPost\", \"value\":\"{DDA165B4}\", \"type\":\"number\"}}" + $",{{\"name\":\"postAds\", \"value\":\"{flag}\", \"type\":\"bool\"}}]";
+		string text = F8AD3DB6.BDB80B23("content");
+		string string_ = new JObject
+		{
+			["content"] = text,
+			["indexPost"] = DDA165B4.ToString(),
+			["postAds"] = flag.ToString()
+		}.ToString(Newtonsoft.Json.Formatting.None);
 		string e93E6CA = "";
 		switch (D5B7FB25)
 		{
@@ -7444,11 +7506,15 @@ public class Chrome
 			break;
 		}
 		string json = method_66(e93E6CA, string_);
-		JObject jObject = JObject.Parse(json);
+		JObject jObject = ParseHubReply(e93E6CA, json);
+		if (jObject == null)
+		{
+			return false;
+		}
 		bool result;
 		if (!(result = Convert.ToBoolean(jObject["success"])))
 		{
-			EE37E6A7 = jObject["error"]!.ToString() == "fb_blocked";
+			EE37E6A7 = jObject["error"]?.ToString() == "fb_blocked";
 		}
 		return result;
 	}
@@ -7459,9 +7525,16 @@ public class Chrome
 		int num2 = F03AB9B8.method_2("soLuongTo");
 		int num3 = F03AB9B8.method_2("delayFrom");
 		int num4 = F03AB9B8.method_2("delayTo");
-		string text = F03AB9B8.BDB80B23("content").Replace("\r\n", "\n").Replace("\n", "\\\\n")
-			.Replace("\"", "\\\"");
-		string string_ = "[{\"name\":\"content\", \"value\":\"" + text + "\", \"type\":\"text\"}" + $",{{\"name\":\"soLuongFrom\", \"value\":\"{num}\", \"type\":\"number\"}}" + $",{{\"name\":\"soLuongTo\", \"value\":\"{num2}\", \"type\":\"number\"}}" + $",{{\"name\":\"delayFrom\", \"value\":\"{num3}\", \"type\":\"number\"}}" + $",{{\"name\":\"delayTo\", \"value\":\"{num4}\", \"type\":\"number\"}}" + $",{{\"name\":\"indexPost\", \"value\":\"{A22A2F04}\", \"type\":\"number\"}}]";
+		string text = F03AB9B8.BDB80B23("content");
+		string string_ = new JObject
+		{
+			["content"] = text,
+			["soLuongFrom"] = num.ToString(),
+			["soLuongTo"] = num2.ToString(),
+			["delayFrom"] = num3.ToString(),
+			["delayTo"] = num4.ToString(),
+			["indexPost"] = A22A2F04.ToString()
+		}.ToString(Newtonsoft.Json.Formatting.None);
 		string e93E6CA = "";
 		switch (int_4)
 		{
@@ -7476,11 +7549,15 @@ public class Chrome
 			break;
 		}
 		string json = method_66(e93E6CA, string_);
-		JObject jObject = JObject.Parse(json);
+		JObject jObject = ParseHubReply(e93E6CA, json);
+		if (jObject == null)
+		{
+			return false;
+		}
 		bool result;
 		if (!(result = Convert.ToBoolean(jObject["success"])))
 		{
-			EE37E6A7 = jObject["error"]!.ToString() == "fb_blocked";
+			EE37E6A7 = jObject["error"]?.ToString() == "fb_blocked";
 		}
 		return result;
 	}
@@ -7590,7 +7667,7 @@ public class Chrome
 		}
 		catch (Exception ex)
 		{
-			Commom.smethod_49("EnterPostContentWWW Method 1 Clipboard exception: " + ex.Message);
+			Commom.Log("EnterPostContentWWW Method 1 Clipboard exception: " + ex.Message);
 		}
 
 		// Method 2: If Method 1 was skipped or didn't produce multiline paragraphs,
@@ -7660,7 +7737,7 @@ public class Chrome
 			}
 			catch (Exception ex)
 			{
-				Commom.smethod_49("EnterPostContentWWW Method 2 DOM line-by-line exception: " + ex.Message);
+				Commom.Log("EnterPostContentWWW Method 2 DOM line-by-line exception: " + ex.Message);
 			}
 		}
 
@@ -7894,7 +7971,7 @@ public class Chrome
 				}
 				catch (Exception ex)
 				{
-					Commom.smethod_49("ExecuteDangBaiWWW upload image error: " + ex.Message);
+					Commom.Log("ExecuteDangBaiWWW upload image error: " + ex.Message);
 				}
 			}
 
@@ -8040,7 +8117,7 @@ public class Chrome
 		}
 		catch (Exception ex)
 		{
-			Commom.smethod_49("ExecuteDangBaiWWW exception: " + ex.ToString());
+			Commom.Log("ExecuteDangBaiWWW exception: " + ex.ToString());
 			return "";
 		}
 	}
@@ -8057,7 +8134,7 @@ public class Chrome
 		}
 		catch (Exception ex)
 		{
-			Commom.smethod_49("method_106 ExecuteDangBaiWWW error: " + ex.Message);
+			Commom.Log("method_106 ExecuteDangBaiWWW error: " + ex.Message);
 		}
 
 		try
@@ -8099,11 +8176,15 @@ public class Chrome
 		}
 		string string_ = "[{\"name\":\"content\", \"value\":\"" + A00EFB84 + "\", \"type\":\"text\"},{\"name\":\"image\", \"value\":\"" + text + "\", \"type\":\"text\"}]";
 		string json = method_66("DangBaiMbasic", string_);
-		JObject jObject = JObject.Parse(json);
+		JObject jObject = ParseHubReply("DangBaiMbasic", json);
+		if (jObject == null)
+		{
+			return false;
+		}
 		bool result;
 		if (!(result = Convert.ToBoolean(jObject["success"])))
 		{
-			EE37E6A7 = jObject["error"]!.ToString() == "fb_blocked";
+			EE37E6A7 = jObject["error"]?.ToString() == "fb_blocked";
 		}
 		return result;
 	}
@@ -8124,11 +8205,15 @@ public class Chrome
 			json = method_66("UpAvatarMbasic", string_11);
 			break;
 		}
-		JObject jObject = JObject.Parse(json);
+		JObject jObject = ParseHubReply("UpAvatar", json);
+		if (jObject == null)
+		{
+			return false;
+		}
 		bool result;
 		if (!(result = Convert.ToBoolean(jObject["success"])))
 		{
-			EE37E6A7 = jObject["error"]!.ToString() == "fb_blocked";
+			EE37E6A7 = jObject["error"]?.ToString() == "fb_blocked";
 		}
 		return result;
 	}
@@ -8149,11 +8234,15 @@ public class Chrome
 			json = method_66("UpCoverMbasic", string_);
 			break;
 		}
-		JObject jObject = JObject.Parse(json);
+		JObject jObject = ParseHubReply("UpCover", json);
+		if (jObject == null)
+		{
+			return false;
+		}
 		bool result;
 		if (!(result = Convert.ToBoolean(jObject["success"])))
 		{
-			EE37E6A7 = jObject["error"]!.ToString() == "fb_blocked";
+			EE37E6A7 = jObject["error"]?.ToString() == "fb_blocked";
 		}
 		return result;
 	}
@@ -8161,11 +8250,15 @@ public class Chrome
 	internal bool method_107()
 	{
 		string json = method_66("RoiNhomWWW");
-		JObject jObject = JObject.Parse(json);
+		JObject jObject = ParseHubReply("RoiNhomWWW", json);
+		if (jObject == null)
+		{
+			return false;
+		}
 		bool result;
 		if (!(result = Convert.ToBoolean(jObject["success"])))
 		{
-			EE37E6A7 = jObject["error"]!.ToString() == "fb_blocked";
+			EE37E6A7 = jObject["error"]?.ToString() == "fb_blocked";
 		}
 		return result;
 	}
@@ -8173,11 +8266,15 @@ public class Chrome
 	internal bool method_108()
 	{
 		string json = method_66("HuyKetBanWWW");
-		JObject jObject = JObject.Parse(json);
+		JObject jObject = ParseHubReply("HuyKetBanWWW", json);
+		if (jObject == null)
+		{
+			return false;
+		}
 		bool result;
 		if (!(result = Convert.ToBoolean(jObject["success"])))
 		{
-			EE37E6A7 = jObject["error"]!.ToString() == "fb_blocked";
+			EE37E6A7 = jObject["error"]?.ToString() == "fb_blocked";
 		}
 		return result;
 	}
@@ -8187,11 +8284,15 @@ public class Chrome
 		string_10 = string_10.Replace("\r\n", "\n").Replace("\n", "\\\\n").Replace("\"", "\\\"");
 		string string_11 = "[{\"name\":\"content\", \"value\":\"" + string_10 + "\", \"type\":\"text\"}" + $",{{\"name\":\"timeout\", \"value\":\"{60}\", \"type\":\"bool\"}}]";
 		string json = method_66("AddFrameAvatarWWW", string_11);
-		JObject jObject = JObject.Parse(json);
+		JObject jObject = ParseHubReply("AddFrameAvatarWWW", json);
+		if (jObject == null)
+		{
+			return false;
+		}
 		bool result;
 		if (!(result = Convert.ToBoolean(jObject["success"])))
 		{
-			EE37E6A7 = jObject["error"]!.ToString() == "fb_blocked";
+			EE37E6A7 = jObject["error"]?.ToString() == "fb_blocked";
 		}
 		return result;
 	}
@@ -8614,11 +8715,15 @@ public class Chrome
 	{
 		string string_ = "[{\"name\":\"id\", \"value\":\"\", \"type\":\"text\"}" + $",{{\"name\":\"count\", \"value\":\"{AC2C171E}\", \"type\":\"number\"}}" + $",{{\"name\":\"typeInvite\", \"value\":\"{int_4}\", \"type\":\"number\"}}" + ",{\"name\":\"arrNames\", \"value\":\"" + string.Join("|", list_0) + "\", \"type\":\"text\"}]";
 		string json = method_66("MoiBanBeVaoNhomWWW", string_);
-		JObject jObject = JObject.Parse(json);
+		JObject jObject = ParseHubReply("MoiBanBeVaoNhomWWW", json);
+		if (jObject == null)
+		{
+			return false;
+		}
 		bool result;
 		if (!(result = Convert.ToBoolean(jObject["success"])))
 		{
-			EE37E6A7 = jObject["error"]!.ToString() == "fb_blocked";
+			EE37E6A7 = jObject["error"]?.ToString() == "fb_blocked";
 		}
 		return result;
 	}
@@ -8633,11 +8738,15 @@ public class Chrome
 		string_10 = string_10.Replace("\\", "\\\\\\\\");
 		string string_11 = "[{\"name\":\"image\", \"value\":\"" + string_10 + "\", \"type\":\"text\"},{\"name\":\"content\", \"value\":\"" + FFA2F437 + "\", \"type\":\"text\"}]";
 		string json = method_66("NhanTinUidWWW", string_11);
-		JObject jObject = JObject.Parse(json);
+		JObject jObject = ParseHubReply("NhanTinUidWWW", json);
+		if (jObject == null)
+		{
+			return false;
+		}
 		bool result;
 		if (!(result = Convert.ToBoolean(jObject["success"])))
 		{
-			EE37E6A7 = jObject["error"]!.ToString() == "fb_blocked";
+			EE37E6A7 = jObject["error"]?.ToString() == "fb_blocked";
 		}
 		return result;
 	}

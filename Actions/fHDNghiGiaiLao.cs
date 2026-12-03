@@ -100,8 +100,8 @@ public class fHDNghiGiaiLao : Form
 	{
 		try
 		{
-			nudDelayFrom.Value = D00D0F15.method_2("nudDelayFrom", 3);
-			nudDelayTo.Value = D00D0F15.method_2("nudDelayTo", 5);
+			FormLoadHelper.SetNud(nudDelayFrom, D00D0F15.method_2("nudDelayFrom", 3));
+			FormLoadHelper.SetNud(nudDelayTo, D00D0F15.method_2("nudDelayTo", 5));
 		}
 		catch
 		{

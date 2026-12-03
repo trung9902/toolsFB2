@@ -108,10 +108,10 @@ public class fHDChocBanBe : Form
 	{
 		try
 		{
-			BD98F0B8.Value = C83CD83A.method_2("nudSoLuongFrom", 2);
-			A73C4722.Value = C83CD83A.method_2("nudSoLuongTo", 2);
-			BD867B35.Value = C83CD83A.method_2("nudDelayFrom", 3);
-			CA0DF3AC.Value = C83CD83A.method_2("nudDelayTo", 5);
+			FormLoadHelper.SetNud(BD98F0B8, C83CD83A.method_2("nudSoLuongFrom", 2));
+			FormLoadHelper.SetNud(A73C4722, C83CD83A.method_2("nudSoLuongTo", 2));
+			FormLoadHelper.SetNud(BD867B35, C83CD83A.method_2("nudDelayFrom", 3));
+			FormLoadHelper.SetNud(CA0DF3AC, C83CD83A.method_2("nudDelayTo", 5));
 		}
 		catch
 		{

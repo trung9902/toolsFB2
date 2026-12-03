@@ -121,10 +121,10 @@ public class fHDKetBanThanhVienNhom : Form
 		BEBD6A15();
 		try
 		{
-			nudSoLuongFrom.Value = gclass4_0.method_2("nudSoLuongFrom", 1);
-			nudSoLuongTo.Value = gclass4_0.method_2("nudSoLuongTo", 3);
-			nudDelayFrom.Value = gclass4_0.method_2("nudDelayFrom", 3);
-			F9119D3F.Value = gclass4_0.method_2("nudDelayTo", 5);
+			FormLoadHelper.SetNud(nudSoLuongFrom, gclass4_0.method_2("nudSoLuongFrom", 1));
+			FormLoadHelper.SetNud(nudSoLuongTo, gclass4_0.method_2("nudSoLuongTo", 3));
+			FormLoadHelper.SetNud(nudDelayFrom, gclass4_0.method_2("nudDelayFrom", 3));
+			FormLoadHelper.SetNud(F9119D3F, gclass4_0.method_2("nudDelayTo", 5));
 			C60CBE13.Checked = gclass4_0.method_3("ckbChiKetBanTenCoDau");
 			A593D49B.Text = gclass4_0.BDB80B23("txtUid");
 			cbbFacebookWeb.SelectedValue = gclass4_0.BDB80B23("cbbFacebookWeb", "2");

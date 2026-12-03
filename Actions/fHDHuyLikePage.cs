@@ -112,10 +112,10 @@ public class fHDHuyLikePage : Form
 	{
 		try
 		{
-			nudSoLuongFrom.Value = FA9198BF.method_2("nudSoLuongFrom", 1);
-			C2365615.Value = FA9198BF.method_2("nudSoLuongTo", 3);
-			FD0F8DA6.Value = FA9198BF.method_2("nudDelayFrom", 3);
-			nudDelayTo.Value = FA9198BF.method_2("nudDelayTo", 5);
+			FormLoadHelper.SetNud(nudSoLuongFrom, FA9198BF.method_2("nudSoLuongFrom", 1));
+			FormLoadHelper.SetNud(C2365615, FA9198BF.method_2("nudSoLuongTo", 3));
+			FormLoadHelper.SetNud(FD0F8DA6, FA9198BF.method_2("nudDelayFrom", 3));
+			FormLoadHelper.SetNud(nudDelayTo, FA9198BF.method_2("nudDelayTo", 5));
 		}
 		catch
 		{

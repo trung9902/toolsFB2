@@ -133,15 +133,15 @@ public class fHDThamGiaNhomUid : Form
 		method_2();
 		try
 		{
-			CB27619F.Value = gclass4_0.method_2("nudSoLuongFrom", 1);
-			E33955B7.Value = gclass4_0.method_2("nudSoLuongTo", 1);
-			nudDelayFrom.Value = gclass4_0.method_2("nudDelayFrom", 3);
-			CF0AFB10.Value = gclass4_0.method_2("nudDelayTo", 5);
+			FormLoadHelper.SetNud(CB27619F, gclass4_0.method_2("nudSoLuongFrom", 1));
+			FormLoadHelper.SetNud(E33955B7, gclass4_0.method_2("nudSoLuongTo", 1));
+			FormLoadHelper.SetNud(nudDelayFrom, gclass4_0.method_2("nudDelayFrom", 3));
+			FormLoadHelper.SetNud(CF0AFB10, gclass4_0.method_2("nudDelayTo", 5));
 			FF1D1DA0.Text = gclass4_0.BDB80B23("txtUid");
 			E09E2E0E.Checked = gclass4_0.method_3("ckbTuDongTraLoiCauHoi");
 			F40FB098.Checked = gclass4_0.method_3("ckbTuDongXoaUid");
 			txtCauTraLoi.Text = gclass4_0.BDB80B23("txtCauTraLoi");
-			cbbCauTraLoi.SelectedIndex = gclass4_0.method_2("cbbCauTraLoi", 1);
+			FormLoadHelper.SetCombo(cbbCauTraLoi, gclass4_0.method_2("cbbCauTraLoi", 1));
 			C00FEF15.Checked = gclass4_0.method_3("ckbUuTienMbasic");
 		}
 		catch

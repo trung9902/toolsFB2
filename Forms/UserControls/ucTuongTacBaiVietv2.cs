@@ -185,10 +185,10 @@ public class ucTuongTacBaiVietv2 : UserControl
 		method_0();
 		try
 		{
-			nudTimeFrom.Value = E533651C.method_2("nudTimeFrom", 3);
-			E6B166A5.Value = E533651C.method_2("nudTimeTo", 5);
+			FormLoadHelper.SetNud(nudTimeFrom, E533651C.method_2("nudTimeFrom", 3));
+			FormLoadHelper.SetNud(E6B166A5, E533651C.method_2("nudTimeTo", 5));
 			ckbInteract.Checked = E533651C.method_3("ckbInteract");
-			nudPercentLike.Value = E533651C.method_2("nudPercentLike", 100);
+			FormLoadHelper.SetNud(nudPercentLike, E533651C.method_2("nudPercentLike", 100));
 			string text = E533651C.BDB80B23("typeReaction", "Like");
 			List<string> list = text.Split('|').ToList();
 			for (int i = 0; i < list.Count; i++)
@@ -202,14 +202,14 @@ public class ucTuongTacBaiVietv2 : UserControl
 				}
 			}
 			A114D13F.Checked = E533651C.method_3("ckbShareWall");
-			nudPercentShareWall.Value = E533651C.method_2("nudPercentShareWall", 100);
+			FormLoadHelper.SetNud(nudPercentShareWall, E533651C.method_2("nudPercentShareWall", 100));
 			ckbSendAnh.Checked = E533651C.method_3("ckbSendAnh");
-			nudPercentCommentImage.Value = E533651C.method_2("nudPercentCommentImage", 100);
+			FormLoadHelper.SetNud(nudPercentCommentImage, E533651C.method_2("nudPercentCommentImage", 100));
 			txtAnh.Text = E533651C.BDB80B23("txtAnh");
 			ckbComment.Checked = E533651C.method_3("ckbComment");
-			nudPercentCommentText.Value = E533651C.method_2("nudPercentCommentText", 100);
+			FormLoadHelper.SetNud(nudPercentCommentText, E533651C.method_2("nudPercentCommentText", 100));
 			txtComment.Text = E533651C.BDB80B23("txtComment");
-			cbbTuyChonNoiDung.SelectedIndex = E533651C.method_2("typeNganCach");
+			FormLoadHelper.SetCombo(cbbTuyChonNoiDung, E533651C.method_2("typeNganCach"));
 			CD11EF0F.Checked = E533651C.method_3("ckbAutoDeleteComment");
 			DDBD9E2F.Checked = E533651C.method_3("ckbTaoNoiDungAI");
 			try
@@ -239,10 +239,82 @@ public class ucTuongTacBaiVietv2 : UserControl
 		ckbSendAnh_CheckedChanged(null, null);
 		A114D13F_CheckedChanged(null, null);
 		EE8690B7(null, null);
+		if (bool_watch)
+		{
+			method_watch();
+		}
+	}
+
+	private bool bool_watch;
+
+	private ToolTip toolTip_watch;
+
+	private Label lbl_watchAnh;
+
+	private Label lbl_watchShare;
+
+	public void DisableUnsupportedForWatch()
+	{
+		if (!bool_watch)
+		{
+			bool_watch = true;
+			ckbComment.CheckedChanged += delegate
+			{
+				method_watch();
+			};
+		}
+		method_watch();
+	}
+
+	private void method_watch()
+	{
+		const string text = "Chưa hỗ trợ trong Xem Watch";
+		ckbSendAnh.Checked = false;
+		ckbSendAnh.Enabled = false;
+		plAnh.Enabled = false;
+		txtAnh.Enabled = false;
+		nudPercentCommentImage.Enabled = false;
+		A114D13F.Checked = false;
+		A114D13F.Enabled = false;
+		plShareWall.Enabled = false;
+		nudPercentShareWall.Enabled = false;
+		DDBD9E2F.Checked = false;
+		DDBD9E2F.Enabled = false;
+		cbbPrompt.Enabled = false;
+		if (toolTip_watch == null)
+		{
+			toolTip_watch = new ToolTip();
+			lbl_watchAnh = new Label
+			{
+				AutoSize = true,
+				ForeColor = Color.Firebrick,
+				Location = new Point(115, 120),
+				Text = text
+			};
+			lbl_watchShare = new Label
+			{
+				AutoSize = true,
+				ForeColor = Color.Firebrick,
+				Location = new Point(100, 210),
+				Text = text
+			};
+			panel2.Controls.Add(lbl_watchAnh);
+			panel2.Controls.Add(lbl_watchShare);
+			lbl_watchAnh.BringToFront();
+			lbl_watchShare.BringToFront();
+			toolTip_watch.SetToolTip(ckbSendAnh, text);
+			toolTip_watch.SetToolTip(A114D13F, text);
+			toolTip_watch.SetToolTip(DDBD9E2F, text);
+			toolTip_watch.SetToolTip(cbbPrompt, text);
+		}
 	}
 
 	public GClass4 method_2()
 	{
+		if (bool_watch)
+		{
+			method_watch();
+		}
 		E533651C.method_4("nudTimeFrom", nudTimeFrom.Value);
 		E533651C.method_4("nudTimeTo", E6B166A5.Value);
 		E533651C.method_4("ckbInteract", ckbInteract.Checked);

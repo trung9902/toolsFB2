@@ -97,7 +97,7 @@ public class fHDBatCheDoChuyenNghiep : Form
 	{
 		List<string> list_ = new List<string> { "Bật", "Tắt" };
 		Commom.smethod_23(cbbTuyChon, list_);
-		cbbTuyChon.SelectedIndex = gclass4_0.method_2("cbbTuyChon");
+		FormLoadHelper.SetCombo(cbbTuyChon, gclass4_0.method_2("cbbTuyChon"));
 	}
 
 	private void DBAC6B05_Click(object sender, EventArgs e)

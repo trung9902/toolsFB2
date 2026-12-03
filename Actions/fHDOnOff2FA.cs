@@ -113,7 +113,7 @@ public class fHDOnOff2FA : Form
 		{
 			List<string> list_ = new List<string> { "Bật", "Tắt" };
 			Commom.smethod_23(A1825C1C, list_);
-			A1825C1C.SelectedIndex = gclass4_0.method_2("cbbTuyChon");
+			FormLoadHelper.SetCombo(A1825C1C, gclass4_0.method_2("cbbTuyChon"));
 			if (gclass4_0.method_2("typeOnOff2FA") == 0)
 			{
 				FE2A8804.Checked = true;

@@ -142,15 +142,15 @@ public class fHDBaiVietBanBe : Form
 		method_0();
 		try
 		{
-			D532F4A3.Value = gclass4_0.method_2("nudSoLuongBanBeFrom", 1);
-			nudSoLuongBanBeTo.Value = gclass4_0.method_2("nudSoLuongBanBeTo", 1);
-			A680FE03.SelectedIndex = gclass4_0.method_2("cbbOptionsPost");
-			nudSoLuongBaiVietFrom.Value = gclass4_0.method_2("nudSoLuongBaiVietFrom", 1);
-			FD20B609.Value = gclass4_0.method_2("nudSoLuongBaiVietTo", 2);
-			nudThoiGianFrom.Value = gclass4_0.method_2("nudThoiGianFrom", 30);
-			nudThoiGianTo.Value = gclass4_0.method_2("nudThoiGianTo", 30);
-			nudDelayFrom.Value = gclass4_0.method_2("nudDelayFrom", 3);
-			nudDelayTo.Value = gclass4_0.method_2("nudDelayTo", 5);
+			FormLoadHelper.SetNud(D532F4A3, gclass4_0.method_2("nudSoLuongBanBeFrom", 1));
+			FormLoadHelper.SetNud(nudSoLuongBanBeTo, gclass4_0.method_2("nudSoLuongBanBeTo", 1));
+			FormLoadHelper.SetCombo(A680FE03, gclass4_0.method_2("cbbOptionsPost"));
+			FormLoadHelper.SetNud(nudSoLuongBaiVietFrom, gclass4_0.method_2("nudSoLuongBaiVietFrom", 1));
+			FormLoadHelper.SetNud(FD20B609, gclass4_0.method_2("nudSoLuongBaiVietTo", 2));
+			FormLoadHelper.SetNud(nudThoiGianFrom, gclass4_0.method_2("nudThoiGianFrom", 30));
+			FormLoadHelper.SetNud(nudThoiGianTo, gclass4_0.method_2("nudThoiGianTo", 30));
+			FormLoadHelper.SetNud(nudDelayFrom, gclass4_0.method_2("nudDelayFrom", 3));
+			FormLoadHelper.SetNud(nudDelayTo, gclass4_0.method_2("nudDelayTo", 5));
 			ucTuongTacBaiVietv2_0 = new ucTuongTacBaiVietv2(gclass4_0);
 			C6B124AD.Controls.Add(ucTuongTacBaiVietv2_0);
 		}

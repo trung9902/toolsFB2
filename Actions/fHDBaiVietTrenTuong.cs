@@ -134,13 +134,13 @@ public class fHDBaiVietTrenTuong : Form
 		FC203082();
 		try
 		{
-			cbbOptionsPost.SelectedIndex = CBB9FCBA.method_2("cbbOptionsPost");
-			nudSoLuongFrom.Value = CBB9FCBA.method_2("nudSoLuongFrom", 1);
-			nudSoLuongTo.Value = CBB9FCBA.method_2("nudSoLuongTo", 2);
-			A1B61D81.Value = CBB9FCBA.method_2("nudThoiGianFrom", 30);
-			nudThoiGianTo.Value = CBB9FCBA.method_2("nudThoiGianTo", 30);
-			nudDelayFrom.Value = CBB9FCBA.method_2("nudDelayFrom", 3);
-			E186058D.Value = CBB9FCBA.method_2("nudDelayTo", 5);
+			FormLoadHelper.SetCombo(cbbOptionsPost, CBB9FCBA.method_2("cbbOptionsPost"));
+			FormLoadHelper.SetNud(nudSoLuongFrom, CBB9FCBA.method_2("nudSoLuongFrom", 1));
+			FormLoadHelper.SetNud(nudSoLuongTo, CBB9FCBA.method_2("nudSoLuongTo", 2));
+			FormLoadHelper.SetNud(A1B61D81, CBB9FCBA.method_2("nudThoiGianFrom", 30));
+			FormLoadHelper.SetNud(nudThoiGianTo, CBB9FCBA.method_2("nudThoiGianTo", 30));
+			FormLoadHelper.SetNud(nudDelayFrom, CBB9FCBA.method_2("nudDelayFrom", 3));
+			FormLoadHelper.SetNud(E186058D, CBB9FCBA.method_2("nudDelayTo", 5));
 			D8AFE725 = new ucTuongTacBaiVietv2(CBB9FCBA);
 			plTuongTacBaiViet.Controls.Add(D8AFE725);
 		}

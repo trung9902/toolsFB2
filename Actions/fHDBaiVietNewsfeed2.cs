@@ -172,24 +172,24 @@ public class fHDBaiVietNewsfeed2 : Form
 		method_0();
 		try
 		{
-			ED35DB1E.SelectedIndex = gclass4_0.method_2("cbbOptionsPost");
-			nudSoLuongFrom.Value = gclass4_0.method_2("nudSoLuongFrom", 1);
-			nudSoLuongTo.Value = gclass4_0.method_2("nudSoLuongTo", 2);
-			nudThoiGianFrom.Value = gclass4_0.method_2("nudThoiGianFrom", 30);
-			nudThoiGianTo.Value = gclass4_0.method_2("nudThoiGianTo", 30);
-			AC9DE9AB.Value = gclass4_0.method_2("nudDelayFrom", 3);
-			D69F5081.Value = gclass4_0.method_2("nudDelayTo", 5);
+			FormLoadHelper.SetCombo(ED35DB1E, gclass4_0.method_2("cbbOptionsPost"));
+			FormLoadHelper.SetNud(nudSoLuongFrom, gclass4_0.method_2("nudSoLuongFrom", 1));
+			FormLoadHelper.SetNud(nudSoLuongTo, gclass4_0.method_2("nudSoLuongTo", 2));
+			FormLoadHelper.SetNud(nudThoiGianFrom, gclass4_0.method_2("nudThoiGianFrom", 30));
+			FormLoadHelper.SetNud(nudThoiGianTo, gclass4_0.method_2("nudThoiGianTo", 30));
+			FormLoadHelper.SetNud(AC9DE9AB, gclass4_0.method_2("nudDelayFrom", 3));
+			FormLoadHelper.SetNud(D69F5081, gclass4_0.method_2("nudDelayTo", 5));
 			D4317C28 = new ucTuongTacBaiVietv2(gclass4_0);
 			plTuongTacBaiViet.Controls.Add(D4317C28);
 			ckbFeedGroup.Checked = gclass4_0.method_3("ckbFeedGroup");
 			txtIdNhom.Text = gclass4_0.BDB80B23("txtIdNhom");
-			nudFeedGroupLuotToiDa.Value = gclass4_0.method_2("nudFeedGroupLuotToiDa", 50);
+			FormLoadHelper.SetNud(nudFeedGroupLuotToiDa, gclass4_0.method_2("nudFeedGroupLuotToiDa", 50));
 			ckbClickXemThem.Checked = gclass4_0.method_3("ckbClickXemThem");
-			nudDelayXemThemFrom.Value = gclass4_0.method_2("nudDelayXemThemFrom", 3);
-			nudDelayXemThemTo.Value = gclass4_0.method_2("nudDelayXemThemTo", 3);
+			FormLoadHelper.SetNud(nudDelayXemThemFrom, gclass4_0.method_2("nudDelayXemThemFrom", 3));
+			FormLoadHelper.SetNud(nudDelayXemThemTo, gclass4_0.method_2("nudDelayXemThemTo", 3));
 			ckbClickXemAnh.Checked = gclass4_0.method_3("ckbClickXemAnh");
-			nudDelayXemAnhFrom.Value = gclass4_0.method_2("nudDelayXemAnhFrom", 3);
-			E391D534.Value = gclass4_0.method_2("nudDelayXemAnhTo", 3);
+			FormLoadHelper.SetNud(nudDelayXemAnhFrom, gclass4_0.method_2("nudDelayXemAnhFrom", 3));
+			FormLoadHelper.SetNud(E391D534, gclass4_0.method_2("nudDelayXemAnhTo", 3));
 		}
 		catch
 		{

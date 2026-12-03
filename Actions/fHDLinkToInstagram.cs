@@ -147,8 +147,8 @@ public class fHDLinkToInstagram : Form
 			E6B65C28.Checked = gclass4_0.method_3("ckbUpAvatar");
 			txtPathImage.Text = gclass4_0.BDB80B23("txtPathImage");
 			F7A31335.Checked = gclass4_0.method_3("ckbFollow");
-			CC3BA81D.Value = gclass4_0.method_2("nudSoLuongFrom", 1);
-			nudSoLuongTo.Value = gclass4_0.method_2("nudSoLuongTo", 1);
+			FormLoadHelper.SetNud(CC3BA81D, gclass4_0.method_2("nudSoLuongFrom", 1));
+			FormLoadHelper.SetNud(nudSoLuongTo, gclass4_0.method_2("nudSoLuongTo", 1));
 			ckbBio.Checked = gclass4_0.method_3("ckbBio");
 			D52D969C.Text = gclass4_0.BDB80B23("txtBio");
 		}

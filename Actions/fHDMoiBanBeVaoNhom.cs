@@ -119,11 +119,11 @@ public class fHDMoiBanBeVaoNhom : Form
 		method_0();
 		try
 		{
-			nudSoLuongFrom.Value = gclass4_0.method_2("nudSoLuongFrom", 1);
-			nudSoLuongTo.Value = gclass4_0.method_2("nudSoLuongTo", 1);
-			nudDelayFrom.Value = gclass4_0.method_2("nudDelayFrom", 3);
-			nudDelayTo.Value = gclass4_0.method_2("nudDelayTo", 5);
-			CFB76138.SelectedIndex = gclass4_0.method_2("typeInvite");
+			FormLoadHelper.SetNud(nudSoLuongFrom, gclass4_0.method_2("nudSoLuongFrom", 1));
+			FormLoadHelper.SetNud(nudSoLuongTo, gclass4_0.method_2("nudSoLuongTo", 1));
+			FormLoadHelper.SetNud(nudDelayFrom, gclass4_0.method_2("nudDelayFrom", 3));
+			FormLoadHelper.SetNud(nudDelayTo, gclass4_0.method_2("nudDelayTo", 5));
+			FormLoadHelper.SetCombo(CFB76138, gclass4_0.method_2("typeInvite"));
 			EC925825.Text = gclass4_0.BDB80B23("txtUid");
 		}
 		catch

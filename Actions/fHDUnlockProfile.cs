@@ -97,7 +97,7 @@ public class fHDUnlockProfile : Form
 	{
 		List<string> list_ = new List<string> { "Unlock profile", "Lock profile" };
 		Commom.smethod_23(FD024187, list_);
-		FD024187.SelectedIndex = D436FDBD.method_2("cbbTuyChon");
+		FormLoadHelper.SetCombo(FD024187, D436FDBD.method_2("cbbTuyChon"));
 	}
 
 	private void A3A4A610_Click(object sender, EventArgs e)

@@ -118,10 +118,10 @@ public class fHDSharePage : Form
 	{
 		try
 		{
-			nudSoLuongFrom.Value = gclass4_0.method_2("nudSoLuongFrom", 1);
-			nudSoLuongTo.Value = gclass4_0.method_2("nudSoLuongTo", 1);
-			ED3D3836.Value = gclass4_0.method_2("nudDelayFrom", 3);
-			E8A66F3D.Value = gclass4_0.method_2("nudDelayTo", 5);
+			FormLoadHelper.SetNud(nudSoLuongFrom, gclass4_0.method_2("nudSoLuongFrom", 1));
+			FormLoadHelper.SetNud(nudSoLuongTo, gclass4_0.method_2("nudSoLuongTo", 1));
+			FormLoadHelper.SetNud(ED3D3836, gclass4_0.method_2("nudDelayFrom", 3));
+			FormLoadHelper.SetNud(E8A66F3D, gclass4_0.method_2("nudDelayTo", 5));
 			BA85DC11.Text = gclass4_0.BDB80B23("txtToCookie");
 			ckbLeavePage.Checked = gclass4_0.method_3("ckbLeavePage");
 		}

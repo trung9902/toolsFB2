@@ -126,13 +126,13 @@ public class fHDXacNhanKetBan : Form
 		D3B60A01();
 		try
 		{
-			nudSoLuongFrom.Value = BF08F82A.method_2("nudSoLuongFrom", 3);
-			nudSoLuongTo.Value = BF08F82A.method_2("nudSoLuongTo", 3);
-			nudDelayFrom.Value = BF08F82A.method_2("nudDelayFrom", 3);
-			nudDelayTo.Value = BF08F82A.method_2("nudDelayTo", 5);
+			FormLoadHelper.SetNud(nudSoLuongFrom, BF08F82A.method_2("nudSoLuongFrom", 3));
+			FormLoadHelper.SetNud(nudSoLuongTo, BF08F82A.method_2("nudSoLuongTo", 3));
+			FormLoadHelper.SetNud(nudDelayFrom, BF08F82A.method_2("nudDelayFrom", 3));
+			FormLoadHelper.SetNud(nudDelayTo, BF08F82A.method_2("nudDelayTo", 5));
 			ckbChiKetBanTenCoDau.Checked = BF08F82A.method_3("ckbChiKetBanTenCoDau");
 			ckbOnlyAddFriendWithMutualFriends.Checked = BF08F82A.method_3("ckbOnlyAddFriendWithMutualFriends");
-			CCAA780E.Value = BF08F82A.method_2("nudTimesWarning", 5);
+			FormLoadHelper.SetNud(CCAA780E, BF08F82A.method_2("nudTimesWarning", 5));
 			B0A9F7BB.Checked = BF08F82A.method_3("ckbAddFriendApi");
 			cbbFacebookWeb.SelectedValue = BF08F82A.BDB80B23("cbbFacebookWeb", "1");
 		}

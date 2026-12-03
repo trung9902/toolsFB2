@@ -127,11 +127,11 @@ public class fHDTuongTacReelNgauNhien : Form
 		method_0();
 		try
 		{
-			C602BE09.SelectedIndex = gclass4_0.method_2("cbbOptionsPost");
-			DB256239.Value = gclass4_0.method_2("nudSoLuongFrom", 1);
-			nudSoLuongTo.Value = gclass4_0.method_2("nudSoLuongTo", 2);
-			C099FE2E.Value = gclass4_0.method_2("nudThoiGianFrom", 30);
-			nudThoiGianTo.Value = gclass4_0.method_2("nudThoiGianTo", 30);
+			FormLoadHelper.SetCombo(C602BE09, gclass4_0.method_2("cbbOptionsPost"));
+			FormLoadHelper.SetNud(DB256239, gclass4_0.method_2("nudSoLuongFrom", 1));
+			FormLoadHelper.SetNud(nudSoLuongTo, gclass4_0.method_2("nudSoLuongTo", 2));
+			FormLoadHelper.SetNud(C099FE2E, gclass4_0.method_2("nudThoiGianFrom", 30));
+			FormLoadHelper.SetNud(nudThoiGianTo, gclass4_0.method_2("nudThoiGianTo", 30));
 			ucTuongTacBaiVietv2_0 = new ucTuongTacBaiVietv2(gclass4_0);
 			plTuongTacBaiViet.Controls.Add(ucTuongTacBaiVietv2_0);
 		}

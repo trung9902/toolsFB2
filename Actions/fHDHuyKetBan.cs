@@ -128,11 +128,11 @@ public class fHDHuyKetBan : Form
 		method_0();
 		try
 		{
-			B408233D.Value = gclass4_0.method_2("nudSoLuongFrom");
-			nudSoLuongTo.Value = gclass4_0.method_2("nudSoLuongTo");
-			FAAC8D30.Value = gclass4_0.method_2("nudDelayFrom");
-			nudDelayTo.Value = gclass4_0.method_2("nudDelayTo");
-			cbbTypeHuyKetBan.SelectedIndex = gclass4_0.method_2("cbbTypeHuyKetBan");
+			FormLoadHelper.SetNud(B408233D, gclass4_0.method_2("nudSoLuongFrom"));
+			FormLoadHelper.SetNud(nudSoLuongTo, gclass4_0.method_2("nudSoLuongTo"));
+			FormLoadHelper.SetNud(FAAC8D30, gclass4_0.method_2("nudDelayFrom"));
+			FormLoadHelper.SetNud(nudDelayTo, gclass4_0.method_2("nudDelayTo"));
+			FormLoadHelper.SetCombo(cbbTypeHuyKetBan, gclass4_0.method_2("cbbTypeHuyKetBan"));
 			txtUidHuyKetBan.Text = gclass4_0.BDB80B23("txtUidHuyKetBan");
 			C6A7C39D.Text = gclass4_0.BDB80B23("txtUidKhongHuyKetBan");
 		}

@@ -199,29 +199,29 @@ public class fHDBaiVietNewsfeed3 : Form
 		method_0();
 		try
 		{
-			cbbOptionsPost.SelectedIndex = B6847308.method_2("cbbOptionsPost");
-			nudSoLuongFrom.Value = B6847308.method_2("nudSoLuongFrom", 1);
-			nudSoLuongTo.Value = B6847308.method_2("nudSoLuongTo", 2);
-			B5B93127.Value = B6847308.method_2("nudThoiGianFrom", 30);
-			B5B158BE.Value = B6847308.method_2("nudThoiGianTo", 30);
-			D53FDCBE.Value = B6847308.method_2("nudDelayFrom", 3);
-			nudDelayTo.Value = B6847308.method_2("nudDelayTo", 5);
+			FormLoadHelper.SetCombo(cbbOptionsPost, B6847308.method_2("cbbOptionsPost"));
+			FormLoadHelper.SetNud(nudSoLuongFrom, B6847308.method_2("nudSoLuongFrom", 1));
+			FormLoadHelper.SetNud(nudSoLuongTo, B6847308.method_2("nudSoLuongTo", 2));
+			FormLoadHelper.SetNud(B5B93127, B6847308.method_2("nudThoiGianFrom", 30));
+			FormLoadHelper.SetNud(B5B158BE, B6847308.method_2("nudThoiGianTo", 30));
+			FormLoadHelper.SetNud(D53FDCBE, B6847308.method_2("nudDelayFrom", 3));
+			FormLoadHelper.SetNud(nudDelayTo, B6847308.method_2("nudDelayTo", 5));
 			ucTuongTacBaiVietv2_0 = new ucTuongTacBaiVietv2(B6847308);
 			plTuongTacBaiViet.Controls.Add(ucTuongTacBaiVietv2_0);
 			ckbDieuKien.Checked = B6847308.method_3("ckbDieuKien");
 			txtTuKhoa.Text = B6847308.BDB80B23("txtTuKhoa");
-			nudLuotToiDa.Value = B6847308.method_2("nudLuotToiDa", 50);
+			FormLoadHelper.SetNud(nudLuotToiDa, B6847308.method_2("nudLuotToiDa", 50));
 			C4331F2A.Checked = B6847308.method_3("ckbFeedAds");
-			AA814F05.Value = B6847308.method_2("nudFeedAdsLuotToiDa", 50);
+			FormLoadHelper.SetNud(AA814F05, B6847308.method_2("nudFeedAdsLuotToiDa", 50));
 			ckbFeedGroup.Checked = B6847308.method_3("ckbFeedGroup");
 			txtIdNhom.Text = B6847308.BDB80B23("txtIdNhom");
-			DCA019A9.Value = B6847308.method_2("nudFeedGroupLuotToiDa", 50);
+			FormLoadHelper.SetNud(DCA019A9, B6847308.method_2("nudFeedGroupLuotToiDa", 50));
 			ckbClickXemThem.Checked = B6847308.method_3("ckbClickXemThem");
-			nudDelayXemThemFrom.Value = B6847308.method_2("nudDelayXemThemFrom", 3);
-			nudDelayXemThemTo.Value = B6847308.method_2("nudDelayXemThemTo", 3);
+			FormLoadHelper.SetNud(nudDelayXemThemFrom, B6847308.method_2("nudDelayXemThemFrom", 3));
+			FormLoadHelper.SetNud(nudDelayXemThemTo, B6847308.method_2("nudDelayXemThemTo", 3));
 			ckbClickXemAnh.Checked = B6847308.method_3("ckbClickXemAnh");
-			nudDelayXemAnhFrom.Value = B6847308.method_2("nudDelayXemAnhFrom", 3);
-			nudDelayXemAnhTo.Value = B6847308.method_2("nudDelayXemAnhTo", 3);
+			FormLoadHelper.SetNud(nudDelayXemAnhFrom, B6847308.method_2("nudDelayXemAnhFrom", 3));
+			FormLoadHelper.SetNud(nudDelayXemAnhTo, B6847308.method_2("nudDelayXemAnhTo", 3));
 		}
 		catch
 		{

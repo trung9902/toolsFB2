@@ -112,10 +112,10 @@ public class fHDKhangSpam : Form
 	{
 		try
 		{
-			nudSoLuongFrom.Value = F718EAB7.method_2("nudSoLuongFrom", 3);
-			nudSoLuongTo.Value = F718EAB7.method_2("nudSoLuongTo", 3);
-			FBB4E21B.Value = F718EAB7.method_2("nudDelayFrom", 3);
-			nudDelayTo.Value = F718EAB7.method_2("nudDelayTo", 5);
+			FormLoadHelper.SetNud(nudSoLuongFrom, F718EAB7.method_2("nudSoLuongFrom", 3));
+			FormLoadHelper.SetNud(nudSoLuongTo, F718EAB7.method_2("nudSoLuongTo", 3));
+			FormLoadHelper.SetNud(FBB4E21B, F718EAB7.method_2("nudDelayFrom", 3));
+			FormLoadHelper.SetNud(nudDelayTo, F718EAB7.method_2("nudDelayTo", 5));
 		}
 		catch
 		{

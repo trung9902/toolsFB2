@@ -140,13 +140,13 @@ public class fHDTuongTacBaiVietTuKhoa : Form
 		C3A66D36();
 		try
 		{
-			cbbOptionsPost.SelectedIndex = gclass4_0.method_2("cbbOptionsPost");
-			E6992A38.Value = gclass4_0.method_2("nudSoLuongFrom", 1);
-			nudSoLuongTo.Value = gclass4_0.method_2("nudSoLuongTo", 2);
-			nudThoiGianFrom.Value = gclass4_0.method_2("nudThoiGianFrom", 30);
-			nudThoiGianTo.Value = gclass4_0.method_2("nudThoiGianTo", 30);
-			DC3A6BB1.Value = gclass4_0.method_2("nudDelayFrom", 3);
-			nudDelayTo.Value = gclass4_0.method_2("nudDelayTo", 5);
+			FormLoadHelper.SetCombo(cbbOptionsPost, gclass4_0.method_2("cbbOptionsPost"));
+			FormLoadHelper.SetNud(E6992A38, gclass4_0.method_2("nudSoLuongFrom", 1));
+			FormLoadHelper.SetNud(nudSoLuongTo, gclass4_0.method_2("nudSoLuongTo", 2));
+			FormLoadHelper.SetNud(nudThoiGianFrom, gclass4_0.method_2("nudThoiGianFrom", 30));
+			FormLoadHelper.SetNud(nudThoiGianTo, gclass4_0.method_2("nudThoiGianTo", 30));
+			FormLoadHelper.SetNud(DC3A6BB1, gclass4_0.method_2("nudDelayFrom", 3));
+			FormLoadHelper.SetNud(nudDelayTo, gclass4_0.method_2("nudDelayTo", 5));
 			B0BABC86.Text = gclass4_0.BDB80B23("txtTuKhoa");
 			DA2D3688.Checked = gclass4_0.method_3("ckbPostAds");
 			ucTuongTacBaiVietv2_0 = new ucTuongTacBaiVietv2(gclass4_0);

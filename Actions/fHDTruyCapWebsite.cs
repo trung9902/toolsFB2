@@ -130,12 +130,12 @@ public class fHDTruyCapWebsite : Form
 	{
 		try
 		{
-			CB3F4B22.Value = gclass4_0.method_2("nudCountLinkFrom", 1);
-			BF2D2D8B.Value = gclass4_0.method_2("nudCountLinkTo", 1);
-			nudCountLinkClickFrom.Value = gclass4_0.method_2("nudCountLinkClickFrom", 3);
-			CA9292B2.Value = gclass4_0.method_2("nudCountLinkClickTo", 5);
-			nudCountTimeScrollFrom.Value = gclass4_0.method_2("nudCountTimeScrollFrom", 30);
-			B11FB92C.Value = gclass4_0.method_2("nudCountTimeScrollTo", 30);
+			FormLoadHelper.SetNud(CB3F4B22, gclass4_0.method_2("nudCountLinkFrom", 1));
+			FormLoadHelper.SetNud(BF2D2D8B, gclass4_0.method_2("nudCountLinkTo", 1));
+			FormLoadHelper.SetNud(nudCountLinkClickFrom, gclass4_0.method_2("nudCountLinkClickFrom", 3));
+			FormLoadHelper.SetNud(CA9292B2, gclass4_0.method_2("nudCountLinkClickTo", 5));
+			FormLoadHelper.SetNud(nudCountTimeScrollFrom, gclass4_0.method_2("nudCountTimeScrollFrom", 30));
+			FormLoadHelper.SetNud(B11FB92C, gclass4_0.method_2("nudCountTimeScrollTo", 30));
 			E73F799D.Text = gclass4_0.BDB80B23("txtLinkWeb");
 			ckbLuot.Checked = gclass4_0.method_3("ckbLuot", C9B3010F: true);
 		}

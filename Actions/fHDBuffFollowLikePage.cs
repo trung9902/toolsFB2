@@ -104,8 +104,8 @@ public class fHDBuffFollowLikePage : Form
 	{
 		try
 		{
-			E78A479B.Value = gclass4_0.method_2("nudDelayFrom", 3);
-			nudDelayTo.Value = gclass4_0.method_2("nudDelayTo", 5);
+			FormLoadHelper.SetNud(E78A479B, gclass4_0.method_2("nudDelayFrom", 3));
+			FormLoadHelper.SetNud(nudDelayTo, gclass4_0.method_2("nudDelayTo", 5));
 			txtUid.Text = gclass4_0.BDB80B23("txtUid");
 		}
 		catch

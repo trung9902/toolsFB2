@@ -150,20 +150,20 @@ public class fHDUptopBaiViet : Form
 		method_0();
 		try
 		{
-			nudSoLuongUidFrom.Value = D59FEF27.method_2("nudSoLuongUidFrom", 1);
-			nudSoLuongUidTo.Value = D59FEF27.method_2("nudSoLuongUidTo", 1);
-			nudDelayFrom.Value = D59FEF27.method_2("nudDelayFrom", 3);
-			CF124A18.Value = D59FEF27.method_2("nudDelayTo", 5);
+			FormLoadHelper.SetNud(nudSoLuongUidFrom, D59FEF27.method_2("nudSoLuongUidFrom", 1));
+			FormLoadHelper.SetNud(nudSoLuongUidTo, D59FEF27.method_2("nudSoLuongUidTo", 1));
+			FormLoadHelper.SetNud(nudDelayFrom, D59FEF27.method_2("nudDelayFrom", 3));
+			FormLoadHelper.SetNud(CF124A18, D59FEF27.method_2("nudDelayTo", 5));
 			txtIdPost.Text = D59FEF27.BDB80B23("txtIdPost");
 			D9044E13.Checked = D59FEF27.method_3("ckbTuDongXoa");
 			ckbUuTienMbasic.Checked = D59FEF27.method_3("ckbUuTienMbasic");
-			nudTimeFrom.Value = D59FEF27.method_2("nudTimeFrom", 3);
-			nudTimeTo.Value = D59FEF27.method_2("nudTimeTo", 5);
+			FormLoadHelper.SetNud(nudTimeFrom, D59FEF27.method_2("nudTimeFrom", 3));
+			FormLoadHelper.SetNud(nudTimeTo, D59FEF27.method_2("nudTimeTo", 5));
 			txtComment.Text = D59FEF27.BDB80B23("txtComment");
-			A9B16B24.SelectedIndex = D59FEF27.method_2("typeNganCach");
+			FormLoadHelper.SetCombo(A9B16B24, D59FEF27.method_2("typeNganCach"));
 			A221D73D.Checked = D59FEF27.method_3("ckbAutoDeleteComment");
-			AD852898.Value = D59FEF27.method_2("nudDelayDeleteFrom", 1);
-			nudDelayDeleteTo.Value = D59FEF27.method_2("nudDelayDeleteTo", 1);
+			FormLoadHelper.SetNud(AD852898, D59FEF27.method_2("nudDelayDeleteFrom", 1));
+			FormLoadHelper.SetNud(nudDelayDeleteTo, D59FEF27.method_2("nudDelayDeleteTo", 1));
 		}
 		catch
 		{

@@ -149,13 +149,13 @@ public class fHDRoiNhom : Form
 		method_0();
 		try
 		{
-			C101371C.Value = gclass4_0.method_2("nudSoLuongFrom", 1);
-			nudSoLuongTo.Value = gclass4_0.method_2("nudSoLuongTo", 1);
-			nudDelayFrom.Value = gclass4_0.method_2("nudDelayFrom", 3);
-			nudDelayTo.Value = gclass4_0.method_2("nudDelayTo", 5);
-			A5BBA737.SelectedIndex = gclass4_0.method_2("typeRoiNhom");
+			FormLoadHelper.SetNud(C101371C, gclass4_0.method_2("nudSoLuongFrom", 1));
+			FormLoadHelper.SetNud(nudSoLuongTo, gclass4_0.method_2("nudSoLuongTo", 1));
+			FormLoadHelper.SetNud(nudDelayFrom, gclass4_0.method_2("nudDelayFrom", 3));
+			FormLoadHelper.SetNud(nudDelayTo, gclass4_0.method_2("nudDelayTo", 5));
+			FormLoadHelper.SetCombo(A5BBA737, gclass4_0.method_2("typeRoiNhom"));
 			ckbDieuKienThanhVien.Checked = gclass4_0.method_3("ckbDieuKienThanhVien");
-			CB0A04A2.Value = gclass4_0.method_2("nudThanhVienToiDa");
+			FormLoadHelper.SetNud(CB0A04A2, gclass4_0.method_2("nudThanhVienToiDa"));
 			ckbDieuKienTuKhoa.Checked = gclass4_0.method_3("ckbDieuKienTuKhoa");
 			txtTuKhoa.Text = gclass4_0.BDB80B23("txtTuKhoa");
 			txtIDNhomGiuLai.Text = gclass4_0.BDB80B23("txtIDNhomGiuLai");

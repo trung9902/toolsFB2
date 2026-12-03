@@ -220,11 +220,11 @@ public class fHDCapNhatThongTin : Form
 		{
 			B72166A4.Checked = B79E0D83.method_3("ckbBio");
 			ckbWork.Checked = B79E0D83.method_3("ckbWork");
-			cbbIfHaveWork.SelectedIndex = B79E0D83.method_2("cbbIfHaveWork");
+			FormLoadHelper.SetCombo(cbbIfHaveWork, B79E0D83.method_2("cbbIfHaveWork"));
 			ckbHighSchool.Checked = B79E0D83.method_3("ckbHighSchool");
-			cbbIfHaveHighSchool.SelectedIndex = B79E0D83.method_2("cbbIfHaveHighSchool");
+			FormLoadHelper.SetCombo(cbbIfHaveHighSchool, B79E0D83.method_2("cbbIfHaveHighSchool"));
 			ckbCollege.Checked = B79E0D83.method_3("ckbCollege");
-			EFA1299C.SelectedIndex = B79E0D83.method_2("cbbIfHaveCollege");
+			FormLoadHelper.SetCombo(EFA1299C, B79E0D83.method_2("cbbIfHaveCollege"));
 			BB0FDB14.Checked = B79E0D83.method_3("ckbCurrentCity");
 			ckbHometown.Checked = B79E0D83.method_3("ckbHometown");
 			ckbRelationship.Checked = B79E0D83.method_3("ckbRelationship");

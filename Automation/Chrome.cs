@@ -9114,9 +9114,11 @@ public class Chrome
 	}
 
 	private int _lastCrashCheckTick;
+	private string _lastGoodUrl = "";
 
 	/// <summary>
-	/// Detects a crashed tab ("Aw, Snap! / Out of Memory") at most every ~15s and reloads it so the scenario can continue.
+	/// Every ~15s: remembers the last normal Facebook page, and reloads the tab when it crashed ("Aw, Snap!/Out of Memory",
+	/// renderer timeout) or when the JS heap is getting large (Facebook feeds leak memory), going back to the last normal page.
 	/// </summary>
 	private void RecoverCrashedTab()
 	{
@@ -9128,40 +9130,47 @@ public class Chrome
 			}
 			_lastCrashCheckTick = Environment.TickCount;
 			string problem = null;
+			string cur = "";
 			try
 			{
-				object res = ((IJavaScriptExecutor)ChromeDriver_0).ExecuteScript("return document.readyState");
-				if (res == null)
-				{
-					problem = "no script result";
-				}
+				cur = ChromeDriver_0.Url ?? "";
 			}
-			catch (Exception ex)
+			catch (Exception exUrl)
 			{
-				string m = ex.Message ?? "";
-				if (m.IndexOf("crash", StringComparison.OrdinalIgnoreCase) >= 0 || m.IndexOf("out of memory", StringComparison.OrdinalIgnoreCase) >= 0 || m.IndexOf("target frame detached", StringComparison.OrdinalIgnoreCase) >= 0)
+				problem = "url: " + exUrl.Message;
+			}
+			bool heavyPage = cur.Contains("/photo") || cur.Contains("/reel/") || cur.Contains("/videos/") || cur.Contains("/watch/?v=") || cur.Contains("/stories/");
+			if (cur.StartsWith("https://www.facebook.com", StringComparison.OrdinalIgnoreCase) && !heavyPage)
+			{
+				_lastGoodUrl = cur;
+			}
+			if (problem == null)
+			{
+				try
 				{
-					problem = m;
+					object heap = ((IJavaScriptExecutor)ChromeDriver_0).ExecuteScript("return (performance && performance.memory) ? performance.memory.usedJSHeapSize : 0;");
+					long used = Convert.ToInt64(heap ?? 0);
+					if (used > 1500000000L)
+					{
+						problem = "JS heap high: " + (used / 1048576) + " MB";
+					}
+				}
+				catch (Exception ex)
+				{
+					string m = ex.Message ?? "";
+					if (m.IndexOf("crash", StringComparison.OrdinalIgnoreCase) >= 0 || m.IndexOf("out of memory", StringComparison.OrdinalIgnoreCase) >= 0 || m.IndexOf("timed out receiving message from renderer", StringComparison.OrdinalIgnoreCase) >= 0 || m.IndexOf("frame detached", StringComparison.OrdinalIgnoreCase) >= 0 || m.IndexOf("disconnected", StringComparison.OrdinalIgnoreCase) >= 0)
+					{
+						problem = m.Split((char)10)[0];
+					}
 				}
 			}
 			if (problem == null)
 			{
 				return;
 			}
-			Commom.Log("Chrome tab crashed (" + problem + ") -> reloading");
-			string url = "https://www.facebook.com/";
-			try
-			{
-				string cur = ChromeDriver_0.Url;
-				if (!string.IsNullOrEmpty(cur) && cur.StartsWith("http", StringComparison.OrdinalIgnoreCase))
-				{
-					url = cur;
-				}
-			}
-			catch
-			{
-			}
-			ChromeDriver_0.Navigate().GoToUrl(url);
+			string target = !string.IsNullOrEmpty(_lastGoodUrl) ? _lastGoodUrl : "https://www.facebook.com/";
+			Commom.Log("Chrome tab problem (" + problem + ") -> reloading " + target);
+			ChromeDriver_0.Navigate().GoToUrl(target);
 			Thread.Sleep(3000);
 		}
 		catch (Exception ex2)

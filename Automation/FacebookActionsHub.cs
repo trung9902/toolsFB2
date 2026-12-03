@@ -2011,7 +2011,8 @@ public static class FacebookActionsHub
         function lushSig(el) {
             var a = el.querySelector('a[href*=""/posts/""], a[href*=""pfbid""], a[href*=""story_fbid""], a[href*=""/permalink""], a[href*=""/videos/""], a[href*=""/reel/""]');
             var href = a ? (a.getAttribute('href') || '').split('?')[0] : '';
-            var txt = (el.innerText || '').replace(/\s+/g, ' ').trim().substring(0, 120);
+            var tb = el.querySelector('div[dir=""auto""]');
+            var txt = tb ? (tb.textContent || '').replace(/\s+/g, ' ').trim().substring(0, 120) : '';
             return href + '|' + txt;
         }";
 

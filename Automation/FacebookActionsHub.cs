@@ -195,9 +195,14 @@ public static class FacebookActionsHub
                 return ResultJson(false, "Could not find Like/Reaction button in post index " + indexPost);
             }
 
+            string stateBefore = ReactionState(driver, post);
             if (PerformReaction(driver, likeBtn, reaction))
             {
-                try { if (post != null) ((IJavaScriptExecutor)driver).ExecuteScript("arguments[0].setAttribute('data-lush-reacted','1');", post); } catch { }
+                Sleep(0.8);
+                string stateAfter = ReactionState(driver, post);
+                Commom.Log("ReactionWWW: buttons before=[" + stateBefore + "] after=[" + stateAfter + "]");
+                SaveCommentScreenshot(driver, "reaction_" + reaction);
+                MarkPost(driver, post, "data-lush-reacted");
                 Commom.Log("ReactionWWW: reacted '" + reaction + "' on a post, url=" + SafeUrl(driver));
                 return ResultJson(true);
             }
@@ -590,11 +595,7 @@ public static class FacebookActionsHub
             // Extract newly posted comment ID if present
             string commentId = ListCommentIds(driver).FirstOrDefault(id => !idsBefore.Contains(id)) ?? "";
             if (commentId == "") commentId = ExtractCommentId(driver);
-            try
-            {
-                if (post != null) ((IJavaScriptExecutor)driver).ExecuteScript("arguments[0].setAttribute('data-lush-commented','1');", post);
-            }
-            catch { }
+            MarkPost(driver, post, "data-lush-commented");
             Commom.Log("CommentWWW: success, commentId=" + commentId);
             return ResultJson(true, commentId: commentId);
         }
@@ -1742,12 +1743,10 @@ public static class FacebookActionsHub
                         try { ((IJavaScriptExecutor)driver).ExecuteScript("window.scrollBy(0, -Math.max(600, window.innerHeight));"); } catch { }
                         Sleep(1.5);
                     }
-                    var fresh = valid.Where(e => {
-                        try { return !"1".Equals(e.GetAttribute(skipAttr)); } catch { return true; }
-                    }).ToList();
+                    var fresh = valid.Where(e => !IsPostMarked(driver, e, skipAttr)).ToList();
                     if (preferAttr != null)
                     {
-                        var preferred = fresh.Where(e => { try { return "1".Equals(e.GetAttribute(preferAttr)); } catch { return false; } }).ToList();
+                        var preferred = fresh.Where(e => IsPostMarked(driver, e, preferAttr)).ToList();
                         if (preferred.Count > 0) fresh = preferred;
                     }
                     if (fresh.Count > 0)
@@ -2006,6 +2005,57 @@ public static class FacebookActionsHub
             Commom.Log("SaveLoginInfo error: " + ex.Message);
         }
         return ResultJson(true);
+    }
+
+    private const string PostSigJs = @"
+        function lushSig(el) {
+            var a = el.querySelector('a[href*=""/posts/""], a[href*=""pfbid""], a[href*=""story_fbid""], a[href*=""/permalink""], a[href*=""/videos/""], a[href*=""/reel/""]');
+            var href = a ? (a.getAttribute('href') || '').split('?')[0] : '';
+            var txt = (el.innerText || '').replace(/\s+/g, ' ').trim().substring(0, 120);
+            return href + '|' + txt;
+        }";
+
+    private static bool IsPostMarked(IWebDriver driver, IWebElement post, string key)
+    {
+        try
+        {
+            object r = ((IJavaScriptExecutor)driver).ExecuteScript(PostSigJs + @"
+                var m = window.__lushMarks || {}; var list = m[arguments[1]] || [];
+                return list.indexOf(lushSig(arguments[0])) !== -1;", post, key);
+            return r is bool b && b;
+        }
+        catch { return false; }
+    }
+
+    private static void MarkPost(IWebDriver driver, IWebElement post, string key)
+    {
+        if (post == null) return;
+        try
+        {
+            ((IJavaScriptExecutor)driver).ExecuteScript(PostSigJs + @"
+                window.__lushMarks = window.__lushMarks || {}; var l = (window.__lushMarks[arguments[1]] = window.__lushMarks[arguments[1]] || []);
+                var sg = lushSig(arguments[0]); if (l.indexOf(sg) === -1) l.push(sg);
+                arguments[0].setAttribute(arguments[1], '1');", post, key);
+        }
+        catch (Exception ex) { Commom.Log("MarkPost error: " + ex.Message); }
+    }
+
+    private static string ReactionState(IWebDriver driver, IWebElement post)
+    {
+        try
+        {
+            object r = ((IJavaScriptExecutor)driver).ExecuteScript(@"
+                var root = arguments[0] || document; var out = [];
+                root.querySelectorAll('[role=""button""][aria-label]').forEach(function(b){
+                    var a = (b.getAttribute('aria-label')||'').normalize('NFC').toLowerCase().trim();
+                    var rc = b.getBoundingClientRect(); if (rc.width<=0||rc.height<=0) return;
+                    if (a==='like'||a==='thích'||a.indexOf('remove')===0||a.indexOf('bỏ ')===0||a.indexOf('gỡ')===0||a==='love'||a==='yêu thích'||a==='care'||a==='haha'||a==='wow'||a==='sad'||a==='angry'||(b.getAttribute('aria-pressed')==='true'))
+                        out.push(a + (b.getAttribute('aria-pressed')==='true' ? '[pressed]' : ''));
+                });
+                return out.slice(0,6).join(' ; ');", post);
+            return r?.ToString() ?? "";
+        }
+        catch { return ""; }
     }
 
     private static HashSet<string> ListCommentIds(IWebDriver driver)

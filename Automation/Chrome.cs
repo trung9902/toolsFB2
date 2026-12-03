@@ -9113,9 +9113,67 @@ public class Chrome
 		return false;
 	}
 
+	private int _lastCrashCheckTick;
+
+	/// <summary>
+	/// Detects a crashed tab ("Aw, Snap! / Out of Memory") at most every ~15s and reloads it so the scenario can continue.
+	/// </summary>
+	private void RecoverCrashedTab()
+	{
+		try
+		{
+			if (ChromeDriver_0 == null || Environment.TickCount - _lastCrashCheckTick < 15000)
+			{
+				return;
+			}
+			_lastCrashCheckTick = Environment.TickCount;
+			string problem = null;
+			try
+			{
+				object res = ((IJavaScriptExecutor)ChromeDriver_0).ExecuteScript("return document.readyState");
+				if (res == null)
+				{
+					problem = "no script result";
+				}
+			}
+			catch (Exception ex)
+			{
+				string m = ex.Message ?? "";
+				if (m.IndexOf("crash", StringComparison.OrdinalIgnoreCase) >= 0 || m.IndexOf("out of memory", StringComparison.OrdinalIgnoreCase) >= 0 || m.IndexOf("target frame detached", StringComparison.OrdinalIgnoreCase) >= 0)
+				{
+					problem = m;
+				}
+			}
+			if (problem == null)
+			{
+				return;
+			}
+			Commom.Log("Chrome tab crashed (" + problem + ") -> reloading");
+			string url = "https://www.facebook.com/";
+			try
+			{
+				string cur = ChromeDriver_0.Url;
+				if (!string.IsNullOrEmpty(cur) && cur.StartsWith("http", StringComparison.OrdinalIgnoreCase))
+				{
+					url = cur;
+				}
+			}
+			catch
+			{
+			}
+			ChromeDriver_0.Navigate().GoToUrl(url);
+			Thread.Sleep(3000);
+		}
+		catch (Exception ex2)
+		{
+			Commom.Log("RecoverCrashedTab failed: " + ex2.Message);
+		}
+	}
+
 	public int method_125(bool bool_9 = false)
 	{
 		int int_ = 0;
+		RecoverCrashedTab();
 		F32C1090(bool_9, ref int_);
 		if (int_ == 0)
 		{

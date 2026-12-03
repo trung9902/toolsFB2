@@ -177,8 +177,25 @@ public static class FacebookActionsHub
             if (!string.IsNullOrEmpty(url)) NavigateIfNeeded(driver, url);
             else if (!string.IsNullOrEmpty(postId)) NavigateIfNeeded(driver, "https://www.facebook.com/" + postId);
 
-            IWebElement post = GetPostElementWWW(driver, indexPost, "data-lush-reacted");
+            IWebElement post = null;
+            for (int pick = 0; pick < 4 && post == null; pick++)
+            {
+                post = GetPostElementWWW(driver, indexPost, "data-lush-reacted");
+                if (post == null)
+                {
+                    Commom.Log("ReactionWWW: no unprocessed post visible, scrolling to load more (" + (pick + 1) + "/4)");
+                    ScrollDown(driver, 900);
+                    Sleep(2.0);
+                }
+            }
+            if (post == null) return ResultJson(false, "No unprocessed post found");
             IWebElement likeBtn = FindLikeButtonInPost(driver, post);
+            if (likeBtn == null && PostAlreadyReacted(driver, post))
+            {
+                MarkPost(driver, post, "data-lush-reacted");
+                Commom.Log("ReactionWWW: post already has a reaction -> counted as done");
+                return ResultJson(true);
+            }
 
             if (likeBtn == null)
             {
@@ -445,6 +462,11 @@ public static class FacebookActionsHub
 
             bool noPostScope = GetString(param, "noPostScope", "").Equals("true", StringComparison.OrdinalIgnoreCase);
             IWebElement post = noPostScope ? null : GetPostElementWWW(driver, indexPost, "data-lush-commented", "data-lush-reacted");
+            if (!noPostScope && post == null)
+            {
+                Commom.Log("CommentWWW: no unprocessed post found -> not commenting (avoids duplicate comments)");
+                return ResultJson(false, "No unprocessed post found");
+            }
             IWebElement box;
 
             if (noPostScope)
@@ -1713,9 +1735,85 @@ public static class FacebookActionsHub
     /// <summary>
     /// Retrieves post container element on Facebook Desktop WWW.
     /// </summary>
+    private const string PickPostJs = @"
+        var skipKey = arguments[0], preferKey = arguments[1];
+        function sig(el) {
+            var href = '';
+            var links = el.querySelectorAll('a[href*=""pfbid""], a[href*=""/posts/""], a[href*=""story_fbid""], a[href*=""/reel/""], a[href*=""/videos/""], a[href*=""/photo""], a[href*=""/permalink""]');
+            for (var i = 0; i < links.length; i++) {
+                var h = links[i].getAttribute('href') || '';
+                if (h.indexOf('comment_id') !== -1) continue;
+                href = h.split('?')[0]; break;
+            }
+            var txt = '';
+            var tbs = el.querySelectorAll('div[dir=""auto""]');
+            for (var j = 0; j < tbs.length; j++) {
+                if (tbs[j].closest('div[role=""article""]') || tbs[j].closest('[role=""textbox""]')) continue;
+                txt = (tbs[j].textContent || '').replace(/\s+/g, ' ').trim().substring(0, 100);
+                if (txt.length > 5) break;
+            }
+            return href + '|' + txt;
+        }
+        var best = null, bestN = 0;
+        var divs = document.querySelectorAll('div');
+        for (var d = 0; d < divs.length; d++) {
+            var c = divs[d].children;
+            if (c.length < 3 || c.length > 80) continue;
+            var n = 0;
+            for (var k = 0; k < c.length; k++) {
+                var ch = c[k];
+                if (ch.getBoundingClientRect().height > 150 && ch.querySelector('[role=""button""][aria-label]') && !ch.matches('div[role=""article""]')) n++;
+            }
+            if (n > bestN) { bestN = n; best = divs[d]; }
+        }
+        if (!best) return null;
+        var posts = [];
+        for (var q = 0; q < best.children.length; q++) {
+            var p = best.children[q];
+            if (p.getBoundingClientRect().height <= 150) continue;
+            var ok = false;
+            var bs = p.querySelectorAll('[role=""button""][aria-label]');
+            for (var z = 0; z < bs.length; z++) {
+                var ar = bs[z].closest('div[role=""article""]');
+                if (ar && ar !== p && p.contains(ar)) continue;
+                var a = (bs[z].getAttribute('aria-label') || '').normalize('NFC').toLowerCase().trim();
+                if (a === 'like' || a === 'th\u00edch' || a === 'react' || a.indexOf('remove ') === 0 || a.indexOf('b\u1ecf ') === 0 || a.indexOf('change ') === 0 || a.indexOf('thay \u0111\u1ed5i') === 0) { ok = true; break; }
+            }
+            if (!ok) { var tb = p.querySelector('[role=""textbox""][contenteditable=""true""]'); if (tb) ok = true; }
+            if (ok) posts.push(p);
+        }
+        var marks = window.__lushMarks || {};
+        var skip = marks[skipKey] || [], pref = preferKey ? (marks[preferKey] || []) : [];
+        var fresh = [];
+        for (var u = 0; u < posts.length; u++) { if (skip.indexOf(sig(posts[u])) === -1) fresh.push(posts[u]); }
+        if (preferKey) {
+            var pf = fresh.filter(function(x){ return pref.indexOf(sig(x)) !== -1; });
+            if (pf.length) fresh = pf;
+        }
+        window.__lushDbg = posts.length + '/' + fresh.length;
+        if (!fresh.length) return null;
+        fresh[0].scrollIntoView({ behavior: 'instant', block: 'start' });
+        return fresh[0];";
+
     private static IWebElement GetPostElementWWW(IWebDriver driver, int indexPost, string skipAttr = null, string preferAttr = null)
     {
         if (driver == null) return null;
+        if (skipAttr != null)
+        {
+            try
+            {
+                var js = (IJavaScriptExecutor)driver;
+                var picked = js.ExecuteScript(PickPostJs, skipAttr, preferAttr) as IWebElement;
+                Commom.Log("GetPostElementWWW(" + skipAttr + "): posts/unprocessed=" + js.ExecuteScript("return window.__lushDbg || ''") + " picked=" + (picked != null));
+                if (picked != null) Sleep(0.6);
+                return picked;
+            }
+            catch (Exception ex)
+            {
+                Commom.Log("GetPostElementWWW picker error: " + ex.Message);
+                return null;
+            }
+        }
         try
         {
             var articles = driver.FindElements(By.CssSelector("div[role='article']"));
@@ -1813,6 +1911,8 @@ public static class FacebookActionsHub
                     var aria = (b.getAttribute('aria-label') || '').normalize('NFC').toLowerCase().trim();
                     var r = b.getBoundingClientRect();
                     if (r.width <= 0 || r.height <= 0) continue;
+                    var art = b.closest('div[role=""article""]');
+                    if (art && art !== root && root.contains(art)) continue;
                     if ((b.getAttribute('aria-pressed') || '').toLowerCase() === 'true') continue;
                     if (aria === 'like' || aria === 'thích' || aria === 'react' || aria === 'bày tỏ cảm xúc') cands.push(b);
                 }
@@ -2009,10 +2109,20 @@ public static class FacebookActionsHub
 
     private const string PostSigJs = @"
         function lushSig(el) {
-            var a = el.querySelector('a[href*=""/posts/""], a[href*=""pfbid""], a[href*=""story_fbid""], a[href*=""/permalink""], a[href*=""/videos/""], a[href*=""/reel/""]');
-            var href = a ? (a.getAttribute('href') || '').split('?')[0] : '';
-            var tb = el.querySelector('div[dir=""auto""]');
-            var txt = tb ? (tb.textContent || '').replace(/\s+/g, ' ').trim().substring(0, 120) : '';
+            var href = '';
+            var links = el.querySelectorAll('a[href*=""pfbid""], a[href*=""/posts/""], a[href*=""story_fbid""], a[href*=""/reel/""], a[href*=""/videos/""], a[href*=""/photo""], a[href*=""/permalink""]');
+            for (var i = 0; i < links.length; i++) {
+                var h = links[i].getAttribute('href') || '';
+                if (h.indexOf('comment_id') !== -1) continue;
+                href = h.split('?')[0]; break;
+            }
+            var txt = '';
+            var tbs = el.querySelectorAll('div[dir=""auto""]');
+            for (var j = 0; j < tbs.length; j++) {
+                if (tbs[j].closest('div[role=""article""]') || tbs[j].closest('[role=""textbox""]')) continue;
+                txt = (tbs[j].textContent || '').replace(/\s+/g, ' ').trim().substring(0, 100);
+                if (txt.length > 5) break;
+            }
             return href + '|' + txt;
         }";
 
@@ -2039,6 +2149,23 @@ public static class FacebookActionsHub
                 arguments[0].setAttribute(arguments[1], '1');", post, key);
         }
         catch (Exception ex) { Commom.Log("MarkPost error: " + ex.Message); }
+    }
+
+    private static bool PostAlreadyReacted(IWebDriver driver, IWebElement post)
+    {
+        try
+        {
+            object r = ((IJavaScriptExecutor)driver).ExecuteScript(@"
+                var root = arguments[0]; var bs = root.querySelectorAll('[role=""button""][aria-label]');
+                for (var i = 0; i < bs.length; i++) {
+                    var art = bs[i].closest('div[role=""article""]'); if (art && art !== root && root.contains(art)) continue;
+                    var a = (bs[i].getAttribute('aria-label') || '').normalize('NFC').toLowerCase().trim();
+                    if (a.indexOf('remove ') === 0 || a.indexOf('bỏ ') === 0 || a.indexOf('change ') === 0 || a.indexOf('thay đổi') === 0) return true;
+                }
+                return false;", post);
+            return r is bool b && b;
+        }
+        catch { return false; }
     }
 
     private static string ReactionState(IWebDriver driver, IWebElement post)

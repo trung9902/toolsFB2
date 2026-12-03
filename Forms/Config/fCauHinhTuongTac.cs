@@ -208,7 +208,7 @@ public class fCauHinhTuongTac : Form
 		C5034B95.smethod_0("configInteractGeneral").method_4("ckbCreateProfile", ckbCreateProfile.Checked);
 		C5034B95.smethod_0("configInteractGeneral").method_4("ckbCheckPasswordCorrect", C10D3B3A.Checked);
 		C5034B95.smethod_0("configInteractGeneral").method_4("ckbGetToken", A5B3DAA7.Checked);
-		C5034B95.smethod_0("configInteractGeneral").method_4("typeToken", CBBB6E04.SelectedValue);
+		C5034B95.smethod_0("configInteractGeneral").method_4("typeToken", CBBB6E04.SelectedValue ?? "0");
 		C5034B95.smethod_0("configInteractGeneral").method_4("ckbGetCookie", ckbGetCookie.Checked);
 		C5034B95.smethod_0("configInteractGeneral").method_4("ckbCapNhatThongTin", B2986829.Checked);
 		C5034B95.smethod_0("configInteractGeneral").method_4("ckbCapNhatThongTinTruocKhiTuongTac", ckbCapNhatThongTinTruocKhiTuongTac.Checked);

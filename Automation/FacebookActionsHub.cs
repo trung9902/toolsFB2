@@ -110,6 +110,9 @@ public static class FacebookActionsHub
                 case "deletepostwww":
                     return DeletePost(chrome, param);
 
+                case "savelogininfo":
+                    return SaveLoginInfoWWW(chrome);
+
                 // Comment like
                 case "likecomment":
                 case "likecommentwww":
@@ -1963,6 +1966,37 @@ public static class FacebookActionsHub
     /// <summary>
     /// Extracts recently submitted comment ID from DOM.
     /// </summary>
+    /// <summary>
+    /// Clicks "Save" / "Lưu" on Facebook's "Save your login info?" prompt if it is showing. Always succeeds (no prompt = nothing to do).
+    /// </summary>
+    private static string SaveLoginInfoWWW(Chrome chrome)
+    {
+        try
+        {
+            object res = ((IJavaScriptExecutor)chrome.ChromeDriver_0).ExecuteScript(@"
+                var dialogs = document.querySelectorAll('[role=""dialog""], [role=""alertdialog""]');
+                var labels = ['save', 'lưu', 'save browser', 'lưu trình duyệt', 'save info', 'lưu thông tin'];
+                for (var i = 0; i < dialogs.length; i++) {
+                    var d = dialogs[i];
+                    var t = (d.innerText || '').toLowerCase();
+                    if (t.indexOf('login info') === -1 && t.indexOf('thông tin đăng nhập') === -1 && t.indexOf('save browser') === -1 && t.indexOf('lưu trình duyệt') === -1) continue;
+                    var btns = d.querySelectorAll('[role=""button""], button');
+                    for (var j = 0; j < btns.length; j++) {
+                        var b = btns[j];
+                        var bt = ((b.innerText || b.getAttribute('aria-label') || '') + '').toLowerCase().trim();
+                        if (labels.indexOf(bt) !== -1) { b.click(); return 'clicked'; }
+                    }
+                }
+                return 'none';");
+            Commom.Log("SaveLoginInfo: " + res);
+        }
+        catch (Exception ex)
+        {
+            Commom.Log("SaveLoginInfo error: " + ex.Message);
+        }
+        return ResultJson(true);
+    }
+
     private static HashSet<string> ListCommentIds(IWebDriver driver)
     {
         var set = new HashSet<string>();

@@ -1737,7 +1737,8 @@ public static class FacebookActionsHub
     /// </summary>
     private const string PickPostJs = @"
         var skipKey = arguments[0], preferKey = arguments[1];
-        function isNested(el, root) { var a = el.closest('div[role=""article""]'); if (!a) return false; var up = a.parentElement ? a.parentElement.closest('div[role=""article""]') : null; return !!(up && root.contains(up)); }
+        function isPostAnchor(b) { var l = (b.getAttribute('aria-label') || '').normalize('NFC'); return /^comment on .+post/i.test(l) || /^(react with|b\u00e0y t\u1ecf c\u1ea3m x\u00fac).+(post|b\u00e0i vi\u1ebft)/i.test(l) || /^actions for this post/i.test(l); }
+        function isNested(el, root) { var a = el.closest('div[role=""article""]'); if (!a || a === root || !root.contains(a)) return false; var bs = a.querySelectorAll('[role=""button""][aria-label]'); for (var i = 0; i < bs.length; i++) { if (isPostAnchor(bs[i])) return false; } return true; }
         function sig(el) {
             var href = '';
             var links = el.querySelectorAll('a[href*=""pfbid""], a[href*=""/posts/""], a[href*=""story_fbid""], a[href*=""/reel/""], a[href*=""/videos/""], a[href*=""/photo""], a[href*=""/permalink""]');
@@ -1755,32 +1756,24 @@ public static class FacebookActionsHub
             }
             return href + '|' + txt;
         }
-        var best = null, bestN = 0;
-        var divs = document.querySelectorAll('div');
-        for (var d = 0; d < divs.length; d++) {
-            var c = divs[d].children;
-            if (c.length < 3 || c.length > 80) continue;
-            var n = 0;
-            for (var k = 0; k < c.length; k++) {
-                var ch = c[k];
-                if (ch.getBoundingClientRect().height > 150 && ch.querySelector('[role=""button""][aria-label]') && !ch.matches('div[role=""article""]')) n++;
-            }
-            if (n > bestN) { bestN = n; best = divs[d]; }
-        }
-        if (!best) return null;
+        function isCommentAnchor(b) { return /^comment on .+post/i.test((b.getAttribute('aria-label') || '').normalize('NFC')); }
+        function anchorsIn(node, fn) { var out = []; var bs = node.querySelectorAll('[role=""button""][aria-label]'); for (var i = 0; i < bs.length; i++) { if (fn(bs[i])) out.push(bs[i]); } return out; }
+        var fn = isCommentAnchor;
+        var anchors = anchorsIn(document, fn);
+        if (!anchors.length) { fn = function(b) { var l = (b.getAttribute('aria-label') || '').normalize('NFC'); return /^actions for this post/i.test(l) || /^react with .+post/i.test(l); }; anchors = anchorsIn(document, fn); }
         var posts = [];
-        for (var q = 0; q < best.children.length; q++) {
-            var p = best.children[q];
-            if (p.getBoundingClientRect().height <= 150) continue;
-            var ok = false;
-            var bs = p.querySelectorAll('[role=""button""][aria-label]');
-            for (var z = 0; z < bs.length; z++) {
-                if (isNested(bs[z], p)) continue;
-                var a = (bs[z].getAttribute('aria-label') || '').normalize('NFC').toLowerCase().trim();
-                if (a === 'like' || a === 'th\u00edch' || a === 'react' || a.indexOf('remove ') === 0 || a.indexOf('b\u1ecf ') === 0 || a.indexOf('change ') === 0 || a.indexOf('thay \u0111\u1ed5i') === 0) { ok = true; break; }
+        for (var q = 0; q < anchors.length; q++) {
+            var node = anchors[q];
+            while (node.parentElement && node.parentElement !== document.body) {
+                var up = node.parentElement;
+                var role = up.getAttribute('role');
+                if (role === 'main' || role === 'feed' || role === 'banner' || role === 'navigation') break;
+                if (anchorsIn(up, fn).length > 1) break;
+                var nh = node.getBoundingClientRect().height, uh = up.getBoundingClientRect().height;
+                if (nh >= 300 && uh > nh + 400) break;
+                node = up;
             }
-            if (!ok) { var tb = p.querySelector('[role=""textbox""][contenteditable=""true""]'); if (tb) ok = true; }
-            if (ok) posts.push(p);
+            if (posts.indexOf(node) === -1 && node.getBoundingClientRect().height > 80) posts.push(node);
         }
         var marks = window.__lushMarks || {};
         var skip = marks[skipKey] || [], pref = preferKey ? (marks[preferKey] || []) : [];
@@ -1903,7 +1896,8 @@ public static class FacebookActionsHub
         try
         {
             string js = @"
-                function isNested(el, root) { var a = el.closest('div[role=""article""]'); if (!a) return false; var up = a.parentElement ? a.parentElement.closest('div[role=""article""]') : null; return !!(up && root.contains(up)); }
+                function isPostAnchor(b) { var l = (b.getAttribute('aria-label') || '').normalize('NFC'); return /^comment on .+post/i.test(l) || /^(react with|b\u00e0y t\u1ecf c\u1ea3m x\u00fac).+(post|b\u00e0i vi\u1ebft)/i.test(l) || /^actions for this post/i.test(l); }
+        function isNested(el, root) { var a = el.closest('div[role=""article""]'); if (!a || a === root || !root.contains(a)) return false; var bs = a.querySelectorAll('[role=""button""][aria-label]'); for (var i = 0; i < bs.length; i++) { if (isPostAnchor(bs[i])) return false; } return true; }
                 var root = arguments[0] || document;
                 var btns = root.querySelectorAll('[role=""button""][aria-label]');
                 var cands = [];
@@ -1914,7 +1908,8 @@ public static class FacebookActionsHub
                     if (r.width <= 0 || r.height <= 0) continue;
                     if (isNested(b, root)) continue;
                     if ((b.getAttribute('aria-pressed') || '').toLowerCase() === 'true') continue;
-                    if (aria === 'like' || aria === 'thích' || aria === 'react' || aria === 'bày tỏ cảm xúc') cands.push(b);
+if (/^react with like to .+post/i.test(aria) || /^th\u00edch b\u00e0i vi\u1ebft/i.test(aria)) { return b; }
+                    if (aria === 'like' || aria === 'th\u00edch' || aria === 'react' || aria === 'b\u00e0y t\u1ecf c\u1ea3m x\u00fac') cands.push(b);
                 }
                 return cands.length ? cands[0] : null;";
             var el = ((IJavaScriptExecutor)driver).ExecuteScript(js, post) as IWebElement;
@@ -2108,7 +2103,8 @@ public static class FacebookActionsHub
     }
 
     private const string PostSigJs = @"
-        function isNested(el, root) { var a = el.closest('div[role=""article""]'); if (!a) return false; var up = a.parentElement ? a.parentElement.closest('div[role=""article""]') : null; return !!(up && root.contains(up)); }
+        function isPostAnchor(b) { var l = (b.getAttribute('aria-label') || '').normalize('NFC'); return /^comment on .+post/i.test(l) || /^(react with|b\u00e0y t\u1ecf c\u1ea3m x\u00fac).+(post|b\u00e0i vi\u1ebft)/i.test(l) || /^actions for this post/i.test(l); }
+        function isNested(el, root) { var a = el.closest('div[role=""article""]'); if (!a || a === root || !root.contains(a)) return false; var bs = a.querySelectorAll('[role=""button""][aria-label]'); for (var i = 0; i < bs.length; i++) { if (isPostAnchor(bs[i])) return false; } return true; }
         function lushSig(el) {
             var href = '';
             var links = el.querySelectorAll('a[href*=""pfbid""], a[href*=""/posts/""], a[href*=""story_fbid""], a[href*=""/reel/""], a[href*=""/videos/""], a[href*=""/photo""], a[href*=""/permalink""]');
@@ -2157,7 +2153,8 @@ public static class FacebookActionsHub
         try
         {
             object r = ((IJavaScriptExecutor)driver).ExecuteScript(@"
-                function isNested(el, root) { var a = el.closest('div[role=""article""]'); if (!a) return false; var up = a.parentElement ? a.parentElement.closest('div[role=""article""]') : null; return !!(up && root.contains(up)); }
+                function isPostAnchor(b) { var l = (b.getAttribute('aria-label') || '').normalize('NFC'); return /^comment on .+post/i.test(l) || /^(react with|b\u00e0y t\u1ecf c\u1ea3m x\u00fac).+(post|b\u00e0i vi\u1ebft)/i.test(l) || /^actions for this post/i.test(l); }
+        function isNested(el, root) { var a = el.closest('div[role=""article""]'); if (!a || a === root || !root.contains(a)) return false; var bs = a.querySelectorAll('[role=""button""][aria-label]'); for (var i = 0; i < bs.length; i++) { if (isPostAnchor(bs[i])) return false; } return true; }
                 var root = arguments[0]; var bs = root.querySelectorAll('[role=""button""][aria-label]');
                 for (var i = 0; i < bs.length; i++) {
                     if (isNested(bs[i], root)) continue;

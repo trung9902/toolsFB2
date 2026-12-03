@@ -1715,6 +1715,23 @@ public static class FacebookActionsHub
                 }).ToList();
                 if (skipCommented)
                 {
+                    // Ignore skeleton/unloaded posts (grey placeholders): they have almost no text and no buttons
+                    var loaded = valid.Where(e => {
+                        try
+                        {
+                            object ok = ((IJavaScriptExecutor)driver).ExecuteScript(
+                                "var t=(arguments[0].innerText||'').trim(); return t.length>25 && arguments[0].querySelectorAll('[role=\"button\"]').length>2;", e);
+                            return ok is bool b && b;
+                        }
+                        catch { return false; }
+                    }).ToList();
+                    if (loaded.Count < valid.Count) Commom.Log("GetPostElementWWW: ignoring " + (valid.Count - loaded.Count) + " unloaded (skeleton) post(s)");
+                    if (loaded.Count > 0) valid = loaded;
+                    else
+                    {
+                        try { ((IJavaScriptExecutor)driver).ExecuteScript("window.scrollBy(0, -Math.max(600, window.innerHeight));"); } catch { }
+                        Sleep(1.5);
+                    }
                     var fresh = valid.Where(e => {
                         try { return !"1".Equals(e.GetAttribute("data-lush-commented")); } catch { return true; }
                     }).ToList();

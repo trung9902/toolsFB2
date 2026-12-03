@@ -1730,7 +1730,7 @@ public static class FacebookActionsHub
                         try
                         {
                             object ok = ((IJavaScriptExecutor)driver).ExecuteScript(
-                                "var t=(arguments[0].innerText||'').trim(); return t.length>25 && arguments[0].querySelectorAll('[role=\"button\"]').length>2;", e);
+                                "var t=(arguments[0].innerText||'').trim(); if (t.length<=25) return false; var bs=arguments[0].querySelectorAll('[role=\"button\"][aria-label]'); for (var k=0;k<bs.length;k++){var a=(bs[k].getAttribute('aria-label')||'').normalize('NFC').toLowerCase().trim(); if (a==='like'||a==='thích'||a.indexOf('remove ')===0||a.indexOf('bỏ ')===0) return true;} return false;", e);
                             return ok is bool b && b;
                         }
                         catch { return false; }
@@ -1802,50 +1802,29 @@ public static class FacebookActionsHub
     /// </summary>
     private static IWebElement FindLikeButtonInPost(IWebDriver driver, IWebElement post)
     {
-        ISearchContext searchContext = post ?? (ISearchContext)driver;
-
-        var likeBtn = FindElementByMultipleSelectors(searchContext,
-            "div[aria-label='Like'][role='button']",
-            "div[aria-label='Thích'][role='button']",
-            "div[aria-label*='Like'][role='button']",
-            "div[aria-label*='Thích'][role='button']",
-            "div[aria-label='Like']",
-            "div[aria-label='Thích']",
-            "[role='button'][aria-label*='React']",
-            "[role='button'][aria-label*='Bày tỏ cảm xúc']",
-            "[role='button'][aria-label*='Yêu thích']",
-            "[role='button'][aria-label*='Thương thương']",
-            "[role='button'][aria-label*='Haha']",
-            "[role='button'][aria-label*='Wow']",
-            "[role='button'][aria-label*='Buồn']",
-            "[role='button'][aria-label*='Phẫn nộ']");
-
-        if (likeBtn != null) return likeBtn;
-
+        // Strict JS lookup: only a real post "Like"/"Thích" button. Never "Like Page", "Follow", or an already-pressed / Remove-Like button.
         try
         {
             string js = @"
                 var root = arguments[0] || document;
-                var buttons = root.querySelectorAll('[role=""button""], div[aria-label], span[aria-label]');
-                for (var i = 0; i < buttons.length; i++) {
-                    var b = buttons[i];
-                    var aria = (b.getAttribute('aria-label') || '').toLowerCase();
-                    var txt = (b.innerText || '').trim().toLowerCase();
-                    if (aria.includes('bỏ thích') || aria.includes('remove like') || aria.includes('unlike') ||
-                        txt.includes('bỏ thích') || txt.includes('remove like') || txt.includes('unlike')) {
-                        continue; // Không bấm Bỏ thích
-                    }
-                    if (aria === 'like' || aria === 'thích' || txt === 'like' || txt === 'thích' 
-                        || aria.indexOf('thích') !== -1 || aria.indexOf('like') !== -1) {
-                        return b;
-                    }
+                var btns = root.querySelectorAll('[role=""button""][aria-label]');
+                var cands = [];
+                for (var i = 0; i < btns.length; i++) {
+                    var b = btns[i];
+                    var aria = (b.getAttribute('aria-label') || '').normalize('NFC').toLowerCase().trim();
+                    var r = b.getBoundingClientRect();
+                    if (r.width <= 0 || r.height <= 0) continue;
+                    if ((b.getAttribute('aria-pressed') || '').toLowerCase() === 'true') continue;
+                    if (aria === 'like' || aria === 'thích' || aria === 'react' || aria === 'bày tỏ cảm xúc') cands.push(b);
                 }
-                return null;
-            ";
-            return ((IJavaScriptExecutor)driver).ExecuteScript(js, post) as IWebElement;
+                return cands.length ? cands[0] : null;";
+            var el = ((IJavaScriptExecutor)driver).ExecuteScript(js, post) as IWebElement;
+            if (el == null) Commom.Log("FindLikeButtonInPost: no plain Like button in post (already reacted or not a normal post)");
+            return el;
         }
-        catch
+        catch (Exception ex)
         {
+            Commom.Log("FindLikeButtonInPost error: " + ex.Message);
             return null;
         }
     }

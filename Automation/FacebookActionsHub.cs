@@ -482,21 +482,25 @@ public static class FacebookActionsHub
             }
             else
             {
-                box = FindCommentBoxInPost(driver, post);
+                box = FastCommentBox(driver, post);
 
                 if (box == null)
                 {
-                    // Comment box not open: click "Bình luận" button on post to reveal it
-                    OpenCommentBoxIfClosed(driver, post);
-                    Sleep(1.0);
-                    box = FindCommentBoxInPost(driver, post);
+                    // Comment box not open: click the post's own "Comment on ...'s post" button (JS, no implicit-wait delays)
+                    string clicked = ClickPostCommentButton(driver, post);
+                    Commom.Log("CommentWWW: opened comment area via button '" + clicked + "'");
+                    for (int w = 0; w < 12 && box == null; w++)
+                    {
+                        Sleep(0.4);
+                        box = FastCommentBox(driver, post);
+                    }
                 }
 
                 if (box == null)
                 {
                     ScrollDown(driver, 300);
                     Sleep(1.0);
-                    box = FindCommentBoxInPost(driver, post);
+                    box = FastCommentBox(driver, post);
                 }
             }
 
@@ -613,6 +617,20 @@ public static class FacebookActionsHub
             {
                 return ResultJson(false, "Comment was submitted but could not be found on the page (not posted?)");
             }
+
+            try
+            {
+                if (post != null)
+                {
+                    bool inDialog = (bool)(((IJavaScriptExecutor)driver).ExecuteScript("var d = arguments[0].closest('[role=\"dialog\"]'); return !!d;", box) ?? false);
+                    if (inDialog)
+                    {
+                        ((IJavaScriptExecutor)driver).ExecuteScript("document.activeElement && document.activeElement.blur(); var c = document.querySelector('[role=\"dialog\"] [aria-label=\"Close\"], [role=\"dialog\"] [aria-label=\"Đóng\"]'); if (c) c.click();");
+                        Sleep(0.8);
+                    }
+                }
+            }
+            catch { }
 
             // Extract newly posted comment ID if present
             string commentId = ListCommentIds(driver).FirstOrDefault(id => !idsBefore.Contains(id)) ?? "";
@@ -2183,6 +2201,70 @@ if (/^react with like to .+post/i.test(aria) || /^th\u00edch b\u00e0i vi\u1ebft/
             return r?.ToString() ?? "";
         }
         catch { return ""; }
+    }
+
+    /// <summary>
+    /// Fast JS lookup of the post's comment textbox: first inside the post, then in a visible dialog (some layouts open the post in a popup).
+    /// </summary>
+    private static IWebElement FastCommentBox(IWebDriver driver, IWebElement post)
+    {
+        try
+        {
+            return ((IJavaScriptExecutor)driver).ExecuteScript(@"
+                function ok(t) {
+                    var a = (t.getAttribute('aria-label') || '').toLowerCase();
+                    if (t.closest('[role=""search""]')) return false;
+                    if (a.indexOf('search') !== -1 || a.indexOf('tìm kiếm') !== -1) return false;
+                    if (t.closest('[data-pagelet*=""ChatTab""], [aria-label*=""Messenger""]')) return false;
+                    var r = t.getBoundingClientRect(); if (r.width < 20 || r.height < 5) return false;
+                    var st = getComputedStyle(t); if (st.visibility === 'hidden' || st.display === 'none') return false;
+                    return true;
+                }
+                function pick(root) {
+                    var tbs = root.querySelectorAll('[role=""textbox""][contenteditable=""true""]');
+                    var good = []; for (var i = 0; i < tbs.length; i++) if (ok(tbs[i])) good.push(tbs[i]);
+                    for (var j = 0; j < good.length; j++) { var l = (good[j].getAttribute('aria-label') || '').toLowerCase(); if (l.indexOf('comment') !== -1 || l.indexOf('bình luận') !== -1) return good[j]; }
+                    return good.length ? good[0] : null;
+                }
+                var post = arguments[0];
+                var r = post ? pick(post) : null;
+                if (r) return r;
+                var dialogs = document.querySelectorAll('[role=""dialog""]');
+                for (var d = dialogs.length - 1; d >= 0; d--) { var x = pick(dialogs[d]); if (x) return x; }
+                return null;", post) as IWebElement;
+        }
+        catch (Exception ex)
+        {
+            Commom.Log("FastCommentBox error: " + ex.Message);
+            return null;
+        }
+    }
+
+    private static string ClickPostCommentButton(IWebDriver driver, IWebElement post)
+    {
+        try
+        {
+            object r = ((IJavaScriptExecutor)driver).ExecuteScript(@"
+                var root = arguments[0] || document;
+                var bs = root.querySelectorAll('[role=""button""][aria-label], [role=""button""]');
+                var pri = null, alt = null;
+                for (var i = 0; i < bs.length; i++) {
+                    var b = bs[i]; var rc = b.getBoundingClientRect(); if (rc.width <= 0 || rc.height <= 0) continue;
+                    var l = (b.getAttribute('aria-label') || '').normalize('NFC');
+                    var t = ((b.innerText || '') + '').trim().toLowerCase();
+                    if (/^comment on .+post/i.test(l) || /^leave a comment/i.test(l) || /^write a comment/i.test(l) || /^vi\u1ebft b\u00ecnh lu\u1eadn/i.test(l)) { pri = pri || b; }
+                    else if (t === 'comment' || t === 'b\u00ecnh lu\u1eadn') { alt = alt || b; }
+                }
+                var target = pri || alt; if (!target) return '';
+                target.scrollIntoView({ block: 'center' }); target.click();
+                return target.getAttribute('aria-label') || (target.innerText || '').trim();", post);
+            return r?.ToString() ?? "";
+        }
+        catch (Exception ex)
+        {
+            Commom.Log("ClickPostCommentButton error: " + ex.Message);
+            return "";
+        }
     }
 
     private static HashSet<string> ListCommentIds(IWebDriver driver)

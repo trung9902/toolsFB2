@@ -7425,6 +7425,7 @@ public partial class fMain : Form
 				break;
 			}
 		}
+		if (B588C8AD != null && B588C8AD.IndexOf("fail", StringComparison.OrdinalIgnoreCase) >= 0) { result = -1; }
 		return result;
 	}
 
@@ -7562,7 +7563,7 @@ public partial class fMain : Form
 		{
 			;
 		}
-		return 1;
+		return (string_1 != null && string_1.StartsWith("Fail", StringComparison.OrdinalIgnoreCase)) ? -1 : 1;
 	}
 
 	private int method_35(ref string string_1, ref string string_2, int int_3, string string_3, Chrome chrome_0, GClass4 gclass4_0, string string_4, string F623EEA6)
@@ -11900,10 +11901,10 @@ public partial class fMain : Form
 			int num4 = 30;
 			while (Environment.TickCount - tickCount <= num4 * 1000 && !Base.smethod_5() && !chrome_0.CD930D04())
 			{
-				string text = chrome_0.method_15(0.0, new List<string> { "[aria-label=\"Following\" i]" });
+				string text = chrome_0.method_15(0.0, new List<string> { "[aria-label=\"Following\" i], [aria-label=\"\u0110ang theo d\u00f5i\" i]" });
 				string text2 = text;
 				string text3 = text2;
-				if (text3 == "[aria-label=\"Following\" i]")
+				if (text3 == "[aria-label=\"Following\" i], [aria-label=\"\u0110ang theo d\u00f5i\" i]")
 				{
 					chrome_0.method_19(text);
 					method_131(int_3, string_1 + Language.GetValue("Đang") + string.Format(" {0} ({1}/{2}), {3} {{time}}s...", string_2, num + 1, num2, Language.GetValue("đợi")), E59BF10D, int_6);
@@ -14699,10 +14700,10 @@ public partial class fMain : Form
 						int num9 = 60;
 						while (Environment.TickCount - tickCount <= num9 * 1000 && !Base.smethod_5() && !EE1CBB13.CD930D04())
 						{
-							string text4 = EE1CBB13.method_15(0.0, new List<string> { "//div[@role=\"list\"]//div[@data-visualcompletion and @role=\"listitem\" and not(descendant::span[not(@id) and (descendant::text()=\"Admin\" or descendant::text()=\"Moderator\")]) ]" });
+							string text4 = EE1CBB13.method_15(0.0, new List<string> { "//div[@role=\"list\"]//div[@data-visualcompletion and @role=\"listitem\" and not(descendant::span[not(@id) and (descendant::text()=\"Admin\" or descendant::text()=\"Moderator\" or descendant::text()=\"Qu\u1ea3n tr\u1ecb vi\u00ean\" or descendant::text()=\"Ng\u01b0\u1eddi ki\u1ec3m duy\u1ec7t\")]) ]" });
 							string text5 = text4;
 							string text6 = text5;
-							if (!(text6 == "//div[@role=\"list\"]//div[@data-visualcompletion and @role=\"listitem\" and not(descendant::span[not(@id) and (descendant::text()=\"Admin\" or descendant::text()=\"Moderator\")]) ]"))
+							if (!(text6 == "//div[@role=\"list\"]//div[@data-visualcompletion and @role=\"listitem\" and not(descendant::span[not(@id) and (descendant::text()=\"Admin\" or descendant::text()=\"Moderator\" or descendant::text()=\"Qu\u1ea3n tr\u1ecb vi\u00ean\" or descendant::text()=\"Ng\u01b0\u1eddi ki\u1ec3m duy\u1ec7t\")]) ]"))
 							{
 								if (queue.Count > 0)
 								{
@@ -14749,7 +14750,7 @@ public partial class fMain : Form
 							goto end_IL_0062;
 							IL_0566:
 							string text7 = $"({text4})[{num8}]";
-							string text8 = text7 + "//div[not(@aria-disabled=\"true\") and @aria-label=\"Add friend\"]";
+							string text8 = text7 + "//div[not(@aria-disabled=\"true\") and (@aria-label=\"Add friend\" or @aria-label=\"Th\u00eam b\u1ea1n b\u00e8\")]";
 							if (!EE1CBB13.D7A424AE(text8))
 							{
 								continue;
@@ -14853,10 +14854,10 @@ public partial class fMain : Form
 						int num6 = 120;
 						while (!Base.smethod_5() && !chrome_0.CD930D04() && Environment.TickCount - tickCount <= num6 * 1000)
 						{
-							string text = chrome_0.method_15(0.0, new List<string> { "[aria-label^=\"Join \"]" });
+							string text = chrome_0.method_15(0.0, new List<string> { "[aria-label^=\"Join \"], [aria-label^=\"Tham gia\"]" });
 							string text2 = text;
 							string text3 = text2;
-							if (!(text3 == "[aria-label^=\"Join \"]"))
+							if (!(text3 == "[aria-label^=\"Join \"], [aria-label^=\"Tham gia\"]"))
 							{
 								num4 = chrome_0.method_125();
 								if (num4 == 1)
@@ -16301,7 +16302,7 @@ public partial class fMain : Form
 											continue;
 										}
 									}
-									if (chrome_0.method_19(text6 + "//div[not(@aria-disabled=\"true\") and contains(@aria-label, \"Confirm\")]"))
+									if (chrome_0.method_19(text6 + "//div[not(@aria-disabled=\"true\") and (contains(@aria-label, \"Confirm\") or contains(@aria-label, \"X\u00e1c nh\u1eadn\"))]"))
 									{
 										method_131(int_3, text + $"({num4 + 1}/{num5}), delay {{time}}s...", int_4, int_5);
 										num4++;
@@ -16536,10 +16537,10 @@ public partial class fMain : Form
 						method_130(AD19D686, CB8D298E + Language.GetValue("Đang") + $" {D0A85995} ({num + 1}/{num3})...");
 						while (!chrome_0.CD930D04() && !chrome_0.E184CD03() && Environment.TickCount - tickCount < num6 * 1000)
 						{
-							string text = chrome_0.method_15(0.0, new List<string> { "div[aria-label=\"Add friend\" i]" });
+							string text = chrome_0.method_15(0.0, new List<string> { "div[aria-label=\"Add friend\" i], div[aria-label=\"Th\u00eam b\u1ea1n b\u00e8\" i]" });
 							string text2 = text;
 							string text3 = text2;
-							if (text3 == "div[aria-label=\"Add friend\" i]")
+							if (text3 == "div[aria-label=\"Add friend\" i], div[aria-label=\"Th\u00eam b\u1ea1n b\u00e8\" i]")
 							{
 								if (chrome_0.method_118())
 								{
@@ -16638,7 +16639,7 @@ public partial class fMain : Form
 			int num3 = chrome_0.method_50(int_, f4960BA);
 			while (true)
 			{
-				chrome_0.method_12("https://www.facebook.com/friends/center/suggestions/?mff_nav=1&ref=bookmarks?Location=en_US");
+				chrome_0.method_12("https://www.facebook.com/friends/center/suggestions/?mff_nav=1&ref=bookmarks&locale=en_US");
 				chrome_0.F8091028(2.0);
 				int num4 = chrome_0.method_125();
 				if (num4 == 1)
@@ -19391,6 +19392,7 @@ public partial class fMain : Form
 	public int method_101(int int_3, string D1A2689B, Chrome chrome_0, GClass4 gclass4_0, string string_1 = "", string F328729E = "")
 	{
 		List<string> list = gclass4_0.method_1("txtLink");
+		int reportedCount = 0;
 		string text = D1A2689B + Language.GetValue("Đang") + " " + string_1 + " ";
 		;
 		for (int i = 0; i < list.Count; i++)
@@ -19413,16 +19415,17 @@ public partial class fMain : Form
 				flag = false;
 			}
 			method_130(int_3, text + $"({i + 1}/{list.Count}): Report...");
-			if (!flag)
-			{
-				D52E618A(int_3, D1A2689B, chrome_0, gclass4_0, string_1, F328729E);
-			}
-			else
-			{
-				method_100(int_3, D1A2689B, chrome_0, gclass4_0, string_1, F328729E);
-			}
+			bool reportOk = (!flag)
+				? D52E618A(int_3, D1A2689B, chrome_0, gclass4_0, string_1, F328729E)
+				: method_100(int_3, D1A2689B, chrome_0, gclass4_0, string_1, F328729E);
+			if (reportOk) reportedCount++;
 		}
 		;
+		if (reportedCount == 0)
+		{
+			Commom.Log("HDReport: khong gui duoc bao cao nao (link rong, sai giao dien hoac that bai)");
+			return -1;
+		}
 		return 1;
 	}
 
@@ -20312,15 +20315,15 @@ public partial class fMain : Form
 			int num7 = 30;
 			while (Environment.TickCount - tickCount <= num7 * 1000 && !Base.smethod_5() && !chrome_0.CD930D04())
 			{
-				string text2 = chrome_0.method_15(0.0, new List<string> { "[aria-label=\"Add friend\"]:not(:has(img[src]))" });
+				string text2 = chrome_0.method_15(0.0, new List<string> { "[aria-label=\"Add friend\"]:not(:has(img[src])), [aria-label=\"Th\u00eam b\u1ea1n b\u00e8\"]:not(:has(img[src]))" });
 				string text3 = text2;
 				string text4 = text3;
-				if (!(text4 == "[aria-label=\"Add friend\"]:not(:has(img[src]))"))
+				if (!(text4 == "[aria-label=\"Add friend\"]:not(:has(img[src])), [aria-label=\"Th\u00eam b\u1ea1n b\u00e8\"]:not(:has(img[src]))"))
 				{
-					int num8 = chrome_0.method_30("[aria-label=\"Cancel request\"]:not(:has(img[src]))");
+					int num8 = chrome_0.method_30("[aria-label=\"Cancel request\"]:not(:has(img[src])), [aria-label=\"H\u1ee7y l\u1eddi m\u1eddi\"]:not(:has(img[src]))");
 					if (num8 > 0)
 					{
-						chrome_0.method_20($"[aria-label=\"Cancel request\"]:not(:has(img[src]))|{num8 - 1}", 5);
+						chrome_0.method_20($"[aria-label=\"Cancel request\"]:not(:has(img[src])), [aria-label=\"H\u1ee7y l\u1eddi m\u1eddi\"]:not(:has(img[src]))|{num8 - 1}", 5);
 					}
 				}
 				else if (chrome_0.method_118())

@@ -3008,6 +3008,8 @@ public class Chrome
 
 	public void method_53(int int_4 = 500, int int_5 = 700)
 	{
+		// Never resize the user's split-screen Chrome window.
+		return;
 		if (int_4 < F5BA98AC.X || int_5 < F5BA98AC.Y)
 		{
 			return;
@@ -3045,6 +3047,7 @@ public class Chrome
 
 	public void method_54()
 	{
+		return;
 		if (AA3B0EAA < F5BA98AC.X || FC8813AF < F5BA98AC.Y || CD930D04() || E184CD03())
 		{
 			return;
@@ -8111,7 +8114,8 @@ public class Chrome
 						return postUrl;
 					}
 				}
-				return postUrl;
+				Commom.Log("ExecuteDangBaiWWW: post dialog still open after 30s -> not reporting success");
+				return "";
 			}
 			return "";
 		}
@@ -11842,6 +11846,7 @@ public class Chrome
 							F8091028(1.0);
 						}
 						method_18("(//*[@role=\"dialog\"]//*[@role=\"button\"][.//*[@role=\"none\"]//span])[last()]");
+						tickCount = Environment.TickCount;
 						goto IL_01ea;
 					default:
 						goto IL_01ea;
@@ -11879,7 +11884,6 @@ public class Chrome
 			break;
 			IL_01ea:
 			F8091028(2.0);
-			tickCount = Environment.TickCount;
 		}
 		method_54();
 		return gClass;

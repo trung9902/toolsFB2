@@ -1076,8 +1076,7 @@ public static class ProfileInfoHub
 
         // 2. Mở popup / menu đổi ảnh đại diện
         log?.Invoke("Mở hộp thoại chọn avatar...");
-        // First maximize window for reliable layout
-        try { chrome.ChromeDriver_0.Manage().Window.Maximize(); } catch { }
+        // Window size is user-controlled (split screen): never maximize.
         Sleep(1.0);
         object clickCam = chrome.method_14(@"
             (() => {

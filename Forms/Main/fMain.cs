@@ -3140,7 +3140,7 @@ public partial class fMain : Form
 										{
 											GClass4 gClass4 = new GClass4();
 											string text30 = dataTable2.Rows[0]["TenTuongTac"].ToString();
-											string text31 = text30;
+											string text31 = (text30 == "HDBaiVietNewsfeed3") ? "HDBaiVietNewsfeed2" : text30;
 											num15 = AFAE75A0.smethod_0(text31);
 											if (num15 <= 2117563667)
 											{

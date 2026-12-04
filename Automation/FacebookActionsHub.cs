@@ -1756,7 +1756,7 @@ public static class FacebookActionsHub
     /// </summary>
     private const string PickPostJs = @"
         var skipKey = arguments[0], preferKey = arguments[1];
-        function isPostAnchor(b) { var l = (b.getAttribute('aria-label') || '').normalize('NFC'); return /^comment on .+post/i.test(l) || /^(react with|b\u00e0y t\u1ecf c\u1ea3m x\u00fac).+(post|b\u00e0i vi\u1ebft)/i.test(l) || /^actions for this post/i.test(l); }
+        function isPostAnchor(b) { var l = (b.getAttribute('aria-label') || '').normalize('NFC'); return /^comment on .+post/i.test(l) || /^b\u00ecnh lu\u1eadn v\u1ec1 b\u00e0i vi\u1ebft/i.test(l) || /^(react with|b\u00e0y t\u1ecf c\u1ea3m x\u00fac).+(post|b\u00e0i vi\u1ebft)/i.test(l) || /^actions for this post/i.test(l); }
         function isNested(el, root) { var a = el.closest('div[role=""article""]'); if (!a || a === root || !root.contains(a)) return false; var bs = a.querySelectorAll('[role=""button""][aria-label]'); for (var i = 0; i < bs.length; i++) { if (isPostAnchor(bs[i])) return false; } return true; }
         function sig(el) {
             var href = '';
@@ -1775,7 +1775,7 @@ public static class FacebookActionsHub
             }
             return href + '|' + txt;
         }
-        function isCommentAnchor(b) { return /^comment on .+post/i.test((b.getAttribute('aria-label') || '').normalize('NFC')); }
+        function isCommentAnchor(b) { var l = (b.getAttribute('aria-label') || '').normalize('NFC'); return /^comment on .+post/i.test(l) || /^b\u00ecnh lu\u1eadn v\u1ec1 b\u00e0i vi\u1ebft/i.test(l); }
         function anchorsIn(node, fn) { var out = []; var bs = node.querySelectorAll('[role=""button""][aria-label]'); for (var i = 0; i < bs.length; i++) { if (fn(bs[i])) out.push(bs[i]); } return out; }
         var fn = isCommentAnchor;
         var anchors = anchorsIn(document, fn);
@@ -1947,7 +1947,7 @@ public static class FacebookActionsHub
         try
         {
             string js = @"
-                function isPostAnchor(b) { var l = (b.getAttribute('aria-label') || '').normalize('NFC'); return /^comment on .+post/i.test(l) || /^(react with|b\u00e0y t\u1ecf c\u1ea3m x\u00fac).+(post|b\u00e0i vi\u1ebft)/i.test(l) || /^actions for this post/i.test(l); }
+                function isPostAnchor(b) { var l = (b.getAttribute('aria-label') || '').normalize('NFC'); return /^comment on .+post/i.test(l) || /^b\u00ecnh lu\u1eadn v\u1ec1 b\u00e0i vi\u1ebft/i.test(l) || /^(react with|b\u00e0y t\u1ecf c\u1ea3m x\u00fac).+(post|b\u00e0i vi\u1ebft)/i.test(l) || /^actions for this post/i.test(l); }
         function isNested(el, root) { var a = el.closest('div[role=""article""]'); if (!a || a === root || !root.contains(a)) return false; var bs = a.querySelectorAll('[role=""button""][aria-label]'); for (var i = 0; i < bs.length; i++) { if (isPostAnchor(bs[i])) return false; } return true; }
                 var root = arguments[0] || document;
                 var btns = root.querySelectorAll('[role=""button""][aria-label]');
@@ -1959,7 +1959,7 @@ public static class FacebookActionsHub
                     if (r.width <= 0 || r.height <= 0) continue;
                     if (isNested(b, root)) continue;
                     if ((b.getAttribute('aria-pressed') || '').toLowerCase() === 'true') continue;
-if (/^react with like to .+post/i.test(aria) || /^th\u00edch b\u00e0i vi\u1ebft/i.test(aria)) { return b; }
+if (/^react with like to .+post/i.test(aria) || /^th\u00edch b\u00e0i vi\u1ebft/i.test(aria) || /^b\u00e0y t\u1ecf c\u1ea3m x\u00fac th\u00edch v\u1ec1 b\u00e0i vi\u1ebft/i.test(aria)) { return b; }
                     if (aria === 'like' || aria === 'th\u00edch' || aria === 'react' || aria === 'b\u00e0y t\u1ecf c\u1ea3m x\u00fac') cands.push(b);
                 }
                 return cands.length ? cands[0] : null;";
@@ -2154,7 +2154,7 @@ if (/^react with like to .+post/i.test(aria) || /^th\u00edch b\u00e0i vi\u1ebft/
     }
 
     private const string PostSigJs = @"
-        function isPostAnchor(b) { var l = (b.getAttribute('aria-label') || '').normalize('NFC'); return /^comment on .+post/i.test(l) || /^(react with|b\u00e0y t\u1ecf c\u1ea3m x\u00fac).+(post|b\u00e0i vi\u1ebft)/i.test(l) || /^actions for this post/i.test(l); }
+        function isPostAnchor(b) { var l = (b.getAttribute('aria-label') || '').normalize('NFC'); return /^comment on .+post/i.test(l) || /^b\u00ecnh lu\u1eadn v\u1ec1 b\u00e0i vi\u1ebft/i.test(l) || /^(react with|b\u00e0y t\u1ecf c\u1ea3m x\u00fac).+(post|b\u00e0i vi\u1ebft)/i.test(l) || /^actions for this post/i.test(l); }
         function isNested(el, root) { var a = el.closest('div[role=""article""]'); if (!a || a === root || !root.contains(a)) return false; var bs = a.querySelectorAll('[role=""button""][aria-label]'); for (var i = 0; i < bs.length; i++) { if (isPostAnchor(bs[i])) return false; } return true; }
         function lushSig(el) {
             var href = '';
@@ -2204,7 +2204,7 @@ if (/^react with like to .+post/i.test(aria) || /^th\u00edch b\u00e0i vi\u1ebft/
         try
         {
             object r = ((IJavaScriptExecutor)driver).ExecuteScript(@"
-                function isPostAnchor(b) { var l = (b.getAttribute('aria-label') || '').normalize('NFC'); return /^comment on .+post/i.test(l) || /^(react with|b\u00e0y t\u1ecf c\u1ea3m x\u00fac).+(post|b\u00e0i vi\u1ebft)/i.test(l) || /^actions for this post/i.test(l); }
+                function isPostAnchor(b) { var l = (b.getAttribute('aria-label') || '').normalize('NFC'); return /^comment on .+post/i.test(l) || /^b\u00ecnh lu\u1eadn v\u1ec1 b\u00e0i vi\u1ebft/i.test(l) || /^(react with|b\u00e0y t\u1ecf c\u1ea3m x\u00fac).+(post|b\u00e0i vi\u1ebft)/i.test(l) || /^actions for this post/i.test(l); }
         function isNested(el, root) { var a = el.closest('div[role=""article""]'); if (!a || a === root || !root.contains(a)) return false; var bs = a.querySelectorAll('[role=""button""][aria-label]'); for (var i = 0; i < bs.length; i++) { if (isPostAnchor(bs[i])) return false; } return true; }
                 var root = arguments[0]; var bs = root.querySelectorAll('[role=""button""][aria-label]');
                 for (var i = 0; i < bs.length; i++) {
@@ -2311,7 +2311,7 @@ if (/^react with like to .+post/i.test(aria) || /^th\u00edch b\u00e0i vi\u1ebft/
                     var b = bs[i]; var rc = b.getBoundingClientRect(); if (rc.width <= 0 || rc.height <= 0) continue;
                     var l = (b.getAttribute('aria-label') || '').normalize('NFC');
                     var t = ((b.innerText || '') + '').trim().toLowerCase();
-                    if (/^comment on .+post/i.test(l) || /^leave a comment/i.test(l) || /^write a comment/i.test(l) || /^vi\u1ebft b\u00ecnh lu\u1eadn/i.test(l)) { pri = pri || b; }
+                    if (/^comment on .+post/i.test(l) || /^b\u00ecnh lu\u1eadn v\u1ec1 b\u00e0i vi\u1ebft/i.test(l) || /^leave a comment/i.test(l) || /^write a comment/i.test(l) || /^vi\u1ebft b\u00ecnh lu\u1eadn/i.test(l)) { pri = pri || b; }
                     else if (t === 'comment' || t === 'b\u00ecnh lu\u1eadn') { alt = alt || b; }
                 }
                 var target = pri || alt; if (!target) return '';

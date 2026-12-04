@@ -1779,6 +1779,12 @@ public static class FacebookActionsHub
         var fn = isCommentAnchor;
         var anchors = anchorsIn(document, fn);
         if (!anchors.length) { fn = function(b) { var l = (b.getAttribute('aria-label') || '').normalize('NFC'); return /^actions for this post/i.test(l) || /^react with .+post/i.test(l); }; anchors = anchorsIn(document, fn); }
+        if (!anchors.length) {
+            // Narrow window / other language: labels may be plain Like/Comment (or Vietnamese) without the on-X-post suffix
+            fn = function(b) { var l = (b.getAttribute('aria-label') || '').normalize('NFC').toLowerCase().trim(); var t = ((b.innerText || '') + '').normalize('NFC').toLowerCase().trim(); return l === 'comment' || l === 'b\u00ecnh lu\u1eadn' || l === 'leave a comment' || l === 'write a comment' || t === 'comment' || t === 'b\u00ecnh lu\u1eadn' || /^(b\u00ecnh lu\u1eadn|comment) (v\u1ec1|on) /.test(l); };
+            anchors = anchorsIn(document, fn);
+            if (!anchors.length) { fn = function(b) { var l = (b.getAttribute('aria-label') || '').normalize('NFC').toLowerCase().trim(); var t = ((b.innerText || '') + '').normalize('NFC').toLowerCase().trim(); return l === 'like' || l === 'th\u00edch' || t === 'like' || t === 'th\u00edch'; }; anchors = anchorsIn(document, fn); }
+        }
         var posts = [];
         for (var q = 0; q < anchors.length; q++) {
             var node = anchors[q];
@@ -1802,6 +1808,11 @@ public static class FacebookActionsHub
             if (pf.length) fresh = pf;
         }
         window.__lushDbg = posts.length + '/' + fresh.length;
+        if (!posts.length) {
+            var lab = {}; var all = document.querySelectorAll('[role=""button""][aria-label]');
+            for (var z = 0; z < all.length && Object.keys(lab).length < 25; z++) lab[all[z].getAttribute('aria-label')] = 1;
+            window.__lushDbg += ' w=' + window.innerWidth + ' url=' + location.pathname + ' articles=' + document.querySelectorAll('[role=""article""]').length + ' labels=[' + Object.keys(lab).join(' | ') + '] body=' + (document.body.innerText || '').replace(/\s+/g, ' ').slice(0, 120);
+        }
         if (!fresh.length) return null;
         fresh[0].scrollIntoView({ behavior: 'instant', block: 'start' });
         return fresh[0];";

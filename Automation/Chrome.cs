@@ -11846,7 +11846,6 @@ public class Chrome
 							F8091028(1.0);
 						}
 						method_18("(//*[@role=\"dialog\"]//*[@role=\"button\"][.//*[@role=\"none\"]//span])[last()]");
-						tickCount = Environment.TickCount;
 						goto IL_01ea;
 					default:
 						goto IL_01ea;

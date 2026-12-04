@@ -616,6 +616,7 @@ public static class FacebookActionsHub
             SaveCommentScreenshot(driver, verified ? "ok" : "unverified");
             if (!verified)
             {
+                try { MarkPost(driver, post, "data-lush-commented"); } catch { }
                 return ResultJson(false, "Comment was submitted but could not be found on the page (not posted?)");
             }
 
@@ -1852,7 +1853,7 @@ public static class FacebookActionsHub
                         try
                         {
                             object ok = ((IJavaScriptExecutor)driver).ExecuteScript(
-                                "var t=(arguments[0].innerText||'').trim(); if (t.length<=25) return false; var bs=arguments[0].querySelectorAll('[role=\"button\"][aria-label]'); for (var k=0;k<bs.length;k++){var a=(bs[k].getAttribute('aria-label')||'').normalize('NFC').toLowerCase().trim(); if (a==='like'||a==='thích'||a.indexOf('remove ')===0||a.indexOf('bỏ ')===0) return true;} return false;", e);
+                                "var t=(arguments[0].innerText||'').trim(); if (t.length<=25) return false; var bs=arguments[0].querySelectorAll('[role=\"button\"][aria-label]'); for (var k=0;k<bs.length;k++){var a=(bs[k].getAttribute('aria-label')||'').normalize('NFC').toLowerCase().trim(); if (a==='like'||a==='thích'||a.indexOf('remove ')===0||a.indexOf('bỏ ')===0||a.indexOf('gỡ ')===0) return true;} return false;", e);
                             return ok is bool b && b;
                         }
                         catch { return false; }
@@ -2210,7 +2211,7 @@ if (/^react with like to .+post/i.test(aria) || /^th\u00edch b\u00e0i vi\u1ebft/
                 for (var i = 0; i < bs.length; i++) {
                     if (isNested(bs[i], root)) continue;
                     var a = (bs[i].getAttribute('aria-label') || '').normalize('NFC').toLowerCase().trim();
-                    if (a.indexOf('remove ') === 0 || a.indexOf('bỏ ') === 0 || a.indexOf('change ') === 0 || a.indexOf('thay đổi') === 0) return true;
+                    if (a.indexOf('remove ') === 0 || a.indexOf('bỏ ') === 0 || a.indexOf('gỡ ') === 0 || a.indexOf('change ') === 0 || a.indexOf('thay đổi') === 0) return true;
                 }
                 return false;", post);
             return r is bool b && b;

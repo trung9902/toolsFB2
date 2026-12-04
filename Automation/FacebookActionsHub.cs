@@ -2210,6 +2210,25 @@ if (/^react with like to .+post/i.test(aria) || /^th\u00edch b\u00e0i vi\u1ebft/
     {
         try
         {
+            return FastCommentBoxCore(driver, post);
+        }
+        catch (StaleElementReferenceException)
+        {
+            // Facebook re-rendered the post (e.g. the Comment click opened a popup): the old element handle is dead,
+            // so search the open dialogs / viewport instead of the stale post.
+            try { return FastCommentBoxCore(driver, null); }
+            catch (Exception ex2) { Commom.Log("FastCommentBox(retry without post) error: " + ex2.Message); return null; }
+        }
+        catch (Exception ex)
+        {
+            Commom.Log("FastCommentBox error: " + ex.Message);
+            return null;
+        }
+    }
+
+    private static IWebElement FastCommentBoxCore(IWebDriver driver, IWebElement post)
+    {
+        {
             return ((IJavaScriptExecutor)driver).ExecuteScript(@"
                 function ok(t) {
                     var a = (t.getAttribute('aria-label') || '').toLowerCase();
@@ -2231,12 +2250,19 @@ if (/^react with like to .+post/i.test(aria) || /^th\u00edch b\u00e0i vi\u1ebft/
                 if (r) return r;
                 var dialogs = document.querySelectorAll('[role=""dialog""]');
                 for (var d = dialogs.length - 1; d >= 0; d--) { var x = pick(dialogs[d]); if (x) return x; }
+                if (!post) {
+                    var all = document.querySelectorAll('[role=""textbox""][contenteditable=""true""]');
+                    var best = null, bestD = 1e9, mid = window.innerHeight / 2;
+                    for (var k = 0; k < all.length; k++) {
+                        var t = all[k]; if (!ok(t)) continue;
+                        var l2 = (t.getAttribute('aria-label') || '').toLowerCase();
+                        if (l2.indexOf('comment') === -1 && l2.indexOf('bình luận') === -1) continue;
+                        var rr = t.getBoundingClientRect(); var dist = Math.abs((rr.top + rr.bottom) / 2 - mid);
+                        if (dist < bestD) { bestD = dist; best = t; }
+                    }
+                    if (best) return best;
+                }
                 return null;", post) as IWebElement;
-        }
-        catch (Exception ex)
-        {
-            Commom.Log("FastCommentBox error: " + ex.Message);
-            return null;
         }
     }
 

@@ -1,0 +1,2632 @@
+{
+ "scenarios": [
+  {
+   "name": "[TEST AN TOAN] Bài viết Bạn bè (HDBaiVietBanBe)",
+   "config": {
+    "cbbCountAction": "0",
+    "nudCountActionFrom": "0",
+    "nudCountActionTo": "0",
+    "ckbRandomAction": "false"
+   },
+   "actions": [
+    {
+     "action": "HDBaiVietBanBe",
+     "name": "Bài viết Bạn bè",
+     "config": {
+      "nudTimeFrom": "3",
+      "nudTimeTo": "5",
+      "ckbInteract": "true",
+      "nudPercentLike": "100",
+      "typeReaction": "Love",
+      "ckbSendAnh": "false",
+      "nudPercentCommentImage": "100",
+      "txtAnh": "",
+      "ckbShareWall": "false",
+      "nudPercentShareWall": "100",
+      "ckbComment": "true",
+      "nudPercentCommentText": "100",
+      "txtComment": "hay qua",
+      "typeNganCach": "0",
+      "ckbAutoDeleteComment": "false",
+      "ckbTaoNoiDungAI": "false",
+      "cbbPrompt": "",
+      "nudSoLuongBanBeFrom": "1",
+      "nudSoLuongBanBeTo": "2",
+      "cbbOptionsPost": "0",
+      "nudSoLuongBaiVietFrom": "1",
+      "nudSoLuongBaiVietTo": "2",
+      "nudThoiGianFrom": "3",
+      "nudThoiGianTo": "5",
+      "nudDelayFrom": "2",
+      "nudDelayTo": "4"
+     }
+    }
+   ]
+  },
+  {
+   "name": "[TEST AN TOAN] Bài viết Fanpage (HDBaiVietFanpage) *CAN DIEN: txtUid",
+   "config": {
+    "cbbCountAction": "0",
+    "nudCountActionFrom": "0",
+    "nudCountActionTo": "0",
+    "ckbRandomAction": "false"
+   },
+   "actions": [
+    {
+     "action": "HDBaiVietFanpage",
+     "name": "Bài viết Fanpage",
+     "config": {
+      "nudTimeFrom": "3",
+      "nudTimeTo": "5",
+      "ckbInteract": "true",
+      "nudPercentLike": "100",
+      "typeReaction": "Like",
+      "ckbSendAnh": "false",
+      "nudPercentCommentImage": "100",
+      "txtAnh": "",
+      "ckbShareWall": "false",
+      "nudPercentShareWall": "100",
+      "ckbComment": "true",
+      "nudPercentCommentText": "100",
+      "txtComment": "hay qua",
+      "typeNganCach": "0",
+      "ckbAutoDeleteComment": "false",
+      "ckbTaoNoiDungAI": "false",
+      "cbbPrompt": "",
+      "nudSoLuongPageFrom": "1",
+      "nudSoLuongPageTo": "1",
+      "cbbOptionsPost": "0",
+      "nudSoLuongBaiVietFrom": "1",
+      "nudSoLuongBaiVietTo": "2",
+      "nudThoiGianFrom": "3",
+      "nudThoiGianTo": "5",
+      "nudDelayFrom": "2",
+      "nudDelayTo": "4",
+      "txtUid": "20531316728",
+      "ckbLikePage": "false"
+     }
+    }
+   ]
+  },
+  {
+   "name": "[TEST AN TOAN] Bài viết Newsfeed (HDBaiVietNewsfeed)",
+   "config": {
+    "cbbCountAction": "0",
+    "nudCountActionFrom": "0",
+    "nudCountActionTo": "0",
+    "ckbRandomAction": "false"
+   },
+   "actions": [
+    {
+     "action": "HDBaiVietNewsfeed",
+     "name": "Bài viết Newsfeed",
+     "config": {
+      "cbbOptionsPost": "0",
+      "nudSoLuongFrom": "1",
+      "nudSoLuongTo": "2",
+      "nudThoiGianFrom": "30",
+      "nudThoiGianTo": "30",
+      "nudTimeFrom": "3",
+      "nudTimeTo": "5",
+      "ckbInteract": "true",
+      "nudPercentLike": "100",
+      "typeReaction": "Love",
+      "ckbSendAnh": "false",
+      "nudPercentCommentImage": "100",
+      "txtAnh": "",
+      "ckbShareWall": "false",
+      "nudPercentShareWall": "100",
+      "ckbComment": "true",
+      "nudPercentCommentText": "100",
+      "txtComment": "hay qua",
+      "typeNganCach": "0",
+      "ckbAutoDeleteComment": "false",
+      "ckbTaoNoiDungAI": "false",
+      "cbbPrompt": ""
+     }
+    }
+   ]
+  },
+  {
+   "name": "[TEST AN TOAN] Tương tác bài viết Newsfeed (HDBaiVietNewsfeed2)",
+   "config": {
+    "cbbCountAction": "0",
+    "nudCountActionFrom": "0",
+    "nudCountActionTo": "0",
+    "ckbRandomAction": "false"
+   },
+   "actions": [
+    {
+     "action": "HDBaiVietNewsfeed2",
+     "name": "Tương tác bài viết Newsfeed",
+     "config": {
+      "nudTimeFrom": "3",
+      "nudTimeTo": "5",
+      "ckbInteract": "true",
+      "nudPercentLike": "100",
+      "typeReaction": "Like",
+      "ckbSendAnh": "false",
+      "nudPercentCommentImage": "100",
+      "txtAnh": "",
+      "ckbShareWall": "false",
+      "nudPercentShareWall": "100",
+      "ckbComment": "true",
+      "nudPercentCommentText": "100",
+      "txtComment": "hay qua",
+      "typeNganCach": "0",
+      "ckbAutoDeleteComment": "false",
+      "ckbTaoNoiDungAI": "false",
+      "cbbPrompt": "",
+      "cbbOptionsPost": "0",
+      "nudSoLuongFrom": "1",
+      "nudSoLuongTo": "2",
+      "nudThoiGianFrom": "30",
+      "nudThoiGianTo": "30",
+      "nudDelayFrom": "2",
+      "nudDelayTo": "4",
+      "ckbFeedGroup": "false",
+      "txtIdNhom": "",
+      "nudFeedGroupLuotToiDa": "50",
+      "ckbClickXemThem": "true",
+      "nudDelayXemThemFrom": "2",
+      "nudDelayXemThemTo": "3",
+      "ckbClickXemAnh": "false",
+      "nudDelayXemAnhFrom": "2",
+      "nudDelayXemAnhTo": "3"
+     }
+    }
+   ]
+  },
+  {
+   "name": "[TEST AN TOAN] Bài viết Newsfeed (v3) (HDBaiVietNewsfeed3)",
+   "config": {
+    "cbbCountAction": "0",
+    "nudCountActionFrom": "0",
+    "nudCountActionTo": "0",
+    "ckbRandomAction": "false"
+   },
+   "actions": [
+    {
+     "action": "HDBaiVietNewsfeed3",
+     "name": "Bài viết Newsfeed (v3)",
+     "config": {
+      "nudTimeFrom": "3",
+      "nudTimeTo": "5",
+      "ckbInteract": "true",
+      "nudPercentLike": "100",
+      "typeReaction": "Love",
+      "ckbSendAnh": "false",
+      "nudPercentCommentImage": "100",
+      "txtAnh": "",
+      "ckbShareWall": "false",
+      "nudPercentShareWall": "100",
+      "ckbComment": "true",
+      "nudPercentCommentText": "100",
+      "txtComment": "hay qua",
+      "typeNganCach": "0",
+      "ckbAutoDeleteComment": "false",
+      "ckbTaoNoiDungAI": "false",
+      "cbbPrompt": "",
+      "cbbOptionsPost": "0",
+      "nudSoLuongFrom": "1",
+      "nudSoLuongTo": "2",
+      "nudThoiGianFrom": "30",
+      "nudThoiGianTo": "30",
+      "nudDelayFrom": "2",
+      "nudDelayTo": "4",
+      "ckbDieuKien": "false",
+      "txtTuKhoa": "",
+      "nudLuotToiDa": "50",
+      "ckbFeedAds": "false",
+      "nudFeedAdsLuotToiDa": "50",
+      "ckbFeedGroup": "false",
+      "txtIdNhom": "",
+      "nudFeedGroupLuotToiDa": "50",
+      "ckbClickXemThem": "false",
+      "nudDelayXemThemFrom": "3",
+      "nudDelayXemThemTo": "3",
+      "ckbClickXemAnh": "false",
+      "nudDelayXemAnhFrom": "3",
+      "nudDelayXemAnhTo": "3"
+     }
+    }
+   ]
+  },
+  {
+   "name": "[TEST AN TOAN] Bài viết Nhóm (HDBaiVietNhom)",
+   "config": {
+    "cbbCountAction": "0",
+    "nudCountActionFrom": "0",
+    "nudCountActionTo": "0",
+    "ckbRandomAction": "false"
+   },
+   "actions": [
+    {
+     "action": "HDBaiVietNhom",
+     "name": "Bài viết Nhóm",
+     "config": {
+      "nudTimeFrom": "3",
+      "nudTimeTo": "5",
+      "ckbInteract": "true",
+      "nudPercentLike": "100",
+      "typeReaction": "Love",
+      "ckbSendAnh": "false",
+      "nudPercentCommentImage": "100",
+      "txtAnh": "",
+      "ckbShareWall": "false",
+      "nudPercentShareWall": "100",
+      "ckbComment": "true",
+      "nudPercentCommentText": "100",
+      "txtComment": "hay qua",
+      "typeNganCach": "0",
+      "ckbAutoDeleteComment": "false",
+      "ckbTaoNoiDungAI": "false",
+      "cbbPrompt": "",
+      "nudSoLuongNhomFrom": "1",
+      "nudSoLuongNhomTo": "2",
+      "cbbOptionsPost": "0",
+      "nudSoLuongBaiVietFrom": "1",
+      "nudSoLuongBaiVietTo": "2",
+      "nudThoiGianFrom": "3",
+      "nudThoiGianTo": "5",
+      "nudDelayFrom": "2",
+      "nudDelayTo": "4"
+     }
+    }
+   ]
+  },
+  {
+   "name": "[TEST AN TOAN] Bài viết trên tường (HDBaiVietTrenTuong)",
+   "config": {
+    "cbbCountAction": "0",
+    "nudCountActionFrom": "0",
+    "nudCountActionTo": "0",
+    "ckbRandomAction": "false"
+   },
+   "actions": [
+    {
+     "action": "HDBaiVietTrenTuong",
+     "name": "Bài viết trên tường",
+     "config": {
+      "nudTimeFrom": "3",
+      "nudTimeTo": "5",
+      "ckbInteract": "true",
+      "nudPercentLike": "100",
+      "typeReaction": "Like",
+      "ckbSendAnh": "false",
+      "nudPercentCommentImage": "100",
+      "txtAnh": "",
+      "ckbShareWall": "false",
+      "nudPercentShareWall": "100",
+      "ckbComment": "true",
+      "nudPercentCommentText": "100",
+      "txtComment": "hay qua",
+      "typeNganCach": "0",
+      "ckbAutoDeleteComment": "false",
+      "ckbTaoNoiDungAI": "false",
+      "cbbPrompt": "",
+      "cbbOptionsPost": "0",
+      "nudSoLuongFrom": "1",
+      "nudSoLuongTo": "2",
+      "nudThoiGianFrom": "3",
+      "nudThoiGianTo": "5",
+      "nudDelayFrom": "2",
+      "nudDelayTo": "4"
+     }
+    }
+   ]
+  },
+  {
+   "name": "[TEST AN TOAN] Tương tác bài viết chỉ định (HDBuffLikeComment) *CAN DIEN: txtIdPost",
+   "config": {
+    "cbbCountAction": "0",
+    "nudCountActionFrom": "0",
+    "nudCountActionTo": "0",
+    "ckbRandomAction": "false"
+   },
+   "actions": [
+    {
+     "action": "HDBuffLikeComment",
+     "name": "Tương tác bài viết chỉ định",
+     "config": {
+      "nudSoLuongUidFrom": "1",
+      "nudSoLuongUidTo": "1",
+      "nudDelayFrom": "2",
+      "nudDelayTo": "4",
+      "txtIdPost": "THAY_ID_BAI_VIET_O_DAY",
+      "ckbTuDongXoa": "false",
+      "ckbUuTienMbasic": "false",
+      "nudTimeFrom": "3",
+      "nudTimeTo": "5",
+      "ckbInteract": "true",
+      "typeReaction": "Love",
+      "ckbComment": "true",
+      "ckbTaoNoiDungAI": "false",
+      "txtComment": "hay qua",
+      "typeNganCach": "0",
+      "ckbAutoDeleteComment": "false",
+      "ckbRunAPI": "false",
+      "ckbTag": "false",
+      "nudSoLuongTagFrom": "1",
+      "nudSoLuongTagTo": "1",
+      "ckbChiTagTenViet": "false",
+      "ckbSendAnh": "false",
+      "txtAnh": "",
+      "typeComment": "0",
+      "ckbShareWall": "false",
+      "txtContentShare": "",
+      "cbbTuyChonNoiDungShare": "0",
+      "ckbAutoDeleteContentShare": "false",
+      "ckbShareMess": "false",
+      "nudSoLuongMessFrom": "1",
+      "nudSoLuongMessTo": "1",
+      "nudDelayMessFrom": "2",
+      "nudDelayMessTo": "4",
+      "txtContentShareMess": "",
+      "cbbTuyChonNoiDungShareMess": "0",
+      "ckbAutoDeleteContentShareMess": "false",
+      "ckbDeleteComment": "false",
+      "nudDelayDeleteFrom": "2",
+      "nudDelayDeleteTo": "4",
+      "ckbEditComment": "false",
+      "nudDelayEditFrom": "2",
+      "nudDelayEditTo": "4",
+      "txtCommentEdit": "",
+      "cbbTuyChonNoiDungEdit": "0"
+     }
+    }
+   ]
+  },
+  {
+   "name": "[TEST AN TOAN] Đọc thông báo (HDDocThongBao)",
+   "config": {
+    "cbbCountAction": "0",
+    "nudCountActionFrom": "0",
+    "nudCountActionTo": "0",
+    "ckbRandomAction": "false"
+   },
+   "actions": [
+    {
+     "action": "HDDocThongBao",
+     "name": "Đọc thông báo",
+     "config": {
+      "nudSoLuongFrom": "1",
+      "nudSoLuongTo": "2",
+      "typeDocThongBao": "0",
+      "nudDelayFrom": "2",
+      "nudDelayTo": "4"
+     }
+    }
+   ]
+  },
+  {
+   "name": "[TEST AN TOAN] Nghỉ giải lao (HDNghiGiaiLao)",
+   "config": {
+    "cbbCountAction": "0",
+    "nudCountActionFrom": "0",
+    "nudCountActionTo": "0",
+    "ckbRandomAction": "false"
+   },
+   "actions": [
+    {
+     "action": "HDNghiGiaiLao",
+     "name": "Nghỉ giải lao",
+     "config": {
+      "nudDelayFrom": "3",
+      "nudDelayTo": "5"
+     }
+    }
+   ]
+  },
+  {
+   "name": "[TEST AN TOAN] Phản hồi bình luận (HDPhanHoiBinhLuan) *CAN DIEN: txtIdPost",
+   "config": {
+    "cbbCountAction": "0",
+    "nudCountActionFrom": "0",
+    "nudCountActionTo": "0",
+    "ckbRandomAction": "false"
+   },
+   "actions": [
+    {
+     "action": "HDPhanHoiBinhLuan",
+     "name": "Phản hồi bình luận",
+     "config": {
+      "nudTimeFrom": "3",
+      "nudTimeTo": "5",
+      "nudDelayFrom": "2",
+      "nudDelayTo": "4",
+      "nudSoLuongUidFrom": "1",
+      "nudSoLuongUidTo": "2",
+      "ckbInteract": "true",
+      "typeReaction": "Like",
+      "ckbComment": "true",
+      "txtComment": "hay qua",
+      "txtIdPost": "THAY_LINK_BAI_VIET_O_DAY",
+      "ckbTuDongXoaUid": "false",
+      "ckbUuTienMbasic": "false",
+      "ckbSendAnh": "false",
+      "txtAnh": "",
+      "typeNganCach": "0",
+      "typeComment": "0",
+      "ckbAutoDeleteComment": "false"
+     }
+    }
+   ]
+  },
+  {
+   "name": "[TEST AN TOAN] Script GemLogin (HDScriptGemLogin) *CAN DIEN: cbbScripts",
+   "config": {
+    "cbbCountAction": "0",
+    "nudCountActionFrom": "0",
+    "nudCountActionTo": "0",
+    "ckbRandomAction": "false"
+   },
+   "actions": [
+    {
+     "action": "HDScriptGemLogin",
+     "name": "Script GemLogin",
+     "config": {
+      "nudWidthChrome": "500",
+      "nudHeighChrome": "700",
+      "nudScriptTimeout": "600",
+      "cbbScripts": "THAY_ID_SCRIPT_GEMLOGIN"
+     }
+    }
+   ]
+  },
+  {
+   "name": "[TEST AN TOAN] Tìm kiếm Google (HDTimKiemGoogle) *CAN DIEN: txtTuKhoa",
+   "config": {
+    "cbbCountAction": "0",
+    "nudCountActionFrom": "0",
+    "nudCountActionTo": "0",
+    "ckbRandomAction": "false"
+   },
+   "actions": [
+    {
+     "action": "HDTimKiemGoogle",
+     "name": "Tìm kiếm Google",
+     "config": {
+      "nudCountTuKhoaFrom": "1",
+      "nudCountTuKhoaTo": "1",
+      "nudCountPageFrom": "1",
+      "nudCountPageTo": "1",
+      "nudCountLinkClickFrom": "1",
+      "nudCountLinkClickTo": "1",
+      "nudCountTimeScrollFrom": "3",
+      "nudCountTimeScrollTo": "5",
+      "txtTuKhoa": "THAY_TU_KHOA_O_DAY"
+     }
+    }
+   ]
+  },
+  {
+   "name": "[TEST AN TOAN] Truy cập Website (HDTruyCapWebsite)",
+   "config": {
+    "cbbCountAction": "0",
+    "nudCountActionFrom": "0",
+    "nudCountActionTo": "0",
+    "ckbRandomAction": "false"
+   },
+   "actions": [
+    {
+     "action": "HDTruyCapWebsite",
+     "name": "Truy cập Website",
+     "config": {
+      "nudCountLinkFrom": "1",
+      "nudCountLinkTo": "1",
+      "nudCountLinkClickFrom": "1",
+      "nudCountLinkClickTo": "2",
+      "nudCountTimeScrollFrom": "3",
+      "nudCountTimeScrollTo": "5",
+      "txtLinkWeb": "https://example.com",
+      "ckbLuot": "true"
+     }
+    }
+   ]
+  },
+  {
+   "name": "[TEST AN TOAN] Tương tác bài viết từ khóa (HDTuongTacBaiVietTuKhoa) *CAN DIEN: txtTuKhoa",
+   "config": {
+    "cbbCountAction": "0",
+    "nudCountActionFrom": "0",
+    "nudCountActionTo": "0",
+    "ckbRandomAction": "false"
+   },
+   "actions": [
+    {
+     "action": "HDTuongTacBaiVietTuKhoa",
+     "name": "Tương tác bài viết từ khóa",
+     "config": {
+      "nudTimeFrom": "3",
+      "nudTimeTo": "5",
+      "ckbInteract": "true",
+      "nudPercentLike": "100",
+      "typeReaction": "Love",
+      "ckbSendAnh": "false",
+      "nudPercentCommentImage": "100",
+      "txtAnh": "",
+      "ckbShareWall": "false",
+      "nudPercentShareWall": "100",
+      "ckbComment": "true",
+      "nudPercentCommentText": "100",
+      "txtComment": "hay qua",
+      "typeNganCach": "0",
+      "ckbAutoDeleteComment": "false",
+      "ckbTaoNoiDungAI": "false",
+      "cbbPrompt": "",
+      "cbbOptionsPost": "0",
+      "nudSoLuongFrom": "1",
+      "nudSoLuongTo": "2",
+      "nudThoiGianFrom": "30",
+      "nudThoiGianTo": "30",
+      "nudDelayFrom": "2",
+      "nudDelayTo": "4",
+      "txtTuKhoa": "SEO, website",
+      "ckbPostAds": "false"
+     }
+    }
+   ]
+  },
+  {
+   "name": "[TEST AN TOAN] Tương tác Livestream (HDTuongTacLivestream) *CAN DIEN: txtLinkVideo",
+   "config": {
+    "cbbCountAction": "0",
+    "nudCountActionFrom": "0",
+    "nudCountActionTo": "0",
+    "ckbRandomAction": "false"
+   },
+   "actions": [
+    {
+     "action": "HDTuongTacLivestream",
+     "name": "Tương tác Livestream",
+     "config": {
+      "txtLinkVideo": "THAY_LINK_LIVESTREAM_O_DAY",
+      "nudTimeFrom": "3",
+      "nudTimeTo": "5",
+      "ckbInteract": "true",
+      "typeReaction": "0",
+      "ckbComment": "true",
+      "txtComment": "hay qua",
+      "ckbTuDongXoaNoiDung": "false",
+      "ckbLapLaiTuongTac": "false",
+      "nudLapLaiTuongTacDelayFrom": "2",
+      "nudLapLaiTuongTacDelayTo": "4",
+      "ckbLapLaiTuongTacInteract": "false",
+      "ckbLapLaiTuongTacComment": "false"
+     }
+    }
+   ]
+  },
+  {
+   "name": "[TEST AN TOAN] Bài viết Nhóm (www) (HDTuongTacNhomv2)",
+   "config": {
+    "cbbCountAction": "0",
+    "nudCountActionFrom": "0",
+    "nudCountActionTo": "0",
+    "ckbRandomAction": "false"
+   },
+   "actions": [
+    {
+     "action": "HDTuongTacNhomv2",
+     "name": "Bài viết Nhóm (www)",
+     "config": {
+      "nudTimeFrom": "3",
+      "nudTimeTo": "5",
+      "ckbInteract": "true",
+      "nudPercentLike": "100",
+      "typeReaction": "Like",
+      "ckbSendAnh": "false",
+      "nudPercentCommentImage": "100",
+      "txtAnh": "",
+      "ckbShareWall": "false",
+      "nudPercentShareWall": "100",
+      "ckbComment": "true",
+      "nudPercentCommentText": "100",
+      "txtComment": "hay qua",
+      "typeNganCach": "0",
+      "ckbAutoDeleteComment": "false",
+      "ckbTaoNoiDungAI": "false",
+      "cbbPrompt": "",
+      "cbbOptionsPost": "0",
+      "nudSoLuongFrom": "1",
+      "nudSoLuongTo": "2",
+      "nudThoiGianFrom": "3",
+      "nudThoiGianTo": "5",
+      "nudDelayFrom": "2",
+      "nudDelayTo": "4"
+     }
+    }
+   ]
+  },
+  {
+   "name": "[TEST AN TOAN] Tương tác reel chỉ định (HDTuongTacReelChiDinh) *CAN DIEN: txtIdPost",
+   "config": {
+    "cbbCountAction": "0",
+    "nudCountActionFrom": "0",
+    "nudCountActionTo": "0",
+    "ckbRandomAction": "false"
+   },
+   "actions": [
+    {
+     "action": "HDTuongTacReelChiDinh",
+     "name": "Tương tác reel chỉ định",
+     "config": {
+      "nudSoLuongUidFrom": "1",
+      "nudSoLuongUidTo": "2",
+      "nudDelayFrom": "2",
+      "nudDelayTo": "4",
+      "txtIdPost": "THAY_ID_REEL_O_DAY",
+      "ckbTuDongXoa": "false",
+      "nudTimeFrom": "3",
+      "nudTimeTo": "5",
+      "ckbInteract": "true",
+      "typeReaction": "Love",
+      "ckbComment": "true",
+      "ckbTaoNoiDungAI": "false",
+      "txtComment": "hay qua",
+      "typeNganCach": "0",
+      "ckbAutoDeleteComment": "false",
+      "ckbSendAnh": "false",
+      "txtAnh": "",
+      "ckbShareWall": "false",
+      "txtContentShare": "",
+      "cbbTuyChonNoiDungShare": "0",
+      "ckbAutoDeleteContentShare": "false"
+     }
+    }
+   ]
+  },
+  {
+   "name": "[TEST AN TOAN] Tương tác reel ngẫu nhiên (HDTuongTacReelNgauNhien)",
+   "config": {
+    "cbbCountAction": "0",
+    "nudCountActionFrom": "0",
+    "nudCountActionTo": "0",
+    "ckbRandomAction": "false"
+   },
+   "actions": [
+    {
+     "action": "HDTuongTacReelNgauNhien",
+     "name": "Tương tác reel ngẫu nhiên",
+     "config": {
+      "nudTimeFrom": "3",
+      "nudTimeTo": "5",
+      "ckbInteract": "true",
+      "nudPercentLike": "100",
+      "typeReaction": "Like",
+      "ckbSendAnh": "false",
+      "nudPercentCommentImage": "100",
+      "txtAnh": "",
+      "ckbShareWall": "false",
+      "nudPercentShareWall": "100",
+      "ckbComment": "true",
+      "nudPercentCommentText": "100",
+      "txtComment": "hay qua",
+      "typeNganCach": "0",
+      "ckbAutoDeleteComment": "false",
+      "ckbTaoNoiDungAI": "false",
+      "cbbPrompt": "",
+      "cbbOptionsPost": "0",
+      "nudSoLuongFrom": "1",
+      "nudSoLuongTo": "2",
+      "nudThoiGianFrom": "30",
+      "nudThoiGianTo": "30"
+     }
+    }
+   ]
+  },
+  {
+   "name": "[TEST AN TOAN] Xem Story (HDXemStory)",
+   "config": {
+    "cbbCountAction": "0",
+    "nudCountActionFrom": "0",
+    "nudCountActionTo": "0",
+    "ckbRandomAction": "false"
+   },
+   "actions": [
+    {
+     "action": "HDXemStory",
+     "name": "Xem Story",
+     "config": {
+      "nudSoLuongFrom": "1",
+      "nudSoLuongTo": "2",
+      "nudDelayFrom": "2",
+      "nudDelayTo": "4",
+      "ckbInteract": "true",
+      "typeReaction": "Love",
+      "ckbComment": "true",
+      "txtComment": "hay qua"
+     }
+    }
+   ]
+  },
+  {
+   "name": "[TEST AN TOAN] Xem Watch (HDXemWatch)",
+   "config": {
+    "cbbCountAction": "0",
+    "nudCountActionFrom": "0",
+    "nudCountActionTo": "0",
+    "ckbRandomAction": "false"
+   },
+   "actions": [
+    {
+     "action": "HDXemWatch",
+     "name": "Xem Watch",
+     "config": {
+      "cbbOptionsPost": "0",
+      "nudSoLuongFrom": "1",
+      "nudSoLuongTo": "2",
+      "nudThoiGianFrom": "3",
+      "nudThoiGianTo": "5",
+      "nudDelayFrom": "2",
+      "nudDelayTo": "4",
+      "ckbDieuKien": "false",
+      "txtTuKhoa": "",
+      "nudLuotToiDa": "50",
+      "nudTimeFrom": "3",
+      "nudTimeTo": "5",
+      "ckbInteract": "true",
+      "nudPercentLike": "100",
+      "typeReaction": "Love",
+      "ckbSendAnh": "false",
+      "nudPercentCommentImage": "100",
+      "txtAnh": "",
+      "ckbShareWall": "false",
+      "nudPercentShareWall": "100",
+      "ckbComment": "true",
+      "nudPercentCommentText": "100",
+      "txtComment": "hay qua",
+      "typeNganCach": "0",
+      "ckbAutoDeleteComment": "false",
+      "ckbTaoNoiDungAI": "false",
+      "cbbPrompt": ""
+     }
+    }
+   ]
+  },
+  {
+   "name": "[TEST VUA] Buff follow cá nhân (HDBuffFollowCaNhan) *CAN DIEN: txtUid",
+   "config": {
+    "cbbCountAction": "0",
+    "nudCountActionFrom": "0",
+    "nudCountActionTo": "0",
+    "ckbRandomAction": "false"
+   },
+   "actions": [
+    {
+     "action": "HDBuffFollowCaNhan",
+     "name": "Buff follow cá nhân",
+     "config": {
+      "nudDelayFrom": "2",
+      "nudDelayTo": "4",
+      "txtUid": "THAY_UID_O_DAY"
+     }
+    }
+   ]
+  },
+  {
+   "name": "[TEST VUA] Like page (HDBuffFollowLikePage) *CAN DIEN: txtUid",
+   "config": {
+    "cbbCountAction": "0",
+    "nudCountActionFrom": "0",
+    "nudCountActionTo": "0",
+    "ckbRandomAction": "false"
+   },
+   "actions": [
+    {
+     "action": "HDBuffFollowLikePage",
+     "name": "Like page",
+     "config": {
+      "nudDelayFrom": "2",
+      "nudDelayTo": "4",
+      "txtUid": "THAY_PAGE_ID_O_DAY"
+     }
+    }
+   ]
+  },
+  {
+   "name": "[TEST VUA] Nhắn tin (HDBuffTinNhanProfile) *CAN DIEN: txtUid",
+   "config": {
+    "cbbCountAction": "0",
+    "nudCountActionFrom": "0",
+    "nudCountActionTo": "0",
+    "ckbRandomAction": "false"
+   },
+   "actions": [
+    {
+     "action": "HDBuffTinNhanProfile",
+     "name": "Nhắn tin",
+     "config": {
+      "nudSoLuongUidFrom": "1",
+      "nudSoLuongUidTo": "2",
+      "nudSoLuongAnhFrom": "1",
+      "nudSoLuongAnhTo": "1",
+      "nudDelayFrom": "2",
+      "nudDelayTo": "4",
+      "txtUid": "THAY_UID_O_DAY",
+      "ckbNhanTinVanBan": "true",
+      "txtNoiDung": "hay qua",
+      "ckbAutoDeleteComment": "false",
+      "ckbTaoNoiDungAI": "false",
+      "cbbPrompt": "",
+      "ckbSendAnh": "false",
+      "txtAnh": "",
+      "ckbTuDongXoaUid": "false",
+      "ckbTuongTacKhiNhanTin": "false",
+      "typeTuongTacKhiNhanTin": "0",
+      "typeNganCach": "0",
+      "typeDoiTuong": "0"
+     }
+    }
+   ]
+  },
+  {
+   "name": "[TEST VUA] Chọc bạn bè (HDChocBanBe)",
+   "config": {
+    "cbbCountAction": "0",
+    "nudCountActionFrom": "0",
+    "nudCountActionTo": "0",
+    "ckbRandomAction": "false"
+   },
+   "actions": [
+    {
+     "action": "HDChocBanBe",
+     "name": "Chọc bạn bè",
+     "config": {
+      "nudSoLuongFrom": "1",
+      "nudSoLuongTo": "2",
+      "nudDelayFrom": "2",
+      "nudDelayTo": "4"
+     }
+    }
+   ]
+  },
+  {
+   "name": "[TEST VUA] Chúc mừng sinh nhật (HDChucMungSinhNhat)",
+   "config": {
+    "cbbCountAction": "0",
+    "nudCountActionFrom": "0",
+    "nudCountActionTo": "0",
+    "ckbRandomAction": "false"
+   },
+   "actions": [
+    {
+     "action": "HDChucMungSinhNhat",
+     "name": "Chúc mừng sinh nhật",
+     "config": {
+      "nudSoLuongFrom": "1",
+      "nudSoLuongTo": "2",
+      "nudDelayFrom": "2",
+      "nudDelayTo": "4"
+     }
+    }
+   ]
+  },
+  {
+   "name": "[TEST VUA] Đăng bài (HDDangBai)",
+   "config": {
+    "cbbCountAction": "0",
+    "nudCountActionFrom": "0",
+    "nudCountActionTo": "0",
+    "ckbRandomAction": "false"
+   },
+   "actions": [
+    {
+     "action": "HDDangBai",
+     "name": "Đăng bài",
+     "config": {
+      "nudDelayFrom": "2",
+      "nudDelayTo": "4",
+      "ckbVanBan": "true",
+      "txtNoiDung": "test 1",
+      "typeNganCach": "0",
+      "ckbXoaNoiDung": "false",
+      "ckbTaoNoiDungAI": "false",
+      "cbbPrompt": "",
+      "ckbUseBackground": "false",
+      "ckbAnh": "false",
+      "nudSoLuongAnhFrom": "1",
+      "nudSoLuongAnhTo": "1",
+      "ckbUseAvatar": "false",
+      "txtPathAnh": "",
+      "ckbXoaAnh": "false",
+      "ckbDangBaiLenTuong": "true",
+      "nudCountWallFrom": "1",
+      "nudCountWallTo": "1",
+      "ckbDangBaiLenNhom": "false",
+      "nudCountGroupFrom": "1",
+      "nudCountGroupTo": "1",
+      "typePost": "0",
+      "lstNhomTuNhap": "",
+      "ckbChiDangNhomDaThamGia": "false",
+      "ckbXoaNhomDaDang": "false",
+      "ckbOnlyDangNhomKhongKiemDuyet": "false",
+      "ckbUuTienNhomNhieuThanhVien": "false",
+      "ckbKhongDangTrung": "false",
+      "ckbTuongTac": "false",
+      "ckbTuongTacBaiVietDaDang": "false",
+      "ckbDangBaiLenPage": "false",
+      "nudCountPageFrom": "1",
+      "nudCountPageTo": "1",
+      "ckbCopyPost": "false",
+      "txtIdPost": "",
+      "ckbXoaIdPostDaDung": "false",
+      "ckbXoaHashtag": "false",
+      "ckbTaoNoiDungCopyAI": "false",
+      "ckbThemVaoCuoiNoiDung": "false",
+      "txtNoiDungThemVaoCuoi": ""
+     }
+    }
+   ]
+  },
+  {
+   "name": "[TEST VUA] Đăng Reel (HDDangReel) *CAN DIEN: txtPathAnh",
+   "config": {
+    "cbbCountAction": "0",
+    "nudCountActionFrom": "0",
+    "nudCountActionTo": "0",
+    "ckbRandomAction": "false"
+   },
+   "actions": [
+    {
+     "action": "HDDangReel",
+     "name": "Đăng Reel",
+     "config": {
+      "nudTimeFrom": "3",
+      "nudTimeTo": "5",
+      "ckbInteract": "false",
+      "ckbShareWall": "false",
+      "ckbComment": "false",
+      "txtComment": "",
+      "typeNganCachCommentReel": "0",
+      "nudSoLuongFrom": "1",
+      "nudSoLuongTo": "1",
+      "nudKhoangCachFrom": "2",
+      "nudKhoangCachTo": "4",
+      "ckbVanBan": "true",
+      "ckbXoaNguyenLieuDaDung": "false",
+      "txtNoiDung": "test 1",
+      "typeNganCach": "0",
+      "ckbHashtag": "false",
+      "txtHashtag": "",
+      "nudSoHashtagFrom": "1",
+      "nudSoHashtagTo": "2",
+      "txtPathAnh": "THAY_THU_MUC_VIDEO",
+      "ckbXoaVideoDaDang": "false",
+      "nudTimeOutLoadVideo": "120",
+      "ckbXuatLinkReel": "false",
+      "ckbThuMucMedia": "false",
+      "txtThuMucMedia": "",
+      "ckbKhoNoiDung": "false",
+      "txtKhoNoiDung": ""
+     }
+    }
+   ]
+  },
+  {
+   "name": "[TEST VUA] Đăng status (HDDangStatus)",
+   "config": {
+    "cbbCountAction": "0",
+    "nudCountActionFrom": "0",
+    "nudCountActionTo": "0",
+    "ckbRandomAction": "false"
+   },
+   "actions": [
+    {
+     "action": "HDDangStatus",
+     "name": "Đăng status",
+     "config": {
+      "nudSoLuongFrom": "1",
+      "nudSoLuongTo": "2",
+      "nudKhoangCachFrom": "2",
+      "nudKhoangCachTo": "4",
+      "ckbVanBan": "true",
+      "ckbUseBackground": "false",
+      "ckbAnh": "false",
+      "nudSoLuongAnhFrom": "1",
+      "nudSoLuongAnhTo": "1",
+      "txtNoiDung": "test 1\nhay qua",
+      "txtPathAnh": "",
+      "typeNganCach": "0",
+      "typeUidTag": "0",
+      "ckbTag": "false",
+      "txtUidTag": "",
+      "nudUidFrom": "1",
+      "nudUidTo": "1"
+     }
+    }
+   ]
+  },
+  {
+   "name": "[TEST VUA] Đăng status V2 (HDDangStatusV2)",
+   "config": {
+    "cbbCountAction": "0",
+    "nudCountActionFrom": "0",
+    "nudCountActionTo": "0",
+    "ckbRandomAction": "false"
+   },
+   "actions": [
+    {
+     "action": "HDDangStatusV2",
+     "name": "Đăng status V2",
+     "config": {
+      "nudSoLuongFrom": "1",
+      "nudSoLuongTo": "1",
+      "nudKhoangCachFrom": "2",
+      "nudKhoangCachTo": "4",
+      "ckbVanBan": "true",
+      "ckbAnh": "false",
+      "ckbDangAnhTheoThuTu": "false",
+      "nudSoLuongAnhFrom": "1",
+      "nudSoLuongAnhTo": "1",
+      "txtNoiDung": "test 1",
+      "txtPathAnh": "",
+      "typeNganCach": "0",
+      "ckbTag": "false",
+      "nudUidFrom": "1",
+      "nudUidTo": "1",
+      "ckbOnlyTagVNName": "false",
+      "nudDelayTagFrom": "1",
+      "nudDelayTagTo": "1",
+      "ckbClickPrivacy": "false"
+     }
+    }
+   ]
+  },
+  {
+   "name": "[TEST VUA] Đăng story (HDDangStory) *CAN DIEN: txtPathAnh",
+   "config": {
+    "cbbCountAction": "0",
+    "nudCountActionFrom": "0",
+    "nudCountActionTo": "0",
+    "ckbRandomAction": "false"
+   },
+   "actions": [
+    {
+     "action": "HDDangStory",
+     "name": "Đăng story",
+     "config": {
+      "txtPathAnh": "THAY_THU_MUC_ANH_O_DAY"
+     }
+    }
+   ]
+  },
+  {
+   "name": "[TEST VUA] Đánh giá Page (HDDanhGiaPage) *CAN DIEN: txtUid",
+   "config": {
+    "cbbCountAction": "0",
+    "nudCountActionFrom": "0",
+    "nudCountActionTo": "0",
+    "ckbRandomAction": "false"
+   },
+   "actions": [
+    {
+     "action": "HDDanhGiaPage",
+     "name": "Đánh giá Page",
+     "config": {
+      "txtUid": "THAY_UID_PAGE",
+      "ckbTaoNoiDungAI": "false",
+      "txtComment": "hay qua",
+      "typeNganCach": "0",
+      "ckbTuDongXoaNoiDung": "false"
+     }
+    }
+   ]
+  },
+  {
+   "name": "[TEST VUA] Hủy lời mời kết bạn (HDHuyLoiMoiKetBan)",
+   "config": {
+    "cbbCountAction": "0",
+    "nudCountActionFrom": "0",
+    "nudCountActionTo": "0",
+    "ckbRandomAction": "false"
+   },
+   "actions": [
+    {
+     "action": "HDHuyLoiMoiKetBan",
+     "name": "Hủy lời mời kết bạn",
+     "config": {
+      "nudSoLuongFrom": "1",
+      "nudSoLuongTo": "2",
+      "nudDelayFrom": "2",
+      "nudDelayTo": "4"
+     }
+    }
+   ]
+  },
+  {
+   "name": "[TEST VUA] Kết bạn theo gợi ý (HDKetBanGoiY)",
+   "config": {
+    "cbbCountAction": "0",
+    "nudCountActionFrom": "0",
+    "nudCountActionTo": "0",
+    "ckbRandomAction": "false"
+   },
+   "actions": [
+    {
+     "action": "HDKetBanGoiY",
+     "name": "Kết bạn theo gợi ý",
+     "config": {
+      "nudSoLuongFrom": "1",
+      "nudSoLuongTo": "2",
+      "nudDelayFrom": "2",
+      "nudDelayTo": "4",
+      "ckbChiKetBanTenCoDau": "false",
+      "ckbOnlyAddFriendWithMutualFriends": "false",
+      "nudTimesWarning": "5"
+     }
+    }
+   ]
+  },
+  {
+   "name": "[TEST VUA] Kết bạn theo tệp UID (HDKetBanTepUid) *CAN DIEN: txtUid",
+   "config": {
+    "cbbCountAction": "0",
+    "nudCountActionFrom": "0",
+    "nudCountActionTo": "0",
+    "ckbRandomAction": "false"
+   },
+   "actions": [
+    {
+     "action": "HDKetBanTepUid",
+     "name": "Kết bạn theo tệp UID",
+     "config": {
+      "nudSoLuongFrom": "1",
+      "nudSoLuongTo": "2",
+      "nudDelayFrom": "2",
+      "nudDelayTo": "4",
+      "ckbKetBanTrungNhau": "false",
+      "txtUid": "THAY_UID_O_DAY",
+      "ckbTuongTac": "false",
+      "ckbTuDongXoaUid": "false",
+      "ckbAddFriendApi": "false",
+      "nudTimesWarning": "3"
+     }
+    }
+   ]
+  },
+  {
+   "name": "[TEST VUA] Kết bạn thành viên nhóm (HDKetBanThanhVienNhom) *CAN DIEN: txtUid",
+   "config": {
+    "cbbCountAction": "0",
+    "nudCountActionFrom": "0",
+    "nudCountActionTo": "0",
+    "ckbRandomAction": "false"
+   },
+   "actions": [
+    {
+     "action": "HDKetBanThanhVienNhom",
+     "name": "Kết bạn thành viên nhóm",
+     "config": {
+      "nudSoLuongFrom": "1",
+      "nudSoLuongTo": "2",
+      "nudDelayFrom": "2",
+      "nudDelayTo": "4",
+      "ckbChiKetBanTenCoDau": "false",
+      "txtUid": "THAY_UID_NHOM_O_DAY",
+      "cbbFacebookWeb": "2"
+     }
+    }
+   ]
+  },
+  {
+   "name": "[TEST VUA] Kết bạn theo từ khóa (HDKetBanTheoTuKhoa) *CAN DIEN: txtTuKhoa",
+   "config": {
+    "cbbCountAction": "0",
+    "nudCountActionFrom": "0",
+    "nudCountActionTo": "0",
+    "ckbRandomAction": "false"
+   },
+   "actions": [
+    {
+     "action": "HDKetBanTheoTuKhoa",
+     "name": "Kết bạn theo từ khóa",
+     "config": {
+      "nudSoLuongFrom": "1",
+      "nudSoLuongTo": "2",
+      "nudDelayFrom": "2",
+      "nudDelayTo": "4",
+      "txtTuKhoa": "THAY_TU_KHOA_O_DAY"
+     }
+    }
+   ]
+  },
+  {
+   "name": "[TEST VUA] Kết bạn với bạn bè của UID (HDKetBanVoiBanBeCuaUid) *CAN DIEN: txtUid",
+   "config": {
+    "cbbCountAction": "0",
+    "nudCountActionFrom": "0",
+    "nudCountActionTo": "0",
+    "ckbRandomAction": "false"
+   },
+   "actions": [
+    {
+     "action": "HDKetBanVoiBanBeCuaUid",
+     "name": "Kết bạn với bạn bè của UID",
+     "config": {
+      "nudSoLuongFrom": "1",
+      "nudSoLuongTo": "2",
+      "nudDelayFrom": "2",
+      "nudDelayTo": "4",
+      "cbbTuyChon": "1",
+      "txtUid": "THAY_UID_O_DAY",
+      "ckbTuDongXoaUid": "false"
+     }
+    }
+   ]
+  },
+  {
+   "name": "[TEST VUA] Kháng spam (HDKhangSpam)",
+   "config": {
+    "cbbCountAction": "0",
+    "nudCountActionFrom": "0",
+    "nudCountActionTo": "0",
+    "ckbRandomAction": "false"
+   },
+   "actions": [
+    {
+     "action": "HDKhangSpam",
+     "name": "Kháng spam",
+     "config": {
+      "nudSoLuongFrom": "1",
+      "nudSoLuongTo": "2",
+      "nudDelayFrom": "2",
+      "nudDelayTo": "4"
+     }
+    }
+   ]
+  },
+  {
+   "name": "[TEST VUA] Kích hoạt page vhh (HDKichHoatPageVhh)",
+   "config": {
+    "cbbCountAction": "0",
+    "nudCountActionFrom": "0",
+    "nudCountActionTo": "0",
+    "ckbRandomAction": "false"
+   },
+   "actions": [
+    {
+     "action": "HDKichHoatPageVhh",
+     "name": "Kích hoạt page vhh",
+     "config": {}
+    }
+   ]
+  },
+  {
+   "name": "[TEST VUA] Liên kết Instagram (HDLinkToInstagram)",
+   "config": {
+    "cbbCountAction": "0",
+    "nudCountActionFrom": "0",
+    "nudCountActionTo": "0",
+    "ckbRandomAction": "false"
+   },
+   "actions": [
+    {
+     "action": "HDLinkToInstagram",
+     "name": "Liên kết Instagram",
+     "config": {
+      "typePass": "0",
+      "txtPassword": "",
+      "ckbUpAvatar": "false",
+      "txtPathImage": "",
+      "ckbFollow": "false",
+      "nudSoLuongFrom": "1",
+      "nudSoLuongTo": "1",
+      "ckbBio": "true",
+      "txtBio": "hay qua"
+     }
+    }
+   ]
+  },
+  {
+   "name": "[TEST VUA] Mời bạn bè vào nhóm (HDMoiBanBeVaoNhom) *CAN DIEN: txtUid",
+   "config": {
+    "cbbCountAction": "0",
+    "nudCountActionFrom": "0",
+    "nudCountActionTo": "0",
+    "ckbRandomAction": "false"
+   },
+   "actions": [
+    {
+     "action": "HDMoiBanBeVaoNhom",
+     "name": "Mời bạn bè vào nhóm",
+     "config": {
+      "nudSoLuongFrom": "1",
+      "nudSoLuongTo": "2",
+      "nudDelayFrom": "2",
+      "nudDelayTo": "4",
+      "txtUid": "THAY_ID_NHOM_O_DAY",
+      "typeInvite": "0"
+     }
+    }
+   ]
+  },
+  {
+   "name": "[TEST VUA] Mời like Page (HDMoiLikePage) *CAN DIEN: txtIdPage",
+   "config": {
+    "cbbCountAction": "0",
+    "nudCountActionFrom": "0",
+    "nudCountActionTo": "0",
+    "ckbRandomAction": "false"
+   },
+   "actions": [
+    {
+     "action": "HDMoiLikePage",
+     "name": "Mời like Page",
+     "config": {
+      "txtIdPage": "THAY_ID_PAGE_O_DAY",
+      "nudSoLuongFrom": "1",
+      "nudSoLuongTo": "2",
+      "nudDelayFrom": "2",
+      "nudDelayTo": "4"
+     }
+    }
+   ]
+  },
+  {
+   "name": "[TEST VUA] Share bài (HDShareBai) *CAN DIEN: txtLinkChiaSe",
+   "config": {
+    "cbbCountAction": "0",
+    "nudCountActionFrom": "0",
+    "nudCountActionTo": "0",
+    "ckbRandomAction": "false"
+   },
+   "actions": [
+    {
+     "action": "HDShareBai",
+     "name": "Share bài",
+     "config": {
+      "nudDelayFrom": "2",
+      "nudDelayTo": "4",
+      "txtLinkChiaSe": "THAY_LINK_BAI_VIET_O_DAY",
+      "cbbKieuShare": "0",
+      "ckbVanBan": "true",
+      "ckbTaoNoiDungAI": "false",
+      "txtNoiDung": "test 1",
+      "typeNganCach": "0",
+      "ckbTuDongXoaNoiDung": "false",
+      "ckbTuongTacBaiViet": "false",
+      "ckbShareBaiLenTuong": "true",
+      "ckbShareBaiLenNhom": "false",
+      "nudCountGroupFrom": "1",
+      "nudCountGroupTo": "1",
+      "typeShare": "0",
+      "lstNhomTuNhap": "",
+      "ckbChiShareNhomDaThamGia": "false",
+      "ckbOnlyShareNhomKhongKiemDuyet": "false",
+      "ckbUuTienNhomNhieuThanhVien": "false",
+      "ckbKhongShareTrung": "false",
+      "ckbTuongTacNhom": "false",
+      "ckbShareBaiLenPage": "false",
+      "nudCountPageFrom": "1",
+      "nudCountPageTo": "1"
+     }
+    }
+   ]
+  },
+  {
+   "name": "[TEST VUA] Share Admin Page (HDSharePage) *CAN DIEN: txtToCookie",
+   "config": {
+    "cbbCountAction": "0",
+    "nudCountActionFrom": "0",
+    "nudCountActionTo": "0",
+    "ckbRandomAction": "false"
+   },
+   "actions": [
+    {
+     "action": "HDSharePage",
+     "name": "Share Admin Page",
+     "config": {
+      "nudSoLuongFrom": "1",
+      "nudSoLuongTo": "1",
+      "nudDelayFrom": "2",
+      "nudDelayTo": "4",
+      "txtToCookie": "THAY_COOKIE_TAI_KHOAN_NHAN",
+      "ckbLeavePage": "false"
+     }
+    }
+   ]
+  },
+  {
+   "name": "[TEST VUA] Spam bài viết (HDSpamBaiViet) *CAN DIEN: txtUid",
+   "config": {
+    "cbbCountAction": "0",
+    "nudCountActionFrom": "0",
+    "nudCountActionTo": "0",
+    "ckbRandomAction": "false"
+   },
+   "actions": [
+    {
+     "action": "HDSpamBaiViet",
+     "name": "Spam bài viết",
+     "config": {
+      "nudSoLuongUidFrom": "1",
+      "nudSoLuongUidTo": "1",
+      "nudSoLuongBaiVietFrom": "1",
+      "nudSoLuongBaiVietTo": "2",
+      "nudDelayFrom": "2",
+      "nudDelayTo": "4",
+      "typeListUid": "0",
+      "typeID": "0",
+      "txtUid": "THAY_UID_O_DAY",
+      "ckbInteract": "true",
+      "typeReaction": "0",
+      "ckbShareWall": "false",
+      "ckbRunAPI": "false",
+      "ckbComment": "true",
+      "txtComment": "hay qua",
+      "ckbAutoDeleteComment": "false",
+      "ckbSendAnh": "false",
+      "txtAnh": "",
+      "ckbTuDongXoaUid": "false",
+      "ckbKhongCommentTrungBaiCu": "false",
+      "ckbBoQua": "false",
+      "nudBoQuaFrom": "1",
+      "nudBoQuaTo": "1",
+      "ckbTuDongThamGiaNhom": "false",
+      "typeNganCach": "0",
+      "ckbEditComment": "false",
+      "nudDelayEditFrom": "1",
+      "nudDelayEditTo": "1",
+      "txtCommentEdit": "",
+      "cbbTuyChonNoiDungEdit": "0",
+      "ckbUuTienMbasic": "false"
+     }
+    }
+   ]
+  },
+  {
+   "name": "[TEST VUA] Tham gia nhóm theo gợi ý (HDThamGiaNhomGoiY)",
+   "config": {
+    "cbbCountAction": "0",
+    "nudCountActionFrom": "0",
+    "nudCountActionTo": "0",
+    "ckbRandomAction": "false"
+   },
+   "actions": [
+    {
+     "action": "HDThamGiaNhomGoiY",
+     "name": "Tham gia nhóm theo gợi ý",
+     "config": {
+      "nudSoLuongFrom": "1",
+      "nudSoLuongTo": "2",
+      "nudDelayFrom": "2",
+      "nudDelayTo": "4",
+      "ckbTuDongTraLoiCauHoi": "true",
+      "txtCauTraLoi": "test 1"
+     }
+    }
+   ]
+  },
+  {
+   "name": "[TEST VUA] Tham gia nhóm từ khóa (HDThamGiaNhomTuKhoa) *CAN DIEN: txtTuKhoa",
+   "config": {
+    "cbbCountAction": "0",
+    "nudCountActionFrom": "0",
+    "nudCountActionTo": "0",
+    "ckbRandomAction": "false"
+   },
+   "actions": [
+    {
+     "action": "HDThamGiaNhomTuKhoa",
+     "name": "Tham gia nhóm từ khóa",
+     "config": {
+      "nudSoLuongFrom": "1",
+      "nudSoLuongTo": "2",
+      "nudDelayFrom": "2",
+      "nudDelayTo": "4",
+      "txtTuKhoa": "THAY_TU_KHOA_O_DAY",
+      "ckbTuDongTraLoiCauHoi": "true",
+      "txtCauTraLoi": "test 1",
+      "ckbGroupId": "false",
+      "txtGroupId": ""
+     }
+    }
+   ]
+  },
+  {
+   "name": "[TEST VUA] Tham gia nhóm chỉ định (HDThamGiaNhomUid) *CAN DIEN: txtUid",
+   "config": {
+    "cbbCountAction": "0",
+    "nudCountActionFrom": "0",
+    "nudCountActionTo": "0",
+    "ckbRandomAction": "false"
+   },
+   "actions": [
+    {
+     "action": "HDThamGiaNhomUid",
+     "name": "Tham gia nhóm chỉ định",
+     "config": {
+      "nudSoLuongFrom": "1",
+      "nudSoLuongTo": "2",
+      "nudDelayFrom": "2",
+      "nudDelayTo": "4",
+      "txtUid": "THAY_UID_NHOM_O_DAY",
+      "ckbTuDongTraLoiCauHoi": "true",
+      "ckbTuDongXoaUid": "false",
+      "txtCauTraLoi": "test 1",
+      "cbbCauTraLoi": "0",
+      "ckbUuTienMbasic": "false"
+     }
+    }
+   ]
+  },
+  {
+   "name": "[TEST VUA] Unlock profile (HDUnlockProfile)",
+   "config": {
+    "cbbCountAction": "0",
+    "nudCountActionFrom": "0",
+    "nudCountActionTo": "0",
+    "ckbRandomAction": "false"
+   },
+   "actions": [
+    {
+     "action": "HDUnlockProfile",
+     "name": "Unlock profile",
+     "config": {
+      "cbbTuyChon": "0"
+     }
+    }
+   ]
+  },
+  {
+   "name": "[TEST VUA] Up top bài viết (HDUptopBaiViet) *CAN DIEN: txtIdPost",
+   "config": {
+    "cbbCountAction": "0",
+    "nudCountActionFrom": "0",
+    "nudCountActionTo": "0",
+    "ckbRandomAction": "false"
+   },
+   "actions": [
+    {
+     "action": "HDUptopBaiViet",
+     "name": "Up top bài viết",
+     "config": {
+      "nudSoLuongUidFrom": "1",
+      "nudSoLuongUidTo": "2",
+      "nudDelayFrom": "2",
+      "nudDelayTo": "4",
+      "txtIdPost": "THAY_ID_BAI_VIET_O_DAY",
+      "ckbTuDongXoa": "false",
+      "ckbUuTienMbasic": "false",
+      "nudTimeFrom": "3",
+      "nudTimeTo": "5",
+      "txtComment": "up",
+      "typeNganCach": "0",
+      "ckbAutoDeleteComment": "false",
+      "nudDelayDeleteFrom": "2",
+      "nudDelayDeleteTo": "4"
+     }
+    }
+   ]
+  },
+  {
+   "name": "[TEST VUA] Xác nhận kết bạn (HDXacNhanKetBan)",
+   "config": {
+    "cbbCountAction": "0",
+    "nudCountActionFrom": "0",
+    "nudCountActionTo": "0",
+    "ckbRandomAction": "false"
+   },
+   "actions": [
+    {
+     "action": "HDXacNhanKetBan",
+     "name": "Xác nhận kết bạn",
+     "config": {
+      "nudSoLuongFrom": "1",
+      "nudSoLuongTo": "2",
+      "nudDelayFrom": "2",
+      "nudDelayTo": "4",
+      "ckbChiKetBanTenCoDau": "false",
+      "ckbOnlyAddFriendWithMutualFriends": "false",
+      "nudTimesWarning": "3",
+      "ckbAddFriendApi": "false",
+      "cbbFacebookWeb": "1"
+     }
+    }
+   ]
+  },
+  {
+   "name": "[TEST NGUY HIEM] Add Mail (HDAddMail) *CAN DIEN: lstHotmail",
+   "config": {
+    "cbbCountAction": "0",
+    "nudCountActionFrom": "0",
+    "nudCountActionTo": "0",
+    "ckbRandomAction": "false"
+   },
+   "actions": [
+    {
+     "action": "HDAddMail",
+     "name": "Add Mail",
+     "config": {
+      "ckbAddMail": "true",
+      "typeAddMail": "7",
+      "cbbTypeMail": "0",
+      "lstHotmail": "THAY_HOTMAIL|THAY_PASS",
+      "lstMailDomain": "",
+      "lstDomain": "",
+      "lstDomainUnlimitMail": "otpgmail.com",
+      "lstDomainDonglaomail": "cristionel.com",
+      "lstDomain1secmail": "1secmail.com",
+      "lstDomainMailtm": "starmail.net",
+      "nudDelayOtp": "60",
+      "ckbXoaMailCu": "false",
+      "typeXoaMail": "0",
+      "txtNewPass": "",
+      "ckbAnMail": "false"
+     }
+    }
+   ]
+  },
+  {
+   "name": "[TEST NGUY HIEM] Bật/tắt chế độ chuyên nghiệp (HDBatCheDoChuyenNghiep)",
+   "config": {
+    "cbbCountAction": "0",
+    "nudCountActionFrom": "0",
+    "nudCountActionTo": "0",
+    "ckbRandomAction": "false"
+   },
+   "actions": [
+    {
+     "action": "HDBatCheDoChuyenNghiep",
+     "name": "Bật/tắt chế độ chuyên nghiệp",
+     "config": {
+      "cbbTuyChon": "0"
+     }
+    }
+   ]
+  },
+  {
+   "name": "[TEST NGUY HIEM] Cập nhật thông tin (HDCapNhatThongTin)",
+   "config": {
+    "cbbCountAction": "0",
+    "nudCountActionFrom": "0",
+    "nudCountActionTo": "0",
+    "ckbRandomAction": "false"
+   },
+   "actions": [
+    {
+     "action": "HDCapNhatThongTin",
+     "name": "Cập nhật thông tin",
+     "config": {
+      "ckbBio": "true",
+      "ckbWork": "false",
+      "cbbIfHaveWork": "0",
+      "ckbHighSchool": "false",
+      "cbbIfHaveHighSchool": "0",
+      "ckbCollege": "false",
+      "cbbIfHaveCollege": "0",
+      "ckbCurrentCity": "false",
+      "ckbHometown": "false",
+      "ckbRelationship": "false",
+      "ckbGender": "false",
+      "ckbBirthday": "false",
+      "ckbNickname": "true",
+      "txtBio": "test 1",
+      "typeSplitBio": "0",
+      "cbbRelationship": "1",
+      "cbbGender": "2",
+      "lstWork": "test 1",
+      "lstHighSchool": "test 1",
+      "lstCollege": "test 1",
+      "lstCurrentCity": "Ha Noi",
+      "lstHometown": "Ha Noi",
+      "lstDay": "1",
+      "lstMonth": "1",
+      "lstYear": "1995",
+      "lstNickname": "test 1"
+     }
+    }
+   ]
+  },
+  {
+   "name": "[TEST NGUY HIEM] Đăng xuất thiết bị cũ (HDDangXuatThietBiCu)",
+   "config": {
+    "cbbCountAction": "0",
+    "nudCountActionFrom": "0",
+    "nudCountActionTo": "0",
+    "ckbRandomAction": "false"
+   },
+   "actions": [
+    {
+     "action": "HDDangXuatThietBiCu",
+     "name": "Đăng xuất thiết bị cũ",
+     "config": {}
+    }
+   ]
+  },
+  {
+   "name": "[TEST NGUY HIEM] Đổi mật khẩu (HDDoiMatKhau) *CAN DIEN: txtNewPass",
+   "config": {
+    "cbbCountAction": "0",
+    "nudCountActionFrom": "0",
+    "nudCountActionTo": "0",
+    "ckbRandomAction": "false"
+   },
+   "actions": [
+    {
+     "action": "HDDoiMatKhau",
+     "name": "Đổi mật khẩu",
+     "config": {
+      "txtNewPass": "THAY_MAT_KHAU_MOI",
+      "cbbTypeDoiMatKhau": "2"
+     }
+    }
+   ]
+  },
+  {
+   "name": "[TEST NGUY HIEM] Đổi tên (HDDoiTen)",
+   "config": {
+    "cbbCountAction": "0",
+    "nudCountActionFrom": "0",
+    "nudCountActionTo": "0",
+    "ckbRandomAction": "false"
+   },
+   "actions": [
+    {
+     "action": "HDDoiTen",
+     "name": "Đổi tên",
+     "config": {
+      "typeDatTen": "0",
+      "typeTenRandom": "0",
+      "typeTenTuDat": "0",
+      "lstHo": "",
+      "lstTenDem": "",
+      "lstTen": "",
+      "lstHoTen": "",
+      "ckbTuDongXoaNoiDung": "false"
+     }
+    }
+   ]
+  },
+  {
+   "name": "[TEST NGUY HIEM] Hủy kết bạn (HDHuyKetBan) *CAN DIEN: txtUidHuyKetBan",
+   "config": {
+    "cbbCountAction": "0",
+    "nudCountActionFrom": "0",
+    "nudCountActionTo": "0",
+    "ckbRandomAction": "false"
+   },
+   "actions": [
+    {
+     "action": "HDHuyKetBan",
+     "name": "Hủy kết bạn",
+     "config": {
+      "nudSoLuongFrom": "1",
+      "nudSoLuongTo": "1",
+      "nudDelayFrom": "2",
+      "nudDelayTo": "4",
+      "cbbTypeHuyKetBan": "2",
+      "txtUidHuyKetBan": "THAY_UID_O_DAY",
+      "txtUidKhongHuyKetBan": ""
+     }
+    }
+   ]
+  },
+  {
+   "name": "[TEST NGUY HIEM] Hủy liên kết Instagram (HDHuyLienKetInstagram)",
+   "config": {
+    "cbbCountAction": "0",
+    "nudCountActionFrom": "0",
+    "nudCountActionTo": "0",
+    "ckbRandomAction": "false"
+   },
+   "actions": [
+    {
+     "action": "HDHuyLienKetInstagram",
+     "name": "Hủy liên kết Instagram",
+     "config": {}
+    }
+   ]
+  },
+  {
+   "name": "[TEST NGUY HIEM] Hủy like Page (HDHuyLikePage)",
+   "config": {
+    "cbbCountAction": "0",
+    "nudCountActionFrom": "0",
+    "nudCountActionTo": "0",
+    "ckbRandomAction": "false"
+   },
+   "actions": [
+    {
+     "action": "HDHuyLikePage",
+     "name": "Hủy like Page",
+     "config": {
+      "nudSoLuongFrom": "1",
+      "nudSoLuongTo": "2",
+      "nudDelayFrom": "2",
+      "nudDelayTo": "4"
+     }
+    }
+   ]
+  },
+  {
+   "name": "[TEST NGUY HIEM] Bật - Tắt 2FA (HDOnOff2FA)",
+   "config": {
+    "cbbCountAction": "0",
+    "nudCountActionFrom": "0",
+    "nudCountActionTo": "0",
+    "ckbRandomAction": "false"
+   },
+   "actions": [
+    {
+     "action": "HDOnOff2FA",
+     "name": "Bật - Tắt 2FA",
+     "config": {
+      "cbbTuyChon": "0",
+      "typeOnOff2FA": "0",
+      "neuDaCo2FA": "0"
+     }
+    }
+   ]
+  },
+  {
+   "name": "[TEST NGUY HIEM] Report (HDReport) *CAN DIEN: txtLink",
+   "config": {
+    "cbbCountAction": "0",
+    "nudCountActionFrom": "0",
+    "nudCountActionTo": "0",
+    "ckbRandomAction": "false"
+   },
+   "actions": [
+    {
+     "action": "HDReport",
+     "name": "Report",
+     "config": {
+      "txtLink": "THAY_LINK_BAI_VIET_O_DAY",
+      "cbbUserNoiDungCha": "Random",
+      "cbbVideoNoiDungCha": "Random",
+      "cbbUserNoiDungCon": "Random",
+      "cbbVideoNoiDungCon": "Random"
+     }
+    }
+   ]
+  },
+  {
+   "name": "[TEST NGUY HIEM] Rời nhóm (HDRoiNhom)",
+   "config": {
+    "cbbCountAction": "0",
+    "nudCountActionFrom": "0",
+    "nudCountActionTo": "0",
+    "ckbRandomAction": "false"
+   },
+   "actions": [
+    {
+     "action": "HDRoiNhom",
+     "name": "Rời nhóm",
+     "config": {
+      "nudSoLuongFrom": "1",
+      "nudSoLuongTo": "2",
+      "nudDelayFrom": "2",
+      "nudDelayTo": "4",
+      "typeRoiNhom": "0",
+      "ckbDieuKienThanhVien": "false",
+      "nudThanhVienToiDa": "1000",
+      "ckbDieuKienTuKhoa": "false",
+      "txtTuKhoa": "",
+      "txtIDNhomGiuLai": "",
+      "ckbDieuKienID": "false",
+      "txtIdNhomRoi": ""
+     }
+    }
+   ]
+  },
+  {
+   "name": "[TEST NGUY HIEM] Tạo page (HDTaoPage)",
+   "config": {
+    "cbbCountAction": "0",
+    "nudCountActionFrom": "0",
+    "nudCountActionTo": "0",
+    "ckbRandomAction": "false"
+   },
+   "actions": [
+    {
+     "action": "HDTaoPage",
+     "name": "Tạo page",
+     "config": {
+      "nudSoLuongFrom": "1",
+      "nudSoLuongTo": "1",
+      "nudDelayFrom": "2",
+      "nudDelayTo": "4",
+      "txtPageName": "Test Page ***",
+      "txtCatagory": "digital creator",
+      "ckbAutoDeleteContent": "false",
+      "txtToCookie": ""
+     }
+    }
+   ]
+  },
+  {
+   "name": "[TEST NGUY HIEM] Up Avatar (HDUpAvatar) *CAN DIEN: txtPathFolder",
+   "config": {
+    "cbbCountAction": "0",
+    "nudCountActionFrom": "0",
+    "nudCountActionTo": "0",
+    "ckbRandomAction": "false"
+   },
+   "actions": [
+    {
+     "action": "HDUpAvatar",
+     "name": "Up Avatar",
+     "config": {
+      "txtPathFolder": "THAY_THU_MUC_ANH_O_DAY",
+      "ckbXoaAnhDaDung": "false",
+      "ckbThemKhungAvatar": "false",
+      "ckbSkipIfHave": "false",
+      "ckbUuTienMbasic": "false"
+     }
+    }
+   ]
+  },
+  {
+   "name": "[TEST NGUY HIEM] Up Cover (HDUpCover) *CAN DIEN: txtPathFolder",
+   "config": {
+    "cbbCountAction": "0",
+    "nudCountActionFrom": "0",
+    "nudCountActionTo": "0",
+    "ckbRandomAction": "false"
+   },
+   "actions": [
+    {
+     "action": "HDUpCover",
+     "name": "Up Cover",
+     "config": {
+      "txtPathFolder": "THAY_THU_MUC_ANH_COVER",
+      "ckbXoaAnhDaDung": "false",
+      "ckbSkipIfHave": "true",
+      "ckbUuTienMbasic": "false"
+     }
+    }
+   ]
+  },
+  {
+   "name": "[TEST NGUY HIEM] Xóa bài trên tường (HDXoaBaiTuong)",
+   "config": {
+    "cbbCountAction": "0",
+    "nudCountActionFrom": "0",
+    "nudCountActionTo": "0",
+    "ckbRandomAction": "false"
+   },
+   "actions": [
+    {
+     "action": "HDXoaBaiTuong",
+     "name": "Xóa bài trên tường",
+     "config": {
+      "nudSoLuongBaiFrom": "1",
+      "nudSoLuongBaiTo": "1",
+      "nudDelayFrom": "2",
+      "nudDelayTo": "4",
+      "ckbOnlyDeleteTagPost": "true"
+     }
+    }
+   ]
+  },
+  {
+   "name": "[TEST NGUY HIEM] Xóa số điện thoại (HDXoaSdt)",
+   "config": {
+    "cbbCountAction": "0",
+    "nudCountActionFrom": "0",
+    "nudCountActionTo": "0",
+    "ckbRandomAction": "false"
+   },
+   "actions": [
+    {
+     "action": "HDXoaSdt",
+     "name": "Xóa số điện thoại",
+     "config": {
+      "cbbFacebookWeb": "0"
+     }
+    }
+   ]
+  },
+  {
+   "name": "[TEST NGUY HIEM] Xóa thiết bị tin cậy (HDXoaThietBiTinCay)",
+   "config": {
+    "cbbCountAction": "0",
+    "nudCountActionFrom": "0",
+    "nudCountActionTo": "0",
+    "ckbRandomAction": "false"
+   },
+   "actions": [
+    {
+     "action": "HDXoaThietBiTinCay",
+     "name": "Xóa thiết bị tin cậy",
+     "config": {}
+    }
+   ]
+  },
+  {
+   "name": "[TEST TONG HOP] Tat ca hanh dong AN TOAN khong can du lieu (12)",
+   "config": {
+    "cbbCountAction": "0",
+    "nudCountActionFrom": "0",
+    "nudCountActionTo": "0",
+    "ckbRandomAction": "false"
+   },
+   "actions": [
+    {
+     "action": "HDBaiVietBanBe",
+     "name": "Bài viết Bạn bè",
+     "config": {
+      "nudTimeFrom": "3",
+      "nudTimeTo": "5",
+      "ckbInteract": "true",
+      "nudPercentLike": "100",
+      "typeReaction": "Love",
+      "ckbSendAnh": "false",
+      "nudPercentCommentImage": "100",
+      "txtAnh": "",
+      "ckbShareWall": "false",
+      "nudPercentShareWall": "100",
+      "ckbComment": "true",
+      "nudPercentCommentText": "100",
+      "txtComment": "hay qua",
+      "typeNganCach": "0",
+      "ckbAutoDeleteComment": "false",
+      "ckbTaoNoiDungAI": "false",
+      "cbbPrompt": "",
+      "nudSoLuongBanBeFrom": "1",
+      "nudSoLuongBanBeTo": "2",
+      "cbbOptionsPost": "0",
+      "nudSoLuongBaiVietFrom": "1",
+      "nudSoLuongBaiVietTo": "2",
+      "nudThoiGianFrom": "3",
+      "nudThoiGianTo": "5",
+      "nudDelayFrom": "2",
+      "nudDelayTo": "4"
+     }
+    },
+    {
+     "action": "HDBaiVietNewsfeed",
+     "name": "Bài viết Newsfeed",
+     "config": {
+      "cbbOptionsPost": "0",
+      "nudSoLuongFrom": "1",
+      "nudSoLuongTo": "2",
+      "nudThoiGianFrom": "30",
+      "nudThoiGianTo": "30",
+      "nudTimeFrom": "3",
+      "nudTimeTo": "5",
+      "ckbInteract": "true",
+      "nudPercentLike": "100",
+      "typeReaction": "Love",
+      "ckbSendAnh": "false",
+      "nudPercentCommentImage": "100",
+      "txtAnh": "",
+      "ckbShareWall": "false",
+      "nudPercentShareWall": "100",
+      "ckbComment": "true",
+      "nudPercentCommentText": "100",
+      "txtComment": "hay qua",
+      "typeNganCach": "0",
+      "ckbAutoDeleteComment": "false",
+      "ckbTaoNoiDungAI": "false",
+      "cbbPrompt": ""
+     }
+    },
+    {
+     "action": "HDBaiVietNewsfeed2",
+     "name": "Tương tác bài viết Newsfeed",
+     "config": {
+      "nudTimeFrom": "3",
+      "nudTimeTo": "5",
+      "ckbInteract": "true",
+      "nudPercentLike": "100",
+      "typeReaction": "Like",
+      "ckbSendAnh": "false",
+      "nudPercentCommentImage": "100",
+      "txtAnh": "",
+      "ckbShareWall": "false",
+      "nudPercentShareWall": "100",
+      "ckbComment": "true",
+      "nudPercentCommentText": "100",
+      "txtComment": "hay qua",
+      "typeNganCach": "0",
+      "ckbAutoDeleteComment": "false",
+      "ckbTaoNoiDungAI": "false",
+      "cbbPrompt": "",
+      "cbbOptionsPost": "0",
+      "nudSoLuongFrom": "1",
+      "nudSoLuongTo": "2",
+      "nudThoiGianFrom": "30",
+      "nudThoiGianTo": "30",
+      "nudDelayFrom": "2",
+      "nudDelayTo": "4",
+      "ckbFeedGroup": "false",
+      "txtIdNhom": "",
+      "nudFeedGroupLuotToiDa": "50",
+      "ckbClickXemThem": "true",
+      "nudDelayXemThemFrom": "2",
+      "nudDelayXemThemTo": "3",
+      "ckbClickXemAnh": "false",
+      "nudDelayXemAnhFrom": "2",
+      "nudDelayXemAnhTo": "3"
+     }
+    },
+    {
+     "action": "HDBaiVietNhom",
+     "name": "Bài viết Nhóm",
+     "config": {
+      "nudTimeFrom": "3",
+      "nudTimeTo": "5",
+      "ckbInteract": "true",
+      "nudPercentLike": "100",
+      "typeReaction": "Love",
+      "ckbSendAnh": "false",
+      "nudPercentCommentImage": "100",
+      "txtAnh": "",
+      "ckbShareWall": "false",
+      "nudPercentShareWall": "100",
+      "ckbComment": "true",
+      "nudPercentCommentText": "100",
+      "txtComment": "hay qua",
+      "typeNganCach": "0",
+      "ckbAutoDeleteComment": "false",
+      "ckbTaoNoiDungAI": "false",
+      "cbbPrompt": "",
+      "nudSoLuongNhomFrom": "1",
+      "nudSoLuongNhomTo": "2",
+      "cbbOptionsPost": "0",
+      "nudSoLuongBaiVietFrom": "1",
+      "nudSoLuongBaiVietTo": "2",
+      "nudThoiGianFrom": "3",
+      "nudThoiGianTo": "5",
+      "nudDelayFrom": "2",
+      "nudDelayTo": "4"
+     }
+    },
+    {
+     "action": "HDBaiVietTrenTuong",
+     "name": "Bài viết trên tường",
+     "config": {
+      "nudTimeFrom": "3",
+      "nudTimeTo": "5",
+      "ckbInteract": "true",
+      "nudPercentLike": "100",
+      "typeReaction": "Like",
+      "ckbSendAnh": "false",
+      "nudPercentCommentImage": "100",
+      "txtAnh": "",
+      "ckbShareWall": "false",
+      "nudPercentShareWall": "100",
+      "ckbComment": "true",
+      "nudPercentCommentText": "100",
+      "txtComment": "hay qua",
+      "typeNganCach": "0",
+      "ckbAutoDeleteComment": "false",
+      "ckbTaoNoiDungAI": "false",
+      "cbbPrompt": "",
+      "cbbOptionsPost": "0",
+      "nudSoLuongFrom": "1",
+      "nudSoLuongTo": "2",
+      "nudThoiGianFrom": "3",
+      "nudThoiGianTo": "5",
+      "nudDelayFrom": "2",
+      "nudDelayTo": "4"
+     }
+    },
+    {
+     "action": "HDDocThongBao",
+     "name": "Đọc thông báo",
+     "config": {
+      "nudSoLuongFrom": "1",
+      "nudSoLuongTo": "2",
+      "typeDocThongBao": "0",
+      "nudDelayFrom": "2",
+      "nudDelayTo": "4"
+     }
+    },
+    {
+     "action": "HDNghiGiaiLao",
+     "name": "Nghỉ giải lao",
+     "config": {
+      "nudDelayFrom": "3",
+      "nudDelayTo": "5"
+     }
+    },
+    {
+     "action": "HDTruyCapWebsite",
+     "name": "Truy cập Website",
+     "config": {
+      "nudCountLinkFrom": "1",
+      "nudCountLinkTo": "1",
+      "nudCountLinkClickFrom": "1",
+      "nudCountLinkClickTo": "2",
+      "nudCountTimeScrollFrom": "3",
+      "nudCountTimeScrollTo": "5",
+      "txtLinkWeb": "https://example.com",
+      "ckbLuot": "true"
+     }
+    },
+    {
+     "action": "HDTuongTacNhomv2",
+     "name": "Bài viết Nhóm (www)",
+     "config": {
+      "nudTimeFrom": "3",
+      "nudTimeTo": "5",
+      "ckbInteract": "true",
+      "nudPercentLike": "100",
+      "typeReaction": "Like",
+      "ckbSendAnh": "false",
+      "nudPercentCommentImage": "100",
+      "txtAnh": "",
+      "ckbShareWall": "false",
+      "nudPercentShareWall": "100",
+      "ckbComment": "true",
+      "nudPercentCommentText": "100",
+      "txtComment": "hay qua",
+      "typeNganCach": "0",
+      "ckbAutoDeleteComment": "false",
+      "ckbTaoNoiDungAI": "false",
+      "cbbPrompt": "",
+      "cbbOptionsPost": "0",
+      "nudSoLuongFrom": "1",
+      "nudSoLuongTo": "2",
+      "nudThoiGianFrom": "3",
+      "nudThoiGianTo": "5",
+      "nudDelayFrom": "2",
+      "nudDelayTo": "4"
+     }
+    },
+    {
+     "action": "HDTuongTacReelNgauNhien",
+     "name": "Tương tác reel ngẫu nhiên",
+     "config": {
+      "nudTimeFrom": "3",
+      "nudTimeTo": "5",
+      "ckbInteract": "true",
+      "nudPercentLike": "100",
+      "typeReaction": "Like",
+      "ckbSendAnh": "false",
+      "nudPercentCommentImage": "100",
+      "txtAnh": "",
+      "ckbShareWall": "false",
+      "nudPercentShareWall": "100",
+      "ckbComment": "true",
+      "nudPercentCommentText": "100",
+      "txtComment": "hay qua",
+      "typeNganCach": "0",
+      "ckbAutoDeleteComment": "false",
+      "ckbTaoNoiDungAI": "false",
+      "cbbPrompt": "",
+      "cbbOptionsPost": "0",
+      "nudSoLuongFrom": "1",
+      "nudSoLuongTo": "2",
+      "nudThoiGianFrom": "30",
+      "nudThoiGianTo": "30"
+     }
+    },
+    {
+     "action": "HDXemStory",
+     "name": "Xem Story",
+     "config": {
+      "nudSoLuongFrom": "1",
+      "nudSoLuongTo": "2",
+      "nudDelayFrom": "2",
+      "nudDelayTo": "4",
+      "ckbInteract": "true",
+      "typeReaction": "Love",
+      "ckbComment": "true",
+      "txtComment": "hay qua"
+     }
+    },
+    {
+     "action": "HDXemWatch",
+     "name": "Xem Watch",
+     "config": {
+      "cbbOptionsPost": "0",
+      "nudSoLuongFrom": "1",
+      "nudSoLuongTo": "2",
+      "nudThoiGianFrom": "3",
+      "nudThoiGianTo": "5",
+      "nudDelayFrom": "2",
+      "nudDelayTo": "4",
+      "ckbDieuKien": "false",
+      "txtTuKhoa": "",
+      "nudLuotToiDa": "50",
+      "nudTimeFrom": "3",
+      "nudTimeTo": "5",
+      "ckbInteract": "true",
+      "nudPercentLike": "100",
+      "typeReaction": "Love",
+      "ckbSendAnh": "false",
+      "nudPercentCommentImage": "100",
+      "txtAnh": "",
+      "ckbShareWall": "false",
+      "nudPercentShareWall": "100",
+      "ckbComment": "true",
+      "nudPercentCommentText": "100",
+      "txtComment": "hay qua",
+      "typeNganCach": "0",
+      "ckbAutoDeleteComment": "false",
+      "ckbTaoNoiDungAI": "false",
+      "cbbPrompt": ""
+     }
+    }
+   ]
+  }
+ ],
+ "tuong_tac": [
+  {
+   "name": "HDScriptGemLogin",
+   "mota": "Script GemLogin"
+  },
+  {
+   "name": "HDUnlockProfile",
+   "mota": "Unlock profile"
+  },
+  {
+   "name": "HDDangBai",
+   "mota": "Đăng bài"
+  },
+  {
+   "name": "HDDocThongBao",
+   "mota": "Đọc thông báo"
+  },
+  {
+   "name": "HDCapNhatThongTin",
+   "mota": "Cập nhật thông tin"
+  },
+  {
+   "name": "HDBuffLikeComment",
+   "mota": "Tương tác bài viết chỉ định"
+  },
+  {
+   "name": "HDHuyLoiMoiKetBan",
+   "mota": "Hủy lời mời kết bạn"
+  },
+  {
+   "name": "HDTuongTacReelChiDinh",
+   "mota": "Tương tác reel chỉ định"
+  },
+  {
+   "name": "HDDoiMatKhau",
+   "mota": "Đổi mật khẩu"
+  },
+  {
+   "name": "HDTimKiemGoogle",
+   "mota": "Tìm kiếm Google"
+  },
+  {
+   "name": "HDBaiVietNewsfeed",
+   "mota": "Bài viết Newsfeed"
+  },
+  {
+   "name": "HDXemStory",
+   "mota": "Xem Story"
+  },
+  {
+   "name": "HDXemWatch",
+   "mota": "Xem Watch"
+  },
+  {
+   "name": "HDDangReel",
+   "mota": "Đăng Reel"
+  },
+  {
+   "name": "HDShareBai",
+   "mota": "Share bài"
+  },
+  {
+   "name": "HDKetBanTheoTuKhoa",
+   "mota": "Kết bạn theo từ khóa"
+  },
+  {
+   "name": "HDBaiVietBanBe",
+   "mota": "Bài viết Bạn bè"
+  },
+  {
+   "name": "HDBaiVietFanpage",
+   "mota": "Bài viết Fanpage"
+  },
+  {
+   "name": "HDBaiVietNewsfeed2",
+   "mota": "Tương tác bài viết Newsfeed"
+  },
+  {
+   "name": "HDBaiVietNewsfeed3",
+   "mota": "Bài viết Newsfeed (v3)"
+  },
+  {
+   "name": "HDBaiVietNhom",
+   "mota": "Bài viết Nhóm"
+  },
+  {
+   "name": "HDBaiVietTrenTuong",
+   "mota": "Bài viết trên tường"
+  },
+  {
+   "name": "HDNghiGiaiLao",
+   "mota": "Nghỉ giải lao"
+  },
+  {
+   "name": "HDPhanHoiBinhLuan",
+   "mota": "Phản hồi bình luận"
+  },
+  {
+   "name": "HDTruyCapWebsite",
+   "mota": "Truy cập Website"
+  },
+  {
+   "name": "HDTuongTacBaiVietTuKhoa",
+   "mota": "Tương tác bài viết từ khóa"
+  },
+  {
+   "name": "HDTuongTacLivestream",
+   "mota": "Tương tác Livestream"
+  },
+  {
+   "name": "HDTuongTacNhomv2",
+   "mota": "Bài viết Nhóm (www)"
+  },
+  {
+   "name": "HDTuongTacReelNgauNhien",
+   "mota": "Tương tác reel ngẫu nhiên"
+  },
+  {
+   "name": "HDBuffFollowCaNhan",
+   "mota": "Buff follow cá nhân"
+  },
+  {
+   "name": "HDBuffFollowLikePage",
+   "mota": "Like page"
+  },
+  {
+   "name": "HDBuffTinNhanProfile",
+   "mota": "Nhắn tin"
+  },
+  {
+   "name": "HDChocBanBe",
+   "mota": "Chọc bạn bè"
+  },
+  {
+   "name": "HDChucMungSinhNhat",
+   "mota": "Chúc mừng sinh nhật"
+  },
+  {
+   "name": "HDDangStatus",
+   "mota": "Đăng status"
+  },
+  {
+   "name": "HDDangStatusV2",
+   "mota": "Đăng status V2"
+  },
+  {
+   "name": "HDDangStory",
+   "mota": "Đăng story"
+  },
+  {
+   "name": "HDDanhGiaPage",
+   "mota": "Đánh giá Page"
+  },
+  {
+   "name": "HDKetBanGoiY",
+   "mota": "Kết bạn theo gợi ý"
+  },
+  {
+   "name": "HDKetBanTepUid",
+   "mota": "Kết bạn theo tệp UID"
+  },
+  {
+   "name": "HDKetBanThanhVienNhom",
+   "mota": "Kết bạn thành viên nhóm"
+  },
+  {
+   "name": "HDKetBanVoiBanBeCuaUid",
+   "mota": "Kết bạn với bạn bè của UID"
+  },
+  {
+   "name": "HDKhangSpam",
+   "mota": "Kháng spam"
+  },
+  {
+   "name": "HDKichHoatPageVhh",
+   "mota": "Kích hoạt page vhh"
+  },
+  {
+   "name": "HDLinkToInstagram",
+   "mota": "Liên kết Instagram"
+  },
+  {
+   "name": "HDMoiBanBeVaoNhom",
+   "mota": "Mời bạn bè vào nhóm"
+  },
+  {
+   "name": "HDMoiLikePage",
+   "mota": "Mời like Page"
+  },
+  {
+   "name": "HDSharePage",
+   "mota": "Share Admin Page"
+  },
+  {
+   "name": "HDSpamBaiViet",
+   "mota": "Spam bài viết"
+  },
+  {
+   "name": "HDThamGiaNhomGoiY",
+   "mota": "Tham gia nhóm theo gợi ý"
+  },
+  {
+   "name": "HDThamGiaNhomTuKhoa",
+   "mota": "Tham gia nhóm từ khóa"
+  },
+  {
+   "name": "HDThamGiaNhomUid",
+   "mota": "Tham gia nhóm chỉ định"
+  },
+  {
+   "name": "HDUptopBaiViet",
+   "mota": "Up top bài viết"
+  },
+  {
+   "name": "HDXacNhanKetBan",
+   "mota": "Xác nhận kết bạn"
+  },
+  {
+   "name": "HDAddMail",
+   "mota": "Add Mail"
+  },
+  {
+   "name": "HDBatCheDoChuyenNghiep",
+   "mota": "Bật/tắt chế độ chuyên nghiệp"
+  },
+  {
+   "name": "HDDangXuatThietBiCu",
+   "mota": "Đăng xuất thiết bị cũ"
+  },
+  {
+   "name": "HDDoiTen",
+   "mota": "Đổi tên"
+  },
+  {
+   "name": "HDHuyKetBan",
+   "mota": "Hủy kết bạn"
+  },
+  {
+   "name": "HDHuyLienKetInstagram",
+   "mota": "Hủy liên kết Instagram"
+  },
+  {
+   "name": "HDHuyLikePage",
+   "mota": "Hủy like Page"
+  },
+  {
+   "name": "HDOnOff2FA",
+   "mota": "Bật - Tắt 2FA"
+  },
+  {
+   "name": "HDReport",
+   "mota": "Report"
+  },
+  {
+   "name": "HDRoiNhom",
+   "mota": "Rời nhóm"
+  },
+  {
+   "name": "HDTaoPage",
+   "mota": "Tạo page"
+  },
+  {
+   "name": "HDUpAvatar",
+   "mota": "Up Avatar"
+  },
+  {
+   "name": "HDUpCover",
+   "mota": "Up Cover"
+  },
+  {
+   "name": "HDXoaBaiTuong",
+   "mota": "Xóa bài trên tường"
+  },
+  {
+   "name": "HDXoaSdt",
+   "mota": "Xóa số điện thoại"
+  },
+  {
+   "name": "HDXoaThietBiTinCay",
+   "mota": "Xóa thiết bị tin cậy"
+  }
+ ]
+}

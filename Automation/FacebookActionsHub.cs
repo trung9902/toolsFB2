@@ -489,6 +489,7 @@ public static class FacebookActionsHub
                     // Comment box not open: click the post's own "Comment on ...'s post" button (JS, no implicit-wait delays)
                     string clicked = ClickPostCommentButton(driver, post);
                     Commom.Log("CommentWWW: opened comment area via button '" + clicked + "'");
+                    if (string.IsNullOrEmpty(clicked)) DumpPostButtons(driver, post, "comment");
                     for (int w = 0; w < 12 && box == null; w++)
                     {
                         Sleep(0.4);
@@ -1916,6 +1917,27 @@ public static class FacebookActionsHub
         return null;
     }
 
+    private static void DumpPostButtons(IWebDriver driver, IWebElement post, string tag)
+    {
+        try
+        {
+            object r = ((IJavaScriptExecutor)driver).ExecuteScript(@"
+                var root = arguments[0]; if (!root) return 'no post';
+                var out = [];
+                var bs = root.querySelectorAll('[role=""button""], [aria-label], [tabindex]');
+                for (var i = 0; i < bs.length && out.length < 40; i++) {
+                    var b = bs[i]; var rc = b.getBoundingClientRect();
+                    var a = (b.getAttribute('aria-label') || ''); var t = ((b.innerText || '') + '').replace(/\\s+/g, ' ').trim().slice(0, 30);
+                    if (!a && !t) continue;
+                    out.push((b.getAttribute('role') || b.tagName) + '|' + a.slice(0, 50) + '|' + t + '|' + Math.round(rc.width) + 'x' + Math.round(rc.height));
+                }
+                var rc2 = root.getBoundingClientRect();
+                return 'postRect=' + Math.round(rc2.width) + 'x' + Math.round(rc2.height) + ' top=' + Math.round(rc2.top) + ' items=' + out.length + ' :: ' + out.join(' ;; ');", post);
+            Commom.Log("DumpPostButtons(" + tag + "): " + (r?.ToString() ?? ""));
+        }
+        catch (Exception ex) { Commom.Log("DumpPostButtons error: " + ex.Message); }
+    }
+
     /// <summary>
     /// Finds the Like button within a post container.
     /// </summary>
@@ -1942,7 +1964,7 @@ if (/^react with like to .+post/i.test(aria) || /^th\u00edch b\u00e0i vi\u1ebft/
                 }
                 return cands.length ? cands[0] : null;";
             var el = ((IJavaScriptExecutor)driver).ExecuteScript(js, post) as IWebElement;
-            if (el == null) Commom.Log("FindLikeButtonInPost: no plain Like button in post (already reacted or not a normal post)");
+            if (el == null) { Commom.Log("FindLikeButtonInPost: no plain Like button in post (already reacted or not a normal post)"); DumpPostButtons(driver, post, "like"); }
             return el;
         }
         catch (Exception ex)

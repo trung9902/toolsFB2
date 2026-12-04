@@ -9097,7 +9097,7 @@ public partial class fMain : Form
 			}
 			}
 		}
-		return 1;
+		return (D72C270F != null && D72C270F.StartsWith("Fail", StringComparison.OrdinalIgnoreCase)) ? -1 : 1;
 	}
 
 	private int method_41(int int_3, string string_1, Chrome chrome_0, GClass4 gclass4_0, string DCA26017)
@@ -9556,6 +9556,12 @@ public partial class fMain : Form
 	{
 		method_130(int_3, F8326F89 + Language.GetValue("Đang") + " " + string_2 + "...");
 		string_1 = chrome_0.method_90();
+		if (string.IsNullOrEmpty(string_1))
+		{
+			Commom.Log("HDHuyLienKetInstagram: chua duoc ho tro (hub UnlinkInstagram chua cai dat) -> -1");
+			string_1 = "Fail (chua ho tro)";
+			return -1;
+		}
 		return 0;
 	}
 
@@ -9586,7 +9592,12 @@ public partial class fMain : Form
 		catch (Exception)
 		{
 		}
-		return 0;
+		if (EE152CA0 <= 0)
+		{
+			Commom.Log("HDKichHoatPageVhh: ActivePageProfile chua duoc ho tro / khong kich hoat duoc -> -1");
+			return -1;
+		}
+		return 1;
 	}
 
 	private int method_46(ref string FE912FA1, int int_3, string string_1, Chrome BDBFB20C, GClass4 D4A00F82, string B0000B04)
@@ -9603,6 +9614,8 @@ public partial class fMain : Form
 		chrome_0.F8091028(2.0);
 		int tickCount = Environment.TickCount;
 		int num = 30;
+		int removed = 0;
+		bool reachedEnd = false;
 		while (!chrome_0.E184CD03() && !chrome_0.CD930D04() && Environment.TickCount - tickCount <= num * 1000)
 		{
 			string text = chrome_0.method_15(0.0, new List<string> { "a[ajaxify^=\"/settings/security/device_based_login/remove/?flow=settings_for_remote_devices\"]", "a[ajaxify*=\"?flow=logged_in_settings\"]" });
@@ -9612,17 +9625,24 @@ public partial class fMain : Form
 			{
 				if (text3 == "a[ajaxify*=\"?flow=logged_in_settings\"]")
 				{
+					reachedEnd = true;
 					break;
 				}
 			}
 			else
 			{
 				chrome_0.method_19(text);
+				removed++;
 				tickCount = Environment.TickCount;
 			}
 			chrome_0.F8091028(2.0);
 		}
-		return 0;
+		if (removed == 0 && !reachedEnd)
+		{
+			Commom.Log("HDXoaThietBiTinCay: khong thay muc thiet bi tin cay nao (giao dien khong khop) -> -1");
+			return -1;
+		}
+		return 1;
 	}
 
 	private int F31CEBAE(int int_3, string string_1, Chrome D130FF1F, GClass4 gclass4_0, string B12597AD, string string_2)
@@ -11659,6 +11679,10 @@ public partial class fMain : Form
 
 	private int B48B150E(ref string string_1, int int_3, string AAA29134, Chrome chrome_0, GClass4 gclass4_0, string string_2, string string_3)
 	{
+		Commom.Log("HDLinkToInstagram: chua duoc ho tro (hub LinkInstagram chua cai dat) -> -1");
+		method_130(int_3, AAA29134 + "Chưa hỗ trợ: liên kết Instagram");
+		string_1 = "Fail (chua ho tro)";
+		return -1;
 		int result = 0;
 		int num = gclass4_0.method_2("typePass");
 		gclass4_0.method_3("ckbUpAvatar");
@@ -12248,7 +12272,9 @@ public partial class fMain : Form
 					}
 					chrome_0.method_60();
 					string json = chrome_0.method_66("MoiBanBeLikePageWWW");
-					Convert.ToBoolean(JObject.Parse(json)["success"]);
+					bool inviteOk = false;
+					try { inviteOk = Convert.ToBoolean(JObject.Parse(json)["success"]); } catch { }
+					num = inviteOk ? 1 : -1;
 					break;
 				}
 				if (chrome_0.D7A424AE("#m_invitee_list"))
@@ -12676,6 +12702,9 @@ public partial class fMain : Form
 
 	private int method_68(int int_3, string string_1, Chrome chrome_0, GClass4 gclass4_0, string string_2, string B89388BF)
 	{
+		Commom.Log("HDKhangSpam: luong /support dua tren giao dien mbasic cu, khong ho tro tren www -> -1");
+		method_130(int_3, string_1 + "Chưa hỗ trợ: kháng spam trên giao diện www");
+		return -1;
 		int result = 0;
 		try
 		{
@@ -12802,6 +12831,12 @@ public partial class fMain : Form
 
 	private int method_69(int EA8743A9, string string_1, Chrome chrome_0, GClass4 gclass4_0, string B9B2F4BA)
 	{
+		if (gclass4_0.method_3("ckbOnlyDeleteTagPost"))
+		{
+			Commom.Log("HDXoaBaiTuong: bo loc 'chi xoa bai duoc gan the' chua duoc ho tro -> khong xoa de tranh xoa nham bai cua ban");
+			method_130(EA8743A9, string_1 + "Chưa hỗ trợ lọc bài gắn thẻ - đã dừng để tránh xóa nhầm");
+			return -1;
+		}
 		bool flag = false;
 		try
 		{
@@ -15871,8 +15906,10 @@ public partial class fMain : Form
 			B89E3F9D.method_5("nudScriptTimeout");
 			chrome_0.method_151(string_3, B89E3F9D.ED11179C(), int_);
 		}
-		catch (Exception)
+		catch (Exception ex)
 		{
+			Commom.Log("HDScriptGemLogin loi: " + ex.Message);
+			return -1;
 		}
 		;
 		return 1;
@@ -17134,7 +17171,10 @@ public partial class fMain : Form
 		cfg.method_4("nudSoLuongTo", planned);
 		method_130(int_3, prefix + Language.GetValue("Kết bạn") + $": {planned} ({Language.GetValue("hôm nay")} {sent}/{cap}, " + Language.GetValue("ngày") + $" {day})");
 		int result = run();
-		FriendQuota.AddSent(uid, planned);
+		if (result > 0)
+		{
+			FriendQuota.AddSent(uid, planned);
+		}
 		return result;
 	}
 
@@ -18463,6 +18503,10 @@ public partial class fMain : Form
 
 	public int method_94(ref string string_1, int int_3, string string_2, Chrome B2AB9EB1, GClass4 gclass4_0, string CA3DA5A1)
 	{
+		Commom.Log("HDSharePage: chua duoc ho tro (GetPagePro5/ShareAdminPagePro5 chua cai dat) -> -1");
+		method_130(int_3, string_2 + "Chưa hỗ trợ: chia sẻ quyền admin Page");
+		string_1 = "Fail (chua ho tro)";
+		return -1;
 		int int_4 = gclass4_0.method_2("nudSoLuongFrom", 1);
 		int f4960BA = gclass4_0.method_2("nudSoLuongTo", 1);
 		int int_5 = gclass4_0.method_2("nudDelayFrom", 3);
@@ -19279,7 +19323,7 @@ public partial class fMain : Form
 			}
 			FCBE44AC.F8091028(2.0);
 		}
-		return true;
+		return false;
 	}
 
 	private bool method_100(int E6B98680, string string_1, Chrome chrome_0, GClass4 gclass4_0, string A3ADFB0F = "", string string_2 = "")
@@ -19778,7 +19822,7 @@ public partial class fMain : Form
 		{
 			string_1 = (chrome_0.CE37360F(text, text2, text3).method_3("success") ? "Success" : "Fail");
 		}
-		return 1;
+		return (string_1 == "Success") ? 1 : -1;
 	}
 
 	public int method_104(int int_3, string F2123D1C, Chrome chrome_0, GClass4 gclass4_0, string string_1 = "")

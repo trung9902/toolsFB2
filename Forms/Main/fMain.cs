@@ -9504,9 +9504,9 @@ public partial class fMain : Form
 			string xNoOther = "//*[contains(translate(text(), 'ABCDEFGHIJKLMNOPQRSTUVWXYZ', 'abcdefghijklmnopqrstuvwxyz'), 'you have no other login') or contains(text(), 'không có phiên đăng nhập nào khác')]";
 			string xOtp = "[method=\"GET\" i] [type=\"text\" i]";
 			string xContinue = "//*[translate(normalize-space(text()), 'ABCDEFGHIJKLMNOPQRSTUVWXYZ', 'abcdefghijklmnopqrstuvwxyz') = 'continue' or normalize-space(text())='Tiếp tục']";
-			string xOk = "//*[translate(normalize-space(text()), 'ABCDEFGHIJKLMNOPQRSTUVWXYZ', 'abcdefghijklmnopqrstuvwxyz') = 'ok']";
-			string xLogout = "//*[contains(@role, 'button') and not(@aria-disabled='true')]//*[normalize-space(text())='Log out' or normalize-space(text())='Đăng xuất']";
-			string xSelectAll = "//*[translate(normalize-space(text()), 'ABCDEFGHIJKLMNOPQRSTUVWXYZ', 'abcdefghijklmnopqrstuvwxyz') = 'select all' or normalize-space(text())='Chọn tất cả']";
+			string xOk = "//*[@role='dialog']//*[translate(normalize-space(text()), 'ABCDEFGHIJKLMNOPQRSTUVWXYZ', 'abcdefghijklmnopqrstuvwxyz') = 'ok']";
+			string xLogout = "//*[@role='dialog']//*[contains(@role, 'button') and not(@aria-disabled='true')]//*[normalize-space(text())='Log out' or normalize-space(text())='Đăng xuất']";
+			string xSelectAll = "//*[@role='dialog']//*[translate(normalize-space(text()), 'ABCDEFGHIJKLMNOPQRSTUVWXYZ', 'abcdefghijklmnopqrstuvwxyz') = 'select all' or normalize-space(text())='Chọn tất cả']";
 			string xOpen = "//*[translate(normalize-space(text()), 'ABCDEFGHIJKLMNOPQRSTUVWXYZ', 'abcdefghijklmnopqrstuvwxyz') = 'select devices to log out' or normalize-space(text())='Chọn thiết bị để đăng xuất' or contains(text(), 'Đăng xuất khỏi các phiên') or contains(translate(text(), 'ABCDEFGHIJKLMNOPQRSTUVWXYZ', 'abcdefghijklmnopqrstuvwxyz'), 'log out of sessions')]";
 			string urlLoginActivity = "https://accountscenter.facebook.com/password_and_security/login_activity";
 			chrome_0.method_12(urlLoginActivity);
@@ -16221,13 +16221,14 @@ public partial class fMain : Form
 		{
 			int num2 = Math.Max(1, chrome_0.method_50(int_4, f4960BA));
 			int num3;
+			int notifNavTries = 0;
 			do
 			{
 				chrome_0.method_12("https://www.facebook.com/notifications/");
 				chrome_0.F8091028(2.5);
 				num3 = chrome_0.method_125();
 			}
-			while (num3 == 1);
+			while (num3 == 1 && ++notifNavTries < 3);
 			if (new List<int> { -3, -2, -1, 2 }.Contains(num3))
 			{
 				return -1;

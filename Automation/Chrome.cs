@@ -8115,6 +8115,7 @@ public class Chrome
 					}
 				}
 				Commom.Log("ExecuteDangBaiWWW: post dialog still open after 30s -> not reporting success");
+				LastDangBaiClickedPost = true;
 				return "";
 			}
 			return "";
@@ -8126,14 +8127,22 @@ public class Chrome
 		}
 	}
 
+	internal bool LastDangBaiClickedPost;
+
 	internal string method_106(int int_4, string string_10, string F818BC07, bool B9322A3C = false, List<string> list_0 = null)
 	{
 		try
 		{
+			LastDangBaiClickedPost = false;
 			string textDirect = ExecuteDangBaiWWW(int_4, string_10, F818BC07, B9322A3C, list_0);
 			if (!string.IsNullOrEmpty(textDirect))
 			{
 				return textDirect;
+			}
+			if (LastDangBaiClickedPost)
+			{
+				Commom.Log("method_106: da bam Dang nhung khong xac nhan duoc -> khong dang lai de tranh bai trung");
+				return "";
 			}
 		}
 		catch (Exception ex)

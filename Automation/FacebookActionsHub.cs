@@ -173,6 +173,7 @@ public static class FacebookActionsHub
             int indexPost = GetInt(param, "indexPost", 0);
             string url = GetString(param, "url", "");
             string postId = GetString(param, "postId", GetString(param, "idPost", ""));
+            bool allowAdsR = GetString(param, "postAds", "").Equals("true", StringComparison.OrdinalIgnoreCase);
 
             if (!string.IsNullOrEmpty(url)) NavigateIfNeeded(driver, url);
             else if (!string.IsNullOrEmpty(postId)) NavigateIfNeeded(driver, "https://www.facebook.com/" + postId);
@@ -180,7 +181,7 @@ public static class FacebookActionsHub
             IWebElement post = null;
             for (int pick = 0; pick < 4 && post == null; pick++)
             {
-                post = GetPostElementWWW(driver, indexPost, "data-lush-reacted");
+                post = GetPostElementWWW(driver, indexPost, "data-lush-reacted", null, allowAdsR);
                 if (post == null)
                 {
                     Commom.Log("ReactionWWW: no unprocessed post visible, scrolling to load more (" + (pick + 1) + "/4)");
@@ -202,7 +203,7 @@ public static class FacebookActionsHub
                 // Fallback: try scrolling down slightly to lazy-load feed and search again
                 ScrollDown(driver, 500);
                 Sleep(1.2);
-                post = GetPostElementWWW(driver, indexPost, "data-lush-reacted");
+                post = GetPostElementWWW(driver, indexPost, "data-lush-reacted", null, allowAdsR);
                 likeBtn = FindLikeButtonInPost(driver, post);
             }
 
@@ -213,16 +214,17 @@ public static class FacebookActionsHub
             }
 
             string stateBefore = ReactionState(driver, post);
+            bool reactedBefore = PostAlreadyReacted(driver, post);
             if (PerformReaction(driver, likeBtn, reaction))
             {
                 Sleep(0.8);
                 string stateAfter = ReactionState(driver, post);
-                bool applied = stateAfter != stateBefore || PostAlreadyReacted(driver, post);
+                bool applied = stateAfter != stateBefore || (!reactedBefore && PostAlreadyReacted(driver, post));
                 if (!applied)
                 {
                     Sleep(1.5);
                     stateAfter = ReactionState(driver, post);
-                    applied = stateAfter != stateBefore || PostAlreadyReacted(driver, post);
+                    applied = stateAfter != stateBefore || (!reactedBefore && PostAlreadyReacted(driver, post));
                 }
                 Commom.Log("ReactionWWW: buttons before=[" + stateBefore + "] after=[" + stateAfter + "] applied=" + applied);
                 try { ((IJavaScriptExecutor)driver).ExecuteScript("arguments[0].scrollIntoView({block:'start'});", post); Sleep(0.4); } catch { }
@@ -474,7 +476,8 @@ public static class FacebookActionsHub
             }
 
             bool noPostScope = GetString(param, "noPostScope", "").Equals("true", StringComparison.OrdinalIgnoreCase);
-            IWebElement post = noPostScope ? null : GetPostElementWWW(driver, indexPost, "data-lush-commented", "data-lush-reacted");
+            bool allowAdsC = GetString(param, "postAds", "").Equals("true", StringComparison.OrdinalIgnoreCase);
+            IWebElement post = noPostScope ? null : GetPostElementWWW(driver, indexPost, "data-lush-commented", "data-lush-reacted", allowAdsC);
             if (!noPostScope && post == null)
             {
                 Commom.Log("CommentWWW: no unprocessed post found -> not commenting (avoids duplicate comments)");
@@ -1769,7 +1772,7 @@ public static class FacebookActionsHub
     /// Retrieves post container element on Facebook Desktop WWW.
     /// </summary>
     private const string PickPostJs = @"
-        var skipKey = arguments[0], preferKey = arguments[1];
+        var skipKey = arguments[0], preferKey = arguments[1], allowAds = !!arguments[2];
         function isPostAnchor(b) { var l = (b.getAttribute('aria-label') || '').normalize('NFC'); return /^comment on .+post/i.test(l) || /^b\u00ecnh lu\u1eadn v\u1ec1 b\u00e0i vi\u1ebft/i.test(l) || /^(react with|b\u00e0y t\u1ecf c\u1ea3m x\u00fac).+(post|b\u00e0i vi\u1ebft)/i.test(l) || /^actions for this post/i.test(l); }
         function isNested(el, root) { var a = el.closest('div[role=""article""]'); if (!a || a === root || !root.contains(a)) return false; var bs = a.querySelectorAll('[role=""button""][aria-label]'); for (var i = 0; i < bs.length; i++) { if (isPostAnchor(bs[i])) return false; } return true; }
         function sig(el) {
@@ -1814,8 +1817,8 @@ public static class FacebookActionsHub
             }
             if (posts.indexOf(node) === -1 && node.getBoundingClientRect().height > 80) posts.push(node);
         }
-        posts = posts.filter(function(p) {
-            if (p.querySelector('a[href*=""/ads/about""],a[attributionsrc*=""privacy_sandbox""],[aria-label=""Được tài trợ""],[aria-label=""Sponsored""]')) return false;
+        if (!allowAds) posts = posts.filter(function(p) {
+            if (p.querySelector('a[href*=""/ads/about""],[aria-label=""Được tài trợ""],[aria-label=""Sponsored""]')) return false;
             var tx = ((p.innerText || '') + '').slice(0, 400).normalize('NFC');
             return !/Được tài trợ|Sponsored/.test(tx);
         });
@@ -1837,7 +1840,7 @@ public static class FacebookActionsHub
         fresh[0].scrollIntoView({ behavior: 'instant', block: 'start' });
         return fresh[0];";
 
-    private static IWebElement GetPostElementWWW(IWebDriver driver, int indexPost, string skipAttr = null, string preferAttr = null)
+    private static IWebElement GetPostElementWWW(IWebDriver driver, int indexPost, string skipAttr = null, string preferAttr = null, bool allowAds = false)
     {
         if (driver == null) return null;
         if (skipAttr != null)
@@ -1845,7 +1848,7 @@ public static class FacebookActionsHub
             try
             {
                 var js = (IJavaScriptExecutor)driver;
-                var picked = js.ExecuteScript(PickPostJs, skipAttr, preferAttr) as IWebElement;
+                var picked = js.ExecuteScript(PickPostJs, skipAttr, preferAttr, allowAds) as IWebElement;
                 Commom.Log("GetPostElementWWW(" + skipAttr + "): posts/unprocessed=" + js.ExecuteScript("return window.__lushDbg || ''") + " picked=" + (picked != null));
                 if (picked != null) Sleep(0.6);
                 return picked;

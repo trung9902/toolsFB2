@@ -7588,7 +7588,7 @@ public partial class fMain : Form
 		int num3 = gclass4_0.method_2("nudDelayOtp", 120);
 		string input = "";
 		string text = "";
-		bool flag2;
+		bool flag2 = false;
 		int num4;
 		string text4;
 		bool flag5;
@@ -8347,7 +8347,9 @@ public partial class fMain : Form
 			end_IL_0053:
 			break;
 		}
-		return (string_1 != null && string_1.StartsWith("Success", StringComparison.OrdinalIgnoreCase)) ? 1 : -1;
+		bool addOk = string_1 != null && string_1.StartsWith("Success", StringComparison.OrdinalIgnoreCase);
+		bool remOk = string_2 != null && string_2.StartsWith("Success", StringComparison.OrdinalIgnoreCase);
+		return (flag ? addOk : (flag2 && remOk)) ? 1 : -1;
 	}
 
 	private string DD3E9B2E(int DA0ACCAB, string EC08F61E, Chrome chrome_0, string string_1)
@@ -14386,7 +14388,7 @@ public partial class fMain : Form
 						}
 						else
 						{
-							string text5 = chrome_0.B9BE8807("//*[@aria-label=\"More\"]/preceding::*[@aria-label=\"View group\"]", "href");
+							string text5 = chrome_0.B9BE8807("//*[@aria-label=\"More\" or @aria-label=\"Xem thêm\"]/preceding::*[@aria-label=\"View group\" or @aria-label=\"Xem nhóm\"]", "href");
 							if (text == "")
 							{
 								text = text5;
@@ -14403,7 +14405,7 @@ public partial class fMain : Form
 								tickCount = Environment.TickCount;
 								method_130(D63D65A7, string_1 + Language.GetValue("Đang") + $" {C30411A4} ({num + 1}/{num2})...");
 							}
-							chrome_0.method_19("[aria-label=\"More\" i]");
+							chrome_0.method_19("[aria-label=\"More\" i], [aria-label=\"Xem thêm\"]");
 						}
 						chrome_0.F8091028(2.0);
 					}
@@ -16917,8 +16919,13 @@ public partial class fMain : Form
 		try
 		{
 			int num5 = chrome_0.method_50(int_4, f4960BA);
+			int failWWW = 0;
 			while (num4 < num5)
 			{
+				if (Base.smethod_5())
+				{
+					break;
+				}
 				method_130(int_3, FF334E97 + Language.GetValue("Đang") + $" {string_1} ({num4}/{num5})...");
 				try
 				{
@@ -16992,6 +16999,15 @@ public partial class fMain : Form
 							num4++;
 							method_130(int_3, FF334E97 + Language.GetValue("Đã đăng bài thành công!"));
 							chrome_0.method_45(int_5, int_6);
+							continue;
+						}
+						if (num7 != 2)
+						{
+							Commom.Log("HDDangStatus: dang bai WWW that bai (" + (failWWW + 1) + "/3)");
+							if (++failWWW >= 3)
+							{
+								break;
+							}
 							continue;
 						}
 					}
@@ -17131,10 +17147,18 @@ public partial class fMain : Form
 						}
 						break;
 					}
+					if (++failWWW >= 3)
+					{
+						break;
+					}
 					continue;
 				}
 				catch
 				{
+					if (++failWWW >= 3)
+					{
+						break;
+					}
 					continue;
 				}
 			}
@@ -19981,7 +20005,7 @@ public partial class fMain : Form
 			goto end_IL_0102;
 			IL_017e:
 			int num8 = Base.rd.Next(minValue, num + 1);
-			while (num7 < num8 && !Base.smethod_5())
+			while (num7 < num8 && !Base.smethod_5() && !B22AE883.CD930D04())
 			{
 				if (flag4 || (EA84291F != "" && !flag2))
 				{

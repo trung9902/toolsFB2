@@ -359,9 +359,22 @@ public static class AccountsCenterHub
             try { after = driver.FindElement(By.TagName("body")).Text; } catch { }
             string al = after.ToLower();
             bool wrongCode = al.Contains("mã không đúng") || al.Contains("incorrect") || al.Contains("không hợp lệ") || al.Contains("invalid code");
-            if (wrongCode || otpInputsStillThere(driver))
+            bool inputGone = false;
+            try { inputGone = !otpInputs[0].Displayed; } catch (StaleElementReferenceException) { inputGone = true; } catch { }
+            if (wrongCode || otpInputsStillThere(driver) || !inputGone)
             {
                 return "fail (2fa otp not accepted)";
+            }
+            // Positive confirmation: 2FA page must now say it is ON
+            Navigate(chrome, "https://accountscenter.facebook.com/password_and_security/two_factor", 4);
+            HandleReauth(chrome, pass);
+            string bodyOn = "";
+            try { bodyOn = driver.FindElement(By.TagName("body")).Text; } catch { }
+            string bl = bodyOn.ToLower();
+            bool isOn = bodyOn.Contains("Bảo mật hai lớp đang bật") || bl.Contains("two-factor authentication is on") || bodyOn.Contains("Tắt tính năng xác thực") || bl.Contains("turn off two-factor") || bl.Contains("xác thực 2 yếu tố đang bật");
+            if (!isOn)
+            {
+                return "fail (2fa not confirmed on)";
             }
         }
 

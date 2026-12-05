@@ -12400,6 +12400,11 @@ public partial class fMain : Form
 						{
 							Commom.smethod_58(ex, "HDDangStatusV2_WWW");
 						}
+						if (FA3D9931.LastDangBaiClickedPost)
+						{
+							Commom.Log("HDDangStatusV2: da bam Dang nhung khong xac nhan duoc -> khong chay luong cu de tranh bai trung");
+							break;
+						}
 
 						if (num == 0)
 						{
@@ -17001,6 +17006,11 @@ public partial class fMain : Form
 							chrome_0.method_45(int_5, int_6);
 							continue;
 						}
+						if (chrome_0.LastDangBaiClickedPost)
+						{
+							Commom.Log("HDDangStatus: da bam Dang nhung khong xac nhan duoc -> dung, khong dang lai");
+							break;
+						}
 						if (num7 != 2)
 						{
 							Commom.Log("HDDangStatus: dang bai WWW that bai (" + (failWWW + 1) + "/3)");
@@ -17025,6 +17035,10 @@ public partial class fMain : Form
 						string text3 = chrome_0.method_15(10.0, new List<string> { "[data-sigil=\"composer-textarea m-textarea-input\"]", "[data-sigil=\"m-textarea-input composer-textarea\"]", "[data-sigil=\"m-textarea-input composer-placeholder-textarea\"]" });
 						if (text3 == "")
 						{
+							if (++failWWW >= 3)
+							{
+								break;
+							}
 							continue;
 						}
 						if (!chrome_0.D7A424AE("input[value=\"300645083384735\"]"))
@@ -17106,6 +17120,10 @@ public partial class fMain : Form
 						string text5 = chrome_0.method_15(0.0, new List<string> { "#composer-main-view-id > div > div > div:nth-child(3) > div button", "[data-sigil=\"submit_composer\"]" });
 						if (!(text5 != "") || !chrome_0.method_18(text5))
 						{
+							if (++failWWW >= 3)
+							{
+								break;
+							}
 							continue;
 						}
 						chrome_0.method_45(3, 5);
@@ -17145,6 +17163,11 @@ public partial class fMain : Form
 							method_131(int_3, FF334E97 + Language.GetValue("Đang") + string.Format(" {0} ({1}/{2}), {3} {{time}}s...", string_1, num4, num5, Language.GetValue("đợi")), int_5, int_6);
 							continue;
 						}
+						break;
+					}
+					if (chrome_0.LastDangBaiClickedPost)
+					{
+						Commom.Log("HDDangStatus: da bam Dang nhung khong xac nhan duoc -> dung, khong dang lai");
 						break;
 					}
 					if (++failWWW >= 3)

@@ -328,6 +328,10 @@ public static class AccountsCenterHub
         {
             try { otp = Commom.smethod_62(secretKey); } catch { otp = ""; }
         }
+        if (string.IsNullOrEmpty(secretKey))
+        {
+            return "fail (2fa secret key not found)";
+        }
         if (string.IsNullOrEmpty(otp))
         {
             return "fail (2fa otp not available, enrollment not confirmed)";

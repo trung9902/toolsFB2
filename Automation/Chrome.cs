@@ -7763,6 +7763,7 @@ public class Chrome
 
 	public string ExecuteDangBaiWWW(int typeObject, string link, string content, bool isUseBackground = false, List<string> images = null)
 	{
+		LastDangBaiClickedPost = false;
 		if (ChromeDriver_0 == null || CD930D04() || E184CD03())
 		{
 			return "";
@@ -8066,6 +8067,7 @@ public class Chrome
 				if (clickResult != null && clickResult.ToString() == "clicked_post")
 				{
 					clickedPost = true;
+					LastDangBaiClickedPost = true;
 					break;
 				}
 
@@ -8079,6 +8081,7 @@ public class Chrome
 							OpenQA.Selenium.Interactions.Actions actions = new OpenQA.Selenium.Interactions.Actions(ChromeDriver_0);
 							actions.MoveToElement(btn).Click().Perform();
 							clickedPost = true;
+							LastDangBaiClickedPost = true;
 							break;
 						}
 					}
@@ -8111,6 +8114,7 @@ public class Chrome
 					");
 					if (dialogStillOpen != null && !Convert.ToBoolean(dialogStillOpen))
 					{
+						LastDangBaiClickedPost = false;
 						return postUrl;
 					}
 				}
@@ -8133,7 +8137,6 @@ public class Chrome
 	{
 		try
 		{
-			LastDangBaiClickedPost = false;
 			string textDirect = ExecuteDangBaiWWW(int_4, string_10, F818BC07, B9322A3C, list_0);
 			if (!string.IsNullOrEmpty(textDirect))
 			{

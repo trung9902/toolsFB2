@@ -2756,14 +2756,19 @@ if (/^react with like to .+post/i.test(aria) || /^th\u00edch b\u00e0i vi\u1ebft/
         if (element == null) return false;
         try
         {
-            ((IJavaScriptExecutor)driver).ExecuteScript("arguments[0].scrollIntoView({behavior: 'smooth', block: 'center'});", element);
-            Sleep(0.3);
+            ((IJavaScriptExecutor)driver).ExecuteScript("arguments[0].scrollIntoView({behavior: 'instant', block: 'center'});", element);
+            Sleep(0.6);
         }
         catch { }
 
         try
         {
-            new Actions(driver).MoveToElement(element).Perform();
+            var hv = new Actions(driver);
+            hv.MoveToElement(element, 1, 1).Perform();
+            Sleep(0.15);
+            hv.MoveToElement(element, 3, 3).Perform();
+            Sleep(0.15);
+            hv.MoveToElement(element).Perform();
         }
         catch { }
 

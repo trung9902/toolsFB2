@@ -181,7 +181,7 @@ public static class FacebookActionsHub
             IWebElement post = null;
             for (int pick = 0; pick < 4 && post == null; pick++)
             {
-                post = GetPostElementWWW(driver, indexPost, "data-lush-reacted", null, allowAdsR);
+                post = GetPostElementWWW(driver, indexPost, "data-lush-reacted", null, allowAdsR, !reaction.Equals("Like", StringComparison.OrdinalIgnoreCase));
                 if (post == null)
                 {
                     Commom.Log("ReactionWWW: no unprocessed post visible, scrolling to load more (" + (pick + 1) + "/4)");
@@ -203,7 +203,7 @@ public static class FacebookActionsHub
                 // Fallback: try scrolling down slightly to lazy-load feed and search again
                 ScrollDown(driver, 500);
                 Sleep(1.2);
-                post = GetPostElementWWW(driver, indexPost, "data-lush-reacted", null, allowAdsR);
+                post = GetPostElementWWW(driver, indexPost, "data-lush-reacted", null, allowAdsR, !reaction.Equals("Like", StringComparison.OrdinalIgnoreCase));
                 likeBtn = FindLikeButtonInPost(driver, post);
             }
 
@@ -1867,7 +1867,7 @@ public static class FacebookActionsHub
     /// Retrieves post container element on Facebook Desktop WWW.
     /// </summary>
     private const string PickPostJs = @"
-        var skipKey = arguments[0], preferKey = arguments[1], allowAds = !!arguments[2];
+        var skipKey = arguments[0], preferKey = arguments[1], allowAds = !!arguments[2], noReel = !!arguments[3];
         function isPostAnchor(b) { var l = (b.getAttribute('aria-label') || '').normalize('NFC'); return /^comment on .+post/i.test(l) || /^b\u00ecnh lu\u1eadn v\u1ec1 b\u00e0i vi\u1ebft/i.test(l) || /^(react with|b\u00e0y t\u1ecf c\u1ea3m x\u00fac).+(post|b\u00e0i vi\u1ebft)/i.test(l) || /^actions for this post/i.test(l); }
         function isNested(el, root) { var a = el.closest('div[role=""article""]'); if (!a || a === root || !root.contains(a)) return false; var bs = a.querySelectorAll('[role=""button""][aria-label]'); for (var i = 0; i < bs.length; i++) { if (isPostAnchor(bs[i])) return false; } return true; }
         function sig(el) {
@@ -1912,6 +1912,7 @@ public static class FacebookActionsHub
             }
             if (posts.indexOf(node) === -1 && node.getBoundingClientRect().height > 80) posts.push(node);
         }
+        if (noReel) { var nr = posts.filter(function(p){ return !p.querySelector('a[href*=""/reel/""],a[href*=""/reels/""],a[href*=""/watch/""]'); }); if (nr.length) posts = nr; }
         if (!allowAds) posts = posts.filter(function(p) {
             if (p.querySelector('a[href*=""/ads/about""],[aria-label=""Được tài trợ""],[aria-label=""Sponsored""]')) return false;
             var tx = ((p.innerText || '') + '').slice(0, 400).normalize('NFC');
@@ -1935,7 +1936,7 @@ public static class FacebookActionsHub
         fresh[0].scrollIntoView({ behavior: 'instant', block: 'start' });
         return fresh[0];";
 
-    private static IWebElement GetPostElementWWW(IWebDriver driver, int indexPost, string skipAttr = null, string preferAttr = null, bool allowAds = false)
+    private static IWebElement GetPostElementWWW(IWebDriver driver, int indexPost, string skipAttr = null, string preferAttr = null, bool allowAds = false, bool noReel = false)
     {
         if (driver == null) return null;
         if (skipAttr != null)
@@ -1943,7 +1944,7 @@ public static class FacebookActionsHub
             try
             {
                 var js = (IJavaScriptExecutor)driver;
-                var picked = js.ExecuteScript(PickPostJs, skipAttr, preferAttr, allowAds) as IWebElement;
+                var picked = js.ExecuteScript(PickPostJs, skipAttr, preferAttr, allowAds, noReel) as IWebElement;
                 Commom.Log("GetPostElementWWW(" + skipAttr + "): posts/unprocessed=" + js.ExecuteScript("return window.__lushDbg || ''") + " picked=" + (picked != null));
                 if (picked != null) Sleep(0.6);
                 return picked;

@@ -248,7 +248,8 @@ public static class FacebookActionsHub
                 Commom.Log("ReactionWWW: reacted '" + reaction + "' on a post, url=" + SafeUrl(driver));
                 return ResultJson(true);
             }
-            Commom.Log("ReactionWWW: click failed");
+            Commom.Log("ReactionWWW: click failed (reaction dock never appeared for '" + reaction + "') -> skipping this post");
+            MarkPost(driver, post, "data-lush-reacted");
             return ResultJson(false, "Failed to click Like/Reaction button");
         }
         catch (Exception ex)
@@ -307,6 +308,28 @@ public static class FacebookActionsHub
                 reactionEl = FindReactionElementInDock(driver, reaction);
             }
             catch { }
+        }
+
+        // Reel cards / narrow layouts: hover shows no dock -> try press-and-hold like a touch long-press, then mouse wiggle
+        if (reactionEl == null)
+        {
+            try
+            {
+                var act = new OpenQA.Selenium.Interactions.Actions(driver);
+                act.MoveToElement(likeBtn, 3, 3).Perform();
+                Sleep(0.3);
+                act.MoveToElement(likeBtn, 6, 5).Perform();
+                Sleep(1.2);
+                reactionEl = FindReactionElementInDock(driver, reaction);
+                if (reactionEl == null)
+                {
+                    act.MoveToElement(likeBtn).ClickAndHold().Perform();
+                    Sleep(1.4);
+                    reactionEl = FindReactionElementInDock(driver, reaction);
+                    if (reactionEl == null) { try { act.Release().Perform(); } catch { } }
+                }
+            }
+            catch (Exception ex) { Commom.Log("PerformReaction long-press error: " + ex.Message); }
         }
 
         if (reactionEl != null)

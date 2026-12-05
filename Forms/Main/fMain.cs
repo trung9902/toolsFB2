@@ -12353,6 +12353,7 @@ public partial class fMain : Form
 				{
 					if (!FA3D9931.CD930D04())
 					{
+						FA3D9931.LastDangBaiClickedPost = false;
 						try
 						{
 							string content = "";
@@ -16931,6 +16932,7 @@ public partial class fMain : Form
 				{
 					break;
 				}
+				chrome_0.LastDangBaiClickedPost = false;
 				method_130(int_3, FF334E97 + Language.GetValue("Đang") + $" {string_1} ({num4}/{num5})...");
 				try
 				{

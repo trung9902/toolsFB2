@@ -2077,7 +2077,7 @@ if (/^react with like to .+post/i.test(aria) || /^th\u00edch b\u00e0i vi\u1ebft/
         switch (reaction)
         {
             case "Love":
-                enViLabels = new[] { "Love", "Yêu thích", "tim" };
+                enViLabels = new[] { "Love", "Yêu thích" };
                 break;
             case "Care":
                 enViLabels = new[] { "Care", "Thương thương" };
@@ -2099,24 +2099,35 @@ if (/^react with like to .+post/i.test(aria) || /^th\u00edch b\u00e0i vi\u1ebft/
                 break;
         }
 
-        var dock = FindElementByMultipleSelectors(driver,
-            "div[aria-label='Reactions']",
-            "div[aria-label='Cảm xúc']",
-            "div[role='toolbar'][aria-label*='Reaction']",
-            "div[role='toolbar']");
-
-        ISearchContext searchContext = (ISearchContext)dock ?? driver;
-
-        foreach (var label in enViLabels)
+        string jsDock = @"
+            var labels = (arguments[0] || []).map(function(x){ return String(x).normalize('NFC').toLowerCase(); });
+            var docks = document.querySelectorAll('[role=""toolbar""],[role=""dialog""],[role=""menu""],div[aria-label]');
+            var seen = [];
+            for (var d = 0; d < docks.length; d++) {
+                var dk = docks[d];
+                var da = (dk.getAttribute('aria-label') || '').normalize('NFC').toLowerCase();
+                if (!(da === 'reactions' || da === 'cảm xúc' || da === 'reaction' || da === 'bày tỏ cảm xúc')) continue;
+                var r0 = dk.getBoundingClientRect(); if (r0.width <= 0 || r0.height <= 0) continue;
+                var items = dk.querySelectorAll('[aria-label],[role=""button""],[role=""menuitem""]');
+                for (var k = 0; k < items.length; k++) {
+                    var it = items[k];
+                    var a = (it.getAttribute('aria-label') || '').normalize('NFC').toLowerCase().trim();
+                    var rr = it.getBoundingClientRect(); if (rr.width <= 0 || rr.height <= 0) continue;
+                    seen.push(a);
+                    for (var q = 0; q < labels.length; q++) { if (a === labels[q] || a.indexOf(labels[q] + ' ') === 0) return it; }
+                }
+            }
+            window.__lushDockSeen = seen.join(' | ');
+            return null;";
+        IWebElement found = null;
+        try { found = ((IJavaScriptExecutor)driver).ExecuteScript(jsDock, enViLabels) as IWebElement; } catch { }
+        if (found == null)
         {
-            var el = FindElementByMultipleSelectors(searchContext,
-                $"[aria-label='{label}']",
-                $"[aria-label*='{label}']",
-                $"[data-reaction*='{label}']");
-            if (el != null) return el;
+            string seenLbl = "";
+            try { seenLbl = ((IJavaScriptExecutor)driver).ExecuteScript("return window.__lushDockSeen || ''") as string; } catch { }
+            Commom.Log("FindReactionElementInDock: dock/label '" + reaction + "' not found; dock items=[" + seenLbl + "]");
         }
-
-        return FindElementByText(driver, "div[role='toolbar'], div[aria-label='Reactions'], div[aria-label='Cảm xúc']", enViLabels, "div");
+        return found;
     }
 
     /// <summary>

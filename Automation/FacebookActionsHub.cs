@@ -310,62 +310,49 @@ public static class FacebookActionsHub
             catch { }
         }
 
-        // Narrow layout: next to the Like button FB renders a small 'Bày tỏ cảm xúc về bài viết của X' (react picker) button
+        // Live DOM probe showed: clicking the small 'Bày tỏ cảm xúc về bài viết' button just toggles Like, and a hover
+        // never opens a dock in this layout. Strategy: Like first, then use the 'Thay đổi cảm xúc Thích' button
+        // that appears after the Like to open the picker.
         if (reactionEl == null)
         {
             try
             {
-                var picker = ((IJavaScriptExecutor)driver).ExecuteScript(@"
-                    var b = arguments[0]; var node = b;
-                    for (var up = 0; up < 6 && node; up++) {
-                        var cands = node.querySelectorAll('[role=""button""][aria-label]');
-                        for (var i = 0; i < cands.length; i++) {
-                            var a = (cands[i].getAttribute('aria-label') || '').normalize('NFC').toLowerCase();
-                            if (cands[i] === b) continue;
-                            if ((/^bày tỏ cảm xúc về bài viết/.test(a) || /^react to /.test(a) || /^thay đổi cảm xúc/.test(a) || /^change .*reaction/.test(a)) && a.indexOf('thích về') === -1) {
-                                var r = cands[i].getBoundingClientRect(); if (r.width > 0 && r.height > 0) return cands[i];
-                            }
-                        }
-                        node = node.parentElement;
-                    }
-                    return null;", likeBtn) as IWebElement;
-                if (picker != null)
+                bool liked = SafeClick(driver, likeBtn);
+                Sleep(1.2);
+                Commom.Log("PerformReaction: liked first (" + liked + "), now looking for 'Thay đổi cảm xúc' button");
+                IWebElement changeBtn = null;
+                for (int w = 0; w < 6 && changeBtn == null; w++)
                 {
-                    Commom.Log("PerformReaction: opening reaction picker button '" + picker.GetAttribute("aria-label") + "'");
-                    SafeHover(driver, picker, 1.0);
+                    changeBtn = ((IJavaScriptExecutor)driver).ExecuteScript(@"
+                        var b = arguments[0]; var node = b;
+                        for (var up = 0; up < 7 && node; up++) {
+                            var cands = node.querySelectorAll('[role=""button""][aria-label]');
+                            for (var i = 0; i < cands.length; i++) {
+                                var a = (cands[i].getAttribute('aria-label') || '').normalize('NFC').toLowerCase();
+                                if (/^thay đổi cảm xúc/.test(a) || /^change .*reaction/.test(a)) {
+                                    var r = cands[i].getBoundingClientRect(); if (r.width > 0 && r.height > 0) return cands[i];
+                                }
+                            }
+                            node = node.parentElement;
+                        }
+                        return null;", likeBtn) as IWebElement;
+                    if (changeBtn == null) Sleep(0.5);
+                }
+                if (changeBtn != null)
+                {
+                    Commom.Log("PerformReaction: change-reaction button '" + changeBtn.GetAttribute("aria-label") + "' found");
+                    SafeHover(driver, changeBtn, 1.2);
                     reactionEl = FindReactionElementInDock(driver, reaction);
                     if (reactionEl == null)
                     {
-                        SafeClick(driver, picker);
-                        Sleep(1.0);
+                        SafeClick(driver, changeBtn);
+                        Sleep(1.2);
                         reactionEl = FindReactionElementInDock(driver, reaction);
                     }
                 }
-                else Commom.Log("PerformReaction: no picker button next to Like");
+                else Commom.Log("PerformReaction: no 'Thay đổi cảm xúc' button after Like");
             }
-            catch (Exception ex) { Commom.Log("PerformReaction picker error: " + ex.Message); }
-        }
-
-        // Reel cards / narrow layouts: hover shows no dock -> try press-and-hold like a touch long-press, then mouse wiggle
-        if (reactionEl == null)
-        {
-            try
-            {
-                var act = new OpenQA.Selenium.Interactions.Actions(driver);
-                act.MoveToElement(likeBtn, 3, 3).Perform();
-                Sleep(0.3);
-                act.MoveToElement(likeBtn, 6, 5).Perform();
-                Sleep(1.2);
-                reactionEl = FindReactionElementInDock(driver, reaction);
-                if (reactionEl == null)
-                {
-                    act.MoveToElement(likeBtn).ClickAndHold().Perform();
-                    Sleep(1.4);
-                    reactionEl = FindReactionElementInDock(driver, reaction);
-                    if (reactionEl == null) { try { act.Release().Perform(); } catch { } }
-                }
-            }
-            catch (Exception ex) { Commom.Log("PerformReaction long-press error: " + ex.Message); }
+            catch (Exception ex) { Commom.Log("PerformReaction change-reaction error: " + ex.Message); }
         }
 
         if (reactionEl != null)

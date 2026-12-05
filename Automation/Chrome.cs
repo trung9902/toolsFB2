@@ -3078,7 +3078,34 @@ public class Chrome
 		{
 			text = list.First();
 		}
-		return $"//*[@aria-label=\"Reactions\" and not(ancestor::*/@hidden)]//*[contains(@aria-label,\"{text}\")]";
+		return ReactionTrayXPath(text);
+	}
+
+	internal static string ReactionTrayXPath(string reactionEn)
+	{
+		string vn;
+		switch (reactionEn)
+		{
+		case "Like":
+			vn = "Thích";
+			break;
+		case "Love":
+			vn = "Yêu thích";
+			break;
+		case "Care":
+			vn = "Thương thương";
+			break;
+		case "Sad":
+			vn = "Buồn";
+			break;
+		case "Angry":
+			vn = "Phẫn nộ";
+			break;
+		default:
+			vn = reactionEn;
+			break;
+		}
+		return "//*[(@aria-label=\"Reactions\" or @aria-label=\"Cảm xúc\") and not(ancestor::*/@hidden)]//*[contains(@aria-label,\"" + reactionEn + "\") or contains(@aria-label,\"" + vn + "\")]";
 	}
 
 	private List<string> EF32BE86(List<string> EE81D6BC)
@@ -7210,62 +7237,76 @@ public class Chrome
 
 	internal bool A42C8002(string string_10)
 	{
-		GClass4 gClass = new GClass4();
-		gClass.method_4("success", false);
-		if (!D7A424AE("[aria-label=\"Go to News Feed\" i]"))
+		string selNoPage = "[aria-label=\"Go to News Feed\" i], [aria-label=\"Đi tới Bảng feed\" i], [aria-label=\"Đi đến Bảng feed\" i]";
+		string selYes = "[aria-label=\"Yes\" i], [aria-label=\"Có\" i]";
+		string xAudience = "//*[@role=\"dialog\" and (@aria-label=\"Select audience\" or @aria-label=\"Chọn đối tượng\")]";
+		string xAudiencePublic = "(" + xAudience + "//*[@role=\"radio\" and .//*[normalize-space(text())=\"Public\" or normalize-space(text())=\"Công khai\"]])[1]";
+		string xAudienceDone = "(" + xAudience + "//*[@aria-label=\"Done\" or @aria-label=\"Xong\"])[1]";
+		string xPrivacy = "(//*[@role=\"dialog\" and (contains(@aria-label,\"Recommend\") or contains(@aria-label,\"recommend\") or contains(@aria-label,\"Đề xuất\") or contains(@aria-label,\"đề xuất\"))]//*[contains(@aria-label,\"Edit privacy\") or contains(@aria-label,\"Chỉnh sửa quyền riêng tư\")])[1]";
+		string xTextbox = "(//*[@role=\"dialog\"]//*[@role=\"textbox\"])[1]";
+		string xPost = "(//*[@role=\"dialog\"]//*[@role=\"button\" and (@aria-label=\"Post\" or @aria-label=\"Đăng\")])[1]";
+		if (D7A424AE(selNoPage))
 		{
-			int tickCount = Environment.TickCount;
-			int num = 60;
-			while (!E184CD03() && !CD930D04() && Environment.TickCount - tickCount <= num * 1000)
+			Commom.Log("[DanhGiaPage] Trang không có mục Đánh giá/Đề xuất (Go to News Feed): " + GetURL());
+			return false;
+		}
+		if (method_15(15.0, new List<string> { selYes, xTextbox, xAudience }) == "")
+		{
+			Commom.Log("[DanhGiaPage] Không thấy nút Có/Yes (Đề xuất) hay hộp viết đánh giá trên " + GetURL());
+			return false;
+		}
+		int privacyTries = 0;
+		int tickCount = Environment.TickCount;
+		while (!E184CD03() && !CD930D04() && Environment.TickCount - tickCount <= 60000)
+		{
+			if (D7A424AE(xAudience))
 			{
-				string text = method_15(0.0, new List<string> { "[aria-label=\"Yes\" i]" });
-				string text2 = text;
-				string text3 = text2;
-				if (text3 == "[aria-label=\"Yes\" i]")
+				if (!method_19(xAudiencePublic))
 				{
-					if (D7A424AE("[aria-label=\"Select audience\"][role=\"dialog\"]"))
-					{
-						method_19("//*[@aria-label=\"Select audience\"]//*[@data-visualcompletion=\"ignore-dynamic\"]//*[@role=\"radio\"]//*[translate(text(), 'ABCDEFGHIJKLMNOPQRSTUVWXYZ', 'abcdefghijklmnopqrstuvwxyz') = 'public']");
-						F8091028(2.0);
-						method_18("[aria-label=\"Select audience\"][role=\"dialog\"] [aria-label=\"Done\"]");
-					}
-					else if (D7A424AE("[aria-label*=\"Recommend\"][role=\"dialog\"]") && method_6("[aria-label*=\"Recommend\"][role=\"dialog\"] [aria-label*=\"Edit privacy\" i]") != "Public")
-					{
-						method_18("[aria-label*=\"Recommend\"][role=\"dialog\"] [aria-label*=\"Edit privacy\" i]");
-					}
-					else if (D7A424AE("[role=\"dialog\"] [role=\"textbox\"]"))
-					{
-						if (D7A424AE("[aria-label=\"Select audience\"][role=\"dialog\"]"))
-						{
-							method_19("//*[@aria-label=\"Select audience\"]//*[@data-visualcompletion=\"ignore-dynamic\"]//*[@role=\"radio\"]//*[translate(text(), 'ABCDEFGHIJKLMNOPQRSTUVWXYZ', 'abcdefghijklmnopqrstuvwxyz') = 'public']");
-							F8091028(2.0);
-							method_18("[aria-label=\"Select audience\"][role=\"dialog\"] [aria-label=\"Done\"]");
-						}
-						else
-						{
-							if (!D7A424AE("[aria-label*=\"Recommend\"][role=\"dialog\"]") || !(method_6("[aria-label*=\"Recommend\"][role=\"dialog\"] [aria-label*=\"Edit privacy\" i]") != "Public"))
-							{
-								AE3408BC("[role=\"dialog\"] [role=\"textbox\"]", string_10);
-								F8091028(1.0);
-								method_18("[role=\"dialog\"] [aria-label=\"Post\" i]");
-								if (method_33("[role=\"dialog\"] [aria-label=\"Post\" i]", 30))
-								{
-									gClass.method_4("success", true);
-								}
-								break;
-							}
-							method_18("[aria-label*=\"Recommend\"][role=\"dialog\"] [aria-label*=\"Edit privacy\" i]");
-						}
-					}
-					else
-					{
-						method_18(text);
-					}
+					Commom.Log("[DanhGiaPage] Không chọn được Công khai/Public trong hộp Chọn đối tượng");
 				}
 				F8091028(2.0);
+				method_19(xAudienceDone);
+				F8091028(2.0);
+				continue;
 			}
+			if (D7A424AE(xTextbox))
+			{
+				string privacy = D7A424AE(xPrivacy) ? method_6(xPrivacy) : "";
+				if (privacy != "" && !privacy.Contains("Public") && !privacy.Contains("Công khai") && privacyTries < 2)
+				{
+					privacyTries++;
+					method_19(xPrivacy);
+					F8091028(2.0);
+					continue;
+				}
+				if (!method_22(xTextbox, string_10) || method_6(xTextbox).Trim() == "")
+				{
+					Commom.Log("[DanhGiaPage] Không nhập được nội dung đánh giá vào hộp văn bản");
+					return false;
+				}
+				F8091028(1.0);
+				if (!D7A424AE(xPost) || !method_19(xPost))
+				{
+					Commom.Log("[DanhGiaPage] Không tìm thấy/không bấm được nút Đăng/Post");
+					return false;
+				}
+				if (method_33(xPost, 30) && !D7A424AE(xTextbox))
+				{
+					Commom.Log("[DanhGiaPage] Đã đăng đánh giá (hộp thoại đã đóng sau khi bấm Đăng)");
+					return true;
+				}
+				Commom.Log("[DanhGiaPage] Đã bấm Đăng nhưng hộp thoại không đóng sau 30s");
+				return false;
+			}
+			if (D7A424AE(selYes))
+			{
+				method_19(selYes);
+			}
+			F8091028(2.0);
 		}
-		return gClass.method_3("success");
+		Commom.Log("[DanhGiaPage] Hết thời gian 60s mà chưa hoàn tất luồng đánh giá");
+		return false;
 	}
 
 	internal string method_103(bool F322969C, List<string> DC12169C)
@@ -8595,129 +8636,171 @@ public class Chrome
 		{
 			string_10 = Regex.Match(string_10, "comment_id=(\\d+)").Groups[1].Value;
 		}
-		GClass4 gClass = new GClass4();
-		gClass.method_4("success", false);
-		gClass.method_4("error", "");
-		gClass.method_4("commentId", "");
-		bool flag = ((E28DC710 != "") ? true : false);
-		bool flag2 = ((string_11 != "") ? true : false);
-		if (D7A424AE("[aria-label=\"See all\"]"))
+		if (!Regex.IsMatch(string_10 ?? "", "^\\d+$"))
 		{
-			method_19("[aria-label=\"See all\"]");
-			F8091028(2.0);
+			Commom.Log("[PhanHoiBinhLuan] Không có comment_id hợp lệ ('" + string_10 + "') -> không phản hồi bình luận ngẫu nhiên");
+			return false;
 		}
-		string text = method_15(0.0, new List<string>
+		bool flag = E28DC710 != "";
+		bool flag2 = string_11 != "";
+		bool wantReact = D3AFF613 != "";
+		bool wantReply = flag || flag2;
+		bool reactOk = false;
+		bool replyOk = false;
+		string error = "";
+		string linkCond = ".//a[contains(@href,\"comment_id=" + string_10 + "\") and not(contains(@href,\"reply_comment_id=\"))]";
+		string text = "(//*[@role=\"article\"][" + linkCond + "][not(.//*[@role=\"article\"][" + linkCond + "])])[1]";
+		if (!D7A424AE(text, 10.0))
 		{
-			"//*[contains(@aria-label, \"Comment by\") or contains(@aria-label, \"Comment as\")][.//*[contains(@href,\"comment_id=" + string_10 + "\")]]",
-			"//*[(contains(@aria-label, \"Comment by\") or contains(@aria-label, \"Comment as\")) and parent::*//*[contains(@aria-label,\"Reply to\") or contains(@aria-label,\"Reply as\") or contains(@aria-label,\"Write a\")]]"
-		});
-		if (text == "")
-		{
-			gClass.method_4("error", "not_found_post");
-		}
-		else
-		{
-			string text2 = text + "//*[(@aria-label=\"React\" or (contains(@aria-label,\"Change \") and contains(@aria-label,\" reaction\")))]";
-			string text3 = text + "//*[text()=\"Reply\"]";
-			string text4 = text + "//parent::*//parent::*";
-			string text5 = text4 + "//*[contains(@aria-label,\"Reply to\") or contains(@aria-label,\"Reply as\") or contains(@aria-label,\"Write a\")]";
-			string string_12 = "(" + text4 + "//input[@type=\"file\"])[last()]";
-			string d88CF43E = text4 + "//*[@aria-label=\"Comment\"]";
-			string text6 = text4 + "//*[@aria-label=\"Edit or delete this\"]";
-			if (D3AFF613 != "" && D7A424AE(text2))
+			string seeAll = "[aria-label=\"See all\"], [aria-label=\"Xem tất cả\"]";
+			if (D7A424AE(seeAll))
 			{
-				method_20(text2, 2);
-				method_21(text2);
+				method_19(seeAll);
 				F8091028(2.0);
-				if (Commom.smethod_45(D3AFF613))
+			}
+			if (!D7A424AE(text, 5.0))
+			{
+				Commom.Log("[PhanHoiBinhLuan] Không tìm thấy bình luận comment_id=" + string_10 + " trên " + GetURL());
+				return false;
+			}
+		}
+		string text2 = "(" + text + "//*[@role=\"button\" and (@aria-label=\"React\" or @aria-label=\"Like\" or @aria-label=\"Thích\" or @aria-label=\"Bày tỏ cảm xúc\" or (contains(@aria-label,\"Change \") and contains(@aria-label,\" reaction\")) or contains(@aria-label,\"Thay đổi cảm xúc\") or starts-with(@aria-label,\"Remove \") or starts-with(@aria-label,\"Gỡ \"))])[1]";
+		string text3 = "(" + text + "//*[(@role=\"button\" and (normalize-space(.)=\"Reply\" or normalize-space(.)=\"Phản hồi\" or normalize-space(.)=\"Trả lời\")) or text()=\"Reply\" or text()=\"Phản hồi\" or text()=\"Trả lời\"])[1]";
+		string text4 = text + "/parent::*/parent::*";
+		string xBoxReply = "(" + text4 + "//*[(@role=\"textbox\" or @contenteditable=\"true\") and (contains(@aria-label,\"Reply\") or contains(@aria-label,\"Phản hồi\") or contains(@aria-label,\"phản hồi\") or contains(@aria-label,\"Trả lời\") or contains(@aria-label,\"trả lời\"))])[1]";
+		string xBoxWrite = "(" + text4 + "//*[(@role=\"textbox\" or @contenteditable=\"true\") and (contains(@aria-label,\"Write a\") or contains(@aria-label,\"Comment as\") or contains(@aria-label,\"Viết\") or contains(@aria-label,\"Bình luận dưới tên\"))])[1]";
+		string string_12 = "(" + text4 + "//input[@type=\"file\"])[last()]";
+		string text6 = text4 + "//*[contains(@aria-label,\"Edit or delete\") or contains(@aria-label,\"Chỉnh sửa hoặc xóa\")]";
+		if (wantReact)
+		{
+			string reactName = D3AFF613;
+			if (reactName.Contains("|"))
+			{
+				reactName = reactName.Split('|').ToList().smethod_8();
+			}
+			string[] reactions = "Like|Love|Care|Haha|Wow|Sad|Angry".Split('|');
+			int reactionIdx;
+			if (int.TryParse(reactName, out reactionIdx))
+			{
+				reactName = (reactionIdx >= 0 && reactionIdx < reactions.Length) ? reactions[reactionIdx] : "Like";
+			}
+			if (!D7A424AE(text2))
+			{
+				Commom.Log("[PhanHoiBinhLuan] Không thấy nút Thích/Bày tỏ cảm xúc của bình luận " + string_10);
+			}
+			else
+			{
+				string beforeLabel = B9BE8807(text2, "aria-label");
+				string before = beforeLabel + "|" + method_6(text2);
+				if (Regex.IsMatch(beforeLabel, "^(Remove |Gỡ |Change |Thay đổi)"))
 				{
-					string[] reactions = "Like|Love|Care|Haha|Wow|Sad|Angry".Split('|');
-					if (int.TryParse(D3AFF613, out int reactionIdx) && reactionIdx >= 0 && reactionIdx < reactions.Length)
+					reactOk = true;
+					Commom.Log("[PhanHoiBinhLuan] Bình luận " + string_10 + " đã có cảm xúc từ trước (" + beforeLabel + "), không bấm lại");
+				}
+				else
+				{
+					method_20(text2, 2);
+					method_148(text2);
+					string xTray = "(" + ReactionTrayXPath(reactName) + ")[last()]";
+					if (D7A424AE(xTray, 4.0))
 					{
-						D3AFF613 = reactions[reactionIdx];
+						method_19(xTray);
+					}
+					else if (reactName == "Like")
+					{
+						method_18(text2);
+					}
+					else
+					{
+						Commom.Log("[PhanHoiBinhLuan] Không mở được bảng cảm xúc (Reactions/Cảm xúc) cho bình luận " + string_10);
+					}
+					F8091028(2.0);
+					string after = D7A424AE(text2) ? (B9BE8807(text2, "aria-label") + "|" + method_6(text2)) : "";
+					if (after != "" && after != before)
+					{
+						reactOk = true;
+					}
+					else
+					{
+						Commom.Log("[PhanHoiBinhLuan] Không xác minh được cảm xúc '" + reactName + "' cho bình luận " + string_10 + " (trạng thái nút không đổi)");
 					}
 				}
-				else if (D3AFF613.Contains("|"))
-				{
-					D3AFF613 = D3AFF613.Split('|').ToList().smethod_8();
-				}
-				string text7 = "(//*[@aria-label=\"Reactions\"]//*[contains(@aria-label,\"" + D3AFF613 + "\")])[last()]";
-				if (D7A424AE(text7, 5.0) && method_19(text7))
-				{
-					gClass.method_4("success", true);
-					F8091028(2.0);
-				}
 			}
-			if ((flag || flag2) && D7A424AE(text3))
+		}
+		if (wantReply)
+		{
+			if (!D7A424AE(text3))
+			{
+				Commom.Log("[PhanHoiBinhLuan] Không thấy nút Phản hồi/Reply của bình luận " + string_10);
+			}
+			else
 			{
 				int num = method_30(text6);
-				List<string> list = new List<string>();
-				for (int i = 1; i < num + 1; i++)
-				{
-					string item = F79D3F1F(method_7("(" + text6 + "//ancestor::*[contains(@aria-label,\"Reply by\")])[" + i + "]"), "reply_comment_id=(\\d+)&");
-					list.Add(item);
-				}
 				method_19(text3);
 				F8091028(2.0);
-				if (flag)
+				string xBox = method_15(5.0, new List<string> { xBoxReply, xBoxWrite });
+				bool ready = xBox != "";
+				if (!ready)
 				{
-					method_20(text5);
-					AE3408BC(text5, E28DC710 + " ", E01F871E: true);
-					F8091028(2.0);
+					Commom.Log("[PhanHoiBinhLuan] Không thấy ô nhập phản hồi sau khi bấm Phản hồi (comment_id=" + string_10 + ")");
 				}
-				if (flag2 && D7A424AE(string_12))
+				if (ready && flag)
 				{
-					method_24(string_12, string_11);
-					method_15(60.0, new List<string>
-					{
-						text4 + "//img[contains(@class,\"scaledImageFit\")]",
-						text4 + "//*[@aria-live=\"polite\"]"
-					});
+					method_20(xBox);
+					ready = method_22(xBox, E28DC710) && method_6(xBox).Trim() != "";
 					F8091028(2.0);
-				}
-				method_19(d88CF43E);
-				int num2 = 60;
-				int tickCount = Environment.TickCount;
-				while (true)
-				{
-					if (!CD930D04() && !E184CD03())
+					if (!ready)
 					{
-						if (method_30(text6) <= num)
+						Commom.Log("[PhanHoiBinhLuan] Không nhập được nội dung phản hồi");
+					}
+				}
+				if (ready && flag2)
+				{
+					if (D7A424AE(string_12))
+					{
+						method_24(string_12, string_11);
+						method_15(60.0, new List<string>
 						{
-							if (!D6BBEDA3())
-							{
-								if (Environment.TickCount - tickCount >= num2 * 1000)
-								{
-									break;
-								}
-								F8091028(1.0);
-								continue;
-							}
-							gClass.method_4("error", "fb_blocked");
+							text4 + "//img[contains(@class,\"scaledImageFit\")]",
+							text4 + "//*[@aria-live=\"polite\"]"
+						});
+						F8091028(2.0);
+					}
+					else
+					{
+						ready = false;
+						Commom.Log("[PhanHoiBinhLuan] Không thấy input ảnh trong ô phản hồi");
+					}
+				}
+				if (ready)
+				{
+					F217FA96(xBox);
+					int tickCount = Environment.TickCount;
+					while (!CD930D04() && !E184CD03() && Environment.TickCount - tickCount < 60000)
+					{
+						if (method_30(text6) > num)
+						{
+							replyOk = true;
 							break;
 						}
-						num = method_30(text6);
-						for (int j = 1; j < num + 1; j++)
+						if (D6BBEDA3())
 						{
-							string text8 = F79D3F1F(method_7("(" + text6 + "//ancestor::*[contains(@aria-label,\"Reply by\")])[" + j + "]"), "reply_comment_id=(\\d+)&");
-							if (!list.Contains(text8))
-							{
-								gClass.method_4("commentId", text8);
-								break;
-							}
+							error = "fb_blocked";
+							break;
 						}
-						gClass.method_4("success", true);
-						break;
+						F8091028(1.0);
 					}
-					gClass.method_4("error", "chrome_closed");
-					break;
+					if (!replyOk)
+					{
+						Commom.Log("[PhanHoiBinhLuan] Không xác minh được phản hồi mới dưới bình luận " + string_10 + (error != "" ? " (" + error + ")" : ""));
+					}
 				}
 			}
 		}
-		bool result;
-		if (!(result = Convert.ToBoolean(gClass.method_3("success"))))
+		bool result = (wantReact || wantReply) && (!wantReact || reactOk) && (!wantReply || replyOk);
+		if (!result)
 		{
-			EE37E6A7 = gClass.BDB80B23("error") == "fb_blocked";
+			EE37E6A7 = error == "fb_blocked";
 		}
 		return result;
 	}
@@ -8727,21 +8810,23 @@ public class Chrome
 		return Regex.Match(C1B463B1, ABB0483A).Groups[1].Value;
 	}
 
-	internal bool method_115(int AC2C171E, int int_4, List<string> list_0)
+	internal int method_115(int AC2C171E, int int_4, List<string> list_0)
 	{
 		string string_ = "[{\"name\":\"id\", \"value\":\"\", \"type\":\"text\"}" + $",{{\"name\":\"count\", \"value\":\"{AC2C171E}\", \"type\":\"number\"}}" + $",{{\"name\":\"typeInvite\", \"value\":\"{int_4}\", \"type\":\"number\"}}" + ",{\"name\":\"arrNames\", \"value\":\"" + string.Join("|", list_0) + "\", \"type\":\"text\"}]";
 		string json = method_66("MoiBanBeVaoNhomWWW", string_);
 		JObject jObject = ParseHubReply("MoiBanBeVaoNhomWWW", json);
 		if (jObject == null)
 		{
-			return false;
+			return 0;
 		}
-		bool result;
-		if (!(result = Convert.ToBoolean(jObject["success"])))
+		if (!Convert.ToBoolean(jObject["success"]))
 		{
 			EE37E6A7 = jObject["error"]?.ToString() == "fb_blocked";
+			return 0;
 		}
-		return result;
+		int invited = 0;
+		int.TryParse(jObject["invited"]?.ToString() ?? "0", out invited);
+		return invited;
 	}
 
 	internal bool method_116(string FFA2F437, string string_10)

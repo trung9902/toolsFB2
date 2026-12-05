@@ -549,6 +549,9 @@ public static class FacebookGroupFriendHub
                             var cbs = dlg.querySelectorAll('input[type=""checkbox""], [role=""checkbox""]');
                             for (var c = 0; c < cbs.length && selected < maxCount; c++) {
                                 var cb = cbs[c];
+                                var row = cb.closest('[role=""listitem""], [role=""row""], li, label') || cb.parentElement;
+                                var rowText = (((row && row.innerText) || '') + ' ' + (cb.getAttribute('aria-label') || '')).toLowerCase();
+                                if (rowText.indexOf(name) === -1) continue;
                                 var isChecked = cb.checked || cb.getAttribute('aria-checked') === 'true';
                                 if (!isChecked) {
                                     cb.click();
@@ -572,10 +575,35 @@ public static class FacebookGroupFriendHub
                 } catch(e) { return 'error: ' + e.message; }
             ";
 
-            RunScript(chrome, selectFriendsScript, count, typeInvite, arrNames);
+            string selRes = RunScript(chrome, selectFriendsScript, count, typeInvite, arrNames)?.ToString() ?? "";
             Sleep(chrome, 1.0);
+            int selected = 0;
+            if (selRes.StartsWith("selected_")) int.TryParse(selRes.Substring(9), out selected);
+            string countCheckedScript = @"
+                try {
+                    var dlgs = document.querySelectorAll('div[role=""dialog""]');
+                    if (!dlgs || dlgs.length === 0) return '0';
+                    var dlg = dlgs[dlgs.length - 1];
+                    var cbs = dlg.querySelectorAll('input[type=""checkbox""], [role=""checkbox""]');
+                    var n = 0;
+                    for (var i = 0; i < cbs.length; i++) {
+                        var cb = cbs[i];
+                        if (cb.disabled || cb.getAttribute('aria-disabled') === 'true') continue;
+                        if (cb.checked || cb.getAttribute('aria-checked') === 'true') n++;
+                    }
+                    return String(n);
+                } catch(e) { return '0'; }
+            ";
+            int checkedNow = 0;
+            int.TryParse(RunScript(chrome, countCheckedScript)?.ToString() ?? "0", out checkedNow);
+            selected = Math.Min(selected, checkedNow);
+            if (selected <= 0)
+            {
+                Commom.Log("MoiBanBeVaoNhomWWW: khong chon duoc ban be nao trong dialog moi (" + selRes + ", checked=" + checkedNow + ")");
+                return "{\"success\": false, \"error\": \"no_friend_selected\"}";
+            }
 
-            // 3. Click "Gửi lời mời" / "Send invites" button in dialog
+            // 3. Click "Gửi lời mời" / "Send invites" button in dialog (exact labels only, no fallback)
             string sendInvitesScript = @"
                 try {
                     var dlgs = document.querySelectorAll('div[role=""dialog""]');
@@ -586,39 +614,55 @@ public static class FacebookGroupFriendHub
                         var btn = btns[i];
                         var a = (btn.getAttribute('aria-label') || '').toLowerCase().trim();
                         var t = (btn.innerText || '').toLowerCase().trim();
-                        if (a.includes('cancel') || a.includes('hủy') || a.includes('đóng') || a.includes('close') ||
-                            t === 'hủy' || t === 'cancel' || t === 'đóng' || t === 'close') {
-                            continue;
-                        }
-                        if (a.includes('gửi lời mời') || a.includes('send invites') || a.includes('send invite') ||
-                            t.includes('gửi lời mời') || t.includes('send invites') || t.includes('send invite') ||
-                            t === 'gửi' || t === 'send' || a === 'gửi' || a === 'send' ||
-                            t === 'mời' || t === 'invite' || a === 'mời' || a === 'invite') {
+                        if (btn.disabled || btn.getAttribute('aria-disabled') === 'true') continue;
+                        if (a === 'gửi lời mời' || a === 'send invites' || a === 'send invite' || a === 'gửi' || a === 'send' ||
+                            t === 'gửi lời mời' || t === 'send invites' || t === 'send invite' || t === 'gửi' || t === 'send') {
+                            btn.setAttribute('data-lush-send', '1');
                             btn.click();
                             return 'sent';
                         }
-                    }
-                    for (var j = btns.length - 1; j >= 0; j--) {
-                        var b2 = btns[j];
-                        var a2 = (b2.getAttribute('aria-label') || '').toLowerCase();
-                        var t2 = (b2.innerText || '').toLowerCase();
-                        if (a2.includes('cancel') || a2.includes('hủy') || t2.includes('hủy') || t2.includes('cancel')) continue;
-                        b2.click();
-                        return 'sent_fallback';
                     }
                     return 'no_send_button';
                 } catch(e) { return 'error: ' + e.message; }
             ";
 
-            RunScript(chrome, sendInvitesScript);
-            Sleep(chrome, 2.0);
+            string sendRes = RunScript(chrome, sendInvitesScript)?.ToString() ?? "";
+            if (sendRes != "sent")
+            {
+                Commom.Log("MoiBanBeVaoNhomWWW: khong tim thay nut 'Gui loi moi'/'Send invites' (" + sendRes + ")");
+                return "{\"success\": false, \"error\": \"no_send_button\"}";
+            }
+
+            // 4. Verify: the invite dialog that owned the send button must close
+            string verifySentScript = @"
+                try {
+                    var b = document.querySelector('[data-lush-send=""1""]');
+                    if (!b) return 'closed';
+                    var dlg = b.closest('div[role=""dialog""]');
+                    if (!dlg || !document.contains(dlg)) return 'closed';
+                    return 'open';
+                } catch(e) { return 'error'; }
+            ";
+            string verifyRes = "";
+            for (int w = 0; w < 10; w++)
+            {
+                Sleep(chrome, 0.5);
+                verifyRes = RunScript(chrome, verifySentScript)?.ToString() ?? "";
+                if (verifyRes == "closed") break;
+            }
 
             if (IsFbBlocked(chrome))
             {
                 return "{\"success\": false, \"error\": \"fb_blocked\"}";
             }
 
-            return "{\"success\": true, \"error\": \"\"}";
+            if (verifyRes != "closed")
+            {
+                Commom.Log("MoiBanBeVaoNhomWWW: da bam Gui nhung dialog moi khong dong (" + verifyRes + "), khong tinh");
+                return "{\"success\": false, \"error\": \"send_not_verified\"}";
+            }
+
+            return "{\"success\": true, \"error\": \"\", \"invited\": " + selected + "}";
         }
         catch (Exception ex)
         {

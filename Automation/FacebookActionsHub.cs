@@ -1348,56 +1348,51 @@ public static class FacebookActionsHub
                 Sleep(2.5);
             }
 
-            // Check if already following
-            var alreadyFollowing = FindElementByText(driver, "div[role='main']",
-                new[] { "Đang theo dõi", "Following" }, "span");
-            if (alreadyFollowing != null)
+            string[] followLabels = new[] { "Theo dõi", "Follow" };
+            string[] followingLabels = new[] { "Đang theo dõi", "Following" };
+
+            // Already following? exact aria-label on role=button (not inside posts)
+            if (FindExactLabelButton(driver, followingLabels) != null)
             {
-                var extra = new JObject { ["alreadyFollowing"] = true };
-                return ResultJson(true, extra: extra);
+                Commom.Log("FollowWWW: da theo doi tu truoc, khong tinh la tuong tac moi");
+                return ResultJson(false, "already_following");
             }
 
-            // Look for Follow button
-            var followBtn = FindElementByMultipleSelectors(driver,
-                "div[aria-label='Theo dõi'][role='button']",
-                "div[aria-label='Follow'][role='button']",
-                "div[aria-label='Theo dõi']",
-                "div[aria-label='Follow']");
-
-            if (followBtn == null)
-            {
-                followBtn = FindElementByText(driver, "div[role='main']", new[] { "Theo dõi", "Follow" }, "div");
-            }
-
+            // Follow button: exact 'Theo dõi' / 'Follow' on role=button only
+            var followBtn = FindExactLabelButton(driver, followLabels);
             if (followBtn != null)
             {
                 SafeClick(driver, followBtn);
-                Sleep(1.5);
-                return ResultJson(true);
+                if (WaitExactLabelButton(driver, followingLabels, 5.0) != null)
+                    return ResultJson(true);
+                Commom.Log("FollowWWW: da click Theo doi nhung sau 5s khong thay nut 'Dang theo doi'/'Following'");
+                return ResultJson(false, "follow_not_verified");
             }
 
-            // Check 3 dots menu on profile
+            // 3 dots menu on profile header: only an EXACT 'Theo dõi'/'Follow' menu item (never 'Bỏ theo dõi'/'Unfollow')
             var moreBtn = FindElementByMultipleSelectors(driver,
-                "div[aria-label*='Xem thêm'][role='button']",
-                "div[aria-label*='More'][role='button']",
-                "div[aria-label*='Hành động khác'][role='button']",
-                "div[aria-label*='Xem thêm']",
-                "div[aria-label*='More']");
+                "div[role='main'] div[aria-label*='Xem thêm'][role='button']",
+                "div[role='main'] div[aria-label*='More'][role='button']",
+                "div[role='main'] div[aria-label*='Hành động khác'][role='button']");
 
             if (moreBtn != null)
             {
                 SafeClick(driver, moreBtn);
                 Sleep(1.2);
 
-                var menuFollow = FindElementByText(driver, "div[role='menu']", new[] { "Theo dõi", "Follow" }, "span");
+                var menuFollow = FindExactMenuItem(driver, followLabels);
                 if (menuFollow != null)
                 {
                     SafeClick(driver, menuFollow);
-                    Sleep(1.5);
-                    return ResultJson(true);
+                    if (WaitExactLabelButton(driver, followingLabels, 5.0) != null)
+                        return ResultJson(true);
+                    Commom.Log("FollowWWW: da click menu Theo doi nhung khong xac minh duoc 'Dang theo doi'/'Following'");
+                    return ResultJson(false, "follow_not_verified");
                 }
+                try { new OpenQA.Selenium.Interactions.Actions(driver).SendKeys(OpenQA.Selenium.Keys.Escape).Perform(); } catch { }
             }
 
+            Commom.Log("FollowWWW: khong tim thay nut 'Theo doi'/'Follow' (exact aria-label, role=button)");
             return ResultJson(false, "Could not find Follow / Theo dõi button");
         }
         catch (Exception ex)
@@ -1426,59 +1421,126 @@ public static class FacebookActionsHub
                 Sleep(2.5);
             }
 
-            // Check if already liked
-            var alreadyLiked = FindElementByText(driver, "div[role='main']",
-                new[] { "Đã thích", "Liked" }, "span");
-            if (alreadyLiked != null)
+            string[] likeLabels = new[] { "Thích", "Like" };
+            string[] likedLabels = new[] { "Đã thích", "Liked" };
+
+            // Already liked? exact aria-label on role=button (not inside posts)
+            if (FindExactLabelButton(driver, likedLabels) != null)
             {
-                var extra = new JObject { ["alreadyLiked"] = true };
-                return ResultJson(true, extra: extra);
+                Commom.Log("LikePageWWW: trang da duoc thich tu truoc, khong tinh la tuong tac moi");
+                return ResultJson(false, "already_liked");
             }
 
-            // Look for Like button on Page
-            var likeBtn = FindElementByMultipleSelectors(driver,
-                "div[aria-label='Thích'][role='button']",
-                "div[aria-label='Like'][role='button']",
-                "div[aria-label='Thích']",
-                "div[aria-label='Like']");
-
-            if (likeBtn == null)
-            {
-                likeBtn = FindElementByText(driver, "div[role='main']", new[] { "Thích", "Like" }, "div");
-            }
-
+            // Like button on Page header: exact 'Thích' / 'Like' on role=button, excluding posts/comments
+            var likeBtn = FindExactLabelButton(driver, likeLabels);
             if (likeBtn != null)
             {
                 SafeClick(driver, likeBtn);
-                Sleep(1.5);
-                return ResultJson(true);
+                if (WaitExactLabelButton(driver, likedLabels, 5.0) != null)
+                    return ResultJson(true);
+                Commom.Log("LikePageWWW: da click Thich nhung sau 5s khong thay nut 'Da thich'/'Liked'");
+                return ResultJson(false, "like_not_verified");
             }
 
-            // Check 3 dots menu
+            // 3 dots menu: only an EXACT menu item
             var moreBtn = FindElementByMultipleSelectors(driver,
-                "div[aria-label*='Xem thêm'][role='button']",
-                "div[aria-label*='More'][role='button']",
-                "div[aria-label*='Xem thêm']");
+                "div[role='main'] div[aria-label*='Xem thêm'][role='button']",
+                "div[role='main'] div[aria-label*='More'][role='button']");
 
             if (moreBtn != null)
             {
                 SafeClick(driver, moreBtn);
                 Sleep(1.2);
 
-                var menuLike = FindElementByText(driver, "div[role='menu']", new[] { "Thích", "Like", "Thích trang" }, "span");
+                var menuLike = FindExactMenuItem(driver, new[] { "Thích", "Like", "Thích trang", "Like Page" });
                 if (menuLike != null)
                 {
                     SafeClick(driver, menuLike);
-                    Sleep(1.5);
-                    return ResultJson(true);
+                    if (WaitExactLabelButton(driver, likedLabels, 5.0) != null)
+                        return ResultJson(true);
+                    Commom.Log("LikePageWWW: da click menu Thich nhung khong xac minh duoc 'Da thich'/'Liked'");
+                    return ResultJson(false, "like_not_verified");
                 }
+                try { new OpenQA.Selenium.Interactions.Actions(driver).SendKeys(OpenQA.Selenium.Keys.Escape).Perform(); } catch { }
             }
 
+            Commom.Log("LikePageWWW: khong tim thay nut 'Thich'/'Like' cua trang (exact aria-label, role=button)");
             return ResultJson(false, "Could not find Like / Thích button on page");
         }
         catch (Exception ex)
         {
             return ResultJson(false, "LikePageWWW error: " + ex.Message);
+        }
+    }
+
+    /// <summary>
+    /// Finds a visible role=button whose aria-label (or innerText when no aria-label) EXACTLY equals one of labels
+    /// (case-insensitive). Skips buttons inside posts/comments/dialogs so a post 'Like' is never picked.
+    /// </summary>
+    private static IWebElement FindExactLabelButton(IWebDriver driver, string[] labels)
+    {
+        try
+        {
+            string js = @"
+                var root = document.querySelector('div[role=""main""]') || document;
+                var labels = (arguments[0] || []).map(function(x) { return String(x).trim().toLowerCase(); });
+                var els = root.querySelectorAll('[role=""button""]');
+                for (var i = 0; i < els.length; i++) {
+                    var el = els[i];
+                    if (el.closest('[role=""article""], [aria-posinset], [role=""dialog""], [role=""menu""], form')) continue;
+                    var aria = (el.getAttribute('aria-label') || '').trim().toLowerCase();
+                    var key = aria || (el.innerText || '').trim().toLowerCase();
+                    if (labels.indexOf(key) === -1) continue;
+                    var r = el.getBoundingClientRect();
+                    if (r.width > 0 && r.height > 0) return el;
+                }
+                return null;
+            ";
+            return ((IJavaScriptExecutor)driver).ExecuteScript(js, labels) as IWebElement;
+        }
+        catch
+        {
+            return null;
+        }
+    }
+
+    private static IWebElement WaitExactLabelButton(IWebDriver driver, string[] labels, double timeoutSec)
+    {
+        DateTime end = DateTime.Now.AddSeconds(timeoutSec);
+        while (DateTime.Now < end)
+        {
+            var el = FindExactLabelButton(driver, labels);
+            if (el != null) return el;
+            Sleep(0.5);
+        }
+        return null;
+    }
+
+    /// <summary>
+    /// Finds a visible menu item in an open [role=menu] whose first text line or aria-label EXACTLY equals one of labels.
+    /// </summary>
+    private static IWebElement FindExactMenuItem(IWebDriver driver, string[] labels)
+    {
+        try
+        {
+            string js = @"
+                var labels = (arguments[0] || []).map(function(x) { return String(x).trim().toLowerCase(); });
+                var els = document.querySelectorAll('[role=""menu""] [role=""menuitem""], [role=""menu""] [role=""menuitemradio""]');
+                for (var i = 0; i < els.length; i++) {
+                    var el = els[i];
+                    var aria = (el.getAttribute('aria-label') || '').trim().toLowerCase();
+                    var t = ((el.innerText || '').split('\n')[0] || '').trim().toLowerCase();
+                    if (labels.indexOf(aria) === -1 && labels.indexOf(t) === -1) continue;
+                    var r = el.getBoundingClientRect();
+                    if (r.width > 0 && r.height > 0) return el;
+                }
+                return null;
+            ";
+            return ((IJavaScriptExecutor)driver).ExecuteScript(js, labels) as IWebElement;
+        }
+        catch
+        {
+            return null;
         }
     }
 

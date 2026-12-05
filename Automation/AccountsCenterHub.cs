@@ -541,7 +541,212 @@ public static class AccountsCenterHub
     #endregion
 
     #region Action 4: DeletePhone & DeleteOtherEmail
+    // Returns "success" only after every targeted phone was deleted AND re-reading contact-points shows it gone.
+    // Returns "not_found_phone" (logged) when the loaded contact-points page has no phone at all.
     private static string ExecuteDeletePhone(Chrome chrome, string paramJson)
+    {
+        var p = ParseParams(paramJson);
+        string phone = GetParam(p, "phone", "sdt", "phoneNumber");
+        string pass = GetParam(p, "password", "pass");
+        if (string.IsNullOrEmpty(pass)) pass = chrome.C234EEAA;
+
+        var driver = chrome.ChromeDriver_0;
+        string wanted = PhoneDigits(phone);
+
+        List<string> phones = OpenContactPointsAndReadPhones(chrome, driver, pass);
+        if (phones == null)
+        {
+            Commom.Log("XoaSdt: khong mo/doc duoc trang contact-points (reauth, checkpoint hoac giao dien la) -> fail");
+            return "fail (contact points page not loaded)";
+        }
+        List<string> targets = phones.Where(d => wanted.Length == 0 || PhoneDigitsMatch(d, wanted)).ToList();
+        if (targets.Count == 0)
+        {
+            Commom.Log("XoaSdt: contact-points khong co so dien thoai nao" + (wanted.Length > 0 ? " khop" : "") + " -> not_found_phone (khong co gi de xoa)");
+            return "not_found_phone";
+        }
+
+        for (int round = 0; round < 5 && targets.Count > 0; round++)
+        {
+            string target = targets[0];
+            string err = DeleteOnePhone(chrome, driver, pass, target);
+            if (err.Length > 0)
+            {
+                Commom.Log("XoaSdt: " + err + " (sdt ..." + MaskPhone(target) + ") -> fail");
+                return "fail (" + err + ")";
+            }
+            phones = OpenContactPointsAndReadPhones(chrome, driver, pass);
+            if (phones == null)
+            {
+                Commom.Log("XoaSdt: da bam xoa nhung khong tai lai duoc contact-points de xac minh -> fail");
+                return "fail (cannot verify after delete)";
+            }
+            if (phones.Any(d => PhoneDigitsMatch(d, target)))
+            {
+                Commom.Log("XoaSdt: sdt ..." + MaskPhone(target) + " van con tren contact-points sau khi xoa -> fail");
+                return "fail (phone still present after delete)";
+            }
+            Commom.Log("XoaSdt: da xoa va xac minh sdt ..." + MaskPhone(target) + " khong con tren contact-points");
+            targets = phones.Where(d => wanted.Length == 0 || PhoneDigitsMatch(d, wanted)).ToList();
+        }
+        if (targets.Count > 0)
+        {
+            Commom.Log("XoaSdt: van con " + targets.Count + " sdt sau 5 vong xoa -> fail");
+            return "fail (phones remain)";
+        }
+        return "success";
+    }
+
+    private static readonly Regex PhoneInTextRegex = new Regex(@"(?<![\w@.+])\+?\d[\d \-\.\(\)\u00A0]{6,18}\d(?![\w@])", RegexOptions.Compiled);
+
+    private const string DeletePhoneBtnPredicate = "[@role='button' or self::button][not(@aria-disabled='true')][@aria-label='Xóa số' or @aria-label='Xoá số' or @aria-label='Delete number' or @aria-label='Xóa' or @aria-label='Xoá' or @aria-label='Delete' or .//*[normalize-space(text())='Xóa số' or normalize-space(text())='Xoá số' or normalize-space(text())='Delete number' or normalize-space(text())='Xóa số điện thoại' or normalize-space(text())='Delete phone number' or normalize-space(text())='Xóa' or normalize-space(text())='Xoá' or normalize-space(text())='Delete']]";
+
+    private static string PhoneDigits(string s)
+    {
+        return Regex.Replace(s ?? "", @"\D", "");
+    }
+
+    private static bool PhoneDigitsMatch(string a, string b)
+    {
+        if (string.IsNullOrEmpty(a) || string.IsNullOrEmpty(b)) return false;
+        int n = Math.Min(9, Math.Min(a.Length, b.Length));
+        if (n < 7) return false;
+        return a.Substring(a.Length - n) == b.Substring(b.Length - n);
+    }
+
+    private static string MaskPhone(string d)
+    {
+        d = d ?? "";
+        return d.Length > 3 ? d.Substring(d.Length - 3) : d;
+    }
+
+    private static List<string> ExtractPhones(string text)
+    {
+        var list = new List<string>();
+        foreach (Match m in PhoneInTextRegex.Matches(text ?? ""))
+        {
+            string d = PhoneDigits(m.Value);
+            if (d.Length >= 8 && d.Length <= 15 && !list.Contains(d)) list.Add(d);
+        }
+        return list;
+    }
+
+    // null = contact-points page not reached/ready (reauth stuck, checkpoint, unknown UI); otherwise digits of every phone on it
+    private static List<string> OpenContactPointsAndReadPhones(Chrome chrome, ChromeDriver driver, string pass)
+    {
+        Navigate(chrome, "https://accountscenter.facebook.com/personal-info/contact-points", 4);
+        chrome.DismissFacebookPopups();
+        int start = Environment.TickCount;
+        while (Environment.TickCount - start < 25000)
+        {
+            if (chrome.CD930D04() || chrome.E184CD03()) return null;
+            HandleReauth(chrome, pass);
+            string url = chrome.GetURL() ?? "";
+            bool pwdVisible = false;
+            try { pwdVisible = driver.FindElements(By.CssSelector("input[type='password']")).Any(e => e.Displayed); } catch { }
+            string body = "";
+            try { body = driver.FindElement(By.TagName("body")).Text ?? ""; } catch { }
+            string bl = body.ToLower();
+            bool onPage = url.IndexOf("contact-points", StringComparison.OrdinalIgnoreCase) >= 0 || url.IndexOf("contact_points", StringComparison.OrdinalIgnoreCase) >= 0;
+            bool ready = onPage && !pwdVisible && (bl.Contains("thông tin liên hệ") || bl.Contains("contact info") || bl.Contains("contact point"));
+            if (ready)
+            {
+                // header can render before the list: wait until an email or phone is visible (max ~8s)
+                List<string> found = new List<string>();
+                for (int i = 0; i < 8; i++)
+                {
+                    Sleep(1.0);
+                    try { body = driver.FindElement(By.TagName("body")).Text ?? ""; } catch { return null; }
+                    found = ExtractPhones(body);
+                    if (found.Count > 0 || body.Contains("@")) break;
+                }
+                return found;
+            }
+            Sleep(1.0);
+        }
+        return null;
+    }
+
+    private static IWebElement FindDisplayed(ChromeDriver driver, string xpath, bool last)
+    {
+        IWebElement found = null;
+        try
+        {
+            foreach (var e in driver.FindElements(By.XPath(xpath)))
+            {
+                bool vis = false;
+                try { vis = e.Displayed; } catch { }
+                if (!vis) continue;
+                found = e;
+                if (!last) break;
+            }
+        }
+        catch { }
+        return found;
+    }
+
+    // "" = delete + confirm clicked (caller must still verify); otherwise the failure reason
+    private static string DeleteOnePhone(Chrome chrome, ChromeDriver driver, string pass, string targetDigits)
+    {
+        IWebElement row = null;
+        int bestLen = int.MaxValue;
+        try
+        {
+            foreach (var el in driver.FindElements(By.XPath("//*[@role='button'] | //a[@href] | //div[@role='listitem']")))
+            {
+                string t = "";
+                try
+                {
+                    if (!el.Displayed) continue;
+                    t = el.Text ?? "";
+                }
+                catch { continue; }
+                if (t.Length == 0 || t.Length >= bestLen) continue;
+                if (ExtractPhones(t).Any(d => PhoneDigitsMatch(d, targetDigits)))
+                {
+                    row = el;
+                    bestLen = t.Length;
+                }
+            }
+        }
+        catch { }
+        if (row == null) return "phone row not found on contact points";
+        if (!ClickElement(driver, row)) return "cannot click phone row";
+        Sleep(2.5);
+        HandleReauth(chrome, pass);
+
+        IWebElement del = null;
+        int start = Environment.TickCount;
+        while (del == null && Environment.TickCount - start < 10000)
+        {
+            del = FindDisplayed(driver, "//*" + DeletePhoneBtnPredicate, false);
+            if (del == null) Sleep(1.0);
+        }
+        if (del == null || !ClickElement(driver, del)) return "delete phone button (Xóa số/Delete number) not found";
+        Sleep(2.0);
+
+        // Confirmation dialog if FB shows one: newest dialog's Xóa/Delete button, never the button just clicked
+        for (int i = 0; i < 3; i++)
+        {
+            HandleReauth(chrome, pass);
+            IWebElement confirm = FindDisplayed(driver, "//div[@role='dialog']//*" + DeletePhoneBtnPredicate, true);
+            bool same = false;
+            try { same = confirm != null && confirm.Equals(del); } catch { }
+            if (confirm != null && !same)
+            {
+                ClickElement(driver, confirm);
+                Sleep(2.5);
+                HandleReauth(chrome, pass);
+                break;
+            }
+            Sleep(1.5);
+        }
+        Sleep(1.5);
+        return "";
+    }
+
+    // old implementation (returned success without verifying), no longer called
+    private static string ExecuteDeletePhone_Old(Chrome chrome, string paramJson)
     {
         var p = ParseParams(paramJson);
         string phone = GetParam(p, "phone", "sdt", "phoneNumber");

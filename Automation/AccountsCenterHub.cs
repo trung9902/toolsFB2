@@ -597,7 +597,7 @@ public static class AccountsCenterHub
         return "success";
     }
 
-    private static readonly Regex PhoneInTextRegex = new Regex(@"(?<![\w@.+\-/])(?:\+|0)\d[\d \(\)\u00A0]{6,18}\d(?![\w@\-/])", RegexOptions.Compiled);
+    private static readonly Regex PhoneInTextRegex = new Regex(@"(?<![\w@.+\-/])(?:\+\d[\d \(\)\u00A0\-]{6,18}|0\d[\d \(\)\u00A0]{6,18})\d(?![\w@\-/])", RegexOptions.Compiled);
 
     private const string DeletePhoneSpecificPredicate = "[@role='button' or self::button][not(@aria-disabled='true')][@aria-label='Xóa số' or @aria-label='Xoá số' or @aria-label='Delete number' or @aria-label='Xóa số điện thoại' or @aria-label='Delete phone number' or .//*[normalize-space(text())='Xóa số' or normalize-space(text())='Xoá số' or normalize-space(text())='Delete number' or normalize-space(text())='Xóa số điện thoại' or normalize-space(text())='Delete phone number']]";
     private const string DeletePhoneBtnPredicate = "[@role='button' or self::button][not(@aria-disabled='true')][@aria-label='Xóa số' or @aria-label='Xoá số' or @aria-label='Delete number' or @aria-label='Xóa' or @aria-label='Xoá' or @aria-label='Delete' or .//*[normalize-space(text())='Xóa số' or normalize-space(text())='Xoá số' or normalize-space(text())='Delete number' or normalize-space(text())='Xóa số điện thoại' or normalize-space(text())='Delete phone number' or normalize-space(text())='Xóa' or normalize-space(text())='Xoá' or normalize-space(text())='Delete']]";

@@ -310,6 +310,42 @@ public static class FacebookActionsHub
             catch { }
         }
 
+        // Narrow layout: next to the Like button FB renders a small 'Bày tỏ cảm xúc về bài viết của X' (react picker) button
+        if (reactionEl == null)
+        {
+            try
+            {
+                var picker = ((IJavaScriptExecutor)driver).ExecuteScript(@"
+                    var b = arguments[0]; var node = b;
+                    for (var up = 0; up < 6 && node; up++) {
+                        var cands = node.querySelectorAll('[role=""button""][aria-label]');
+                        for (var i = 0; i < cands.length; i++) {
+                            var a = (cands[i].getAttribute('aria-label') || '').normalize('NFC').toLowerCase();
+                            if (cands[i] === b) continue;
+                            if ((/^bày tỏ cảm xúc về bài viết/.test(a) || /^react to /.test(a) || /^thay đổi cảm xúc/.test(a) || /^change .*reaction/.test(a)) && a.indexOf('thích về') === -1) {
+                                var r = cands[i].getBoundingClientRect(); if (r.width > 0 && r.height > 0) return cands[i];
+                            }
+                        }
+                        node = node.parentElement;
+                    }
+                    return null;", likeBtn) as IWebElement;
+                if (picker != null)
+                {
+                    Commom.Log("PerformReaction: opening reaction picker button '" + picker.GetAttribute("aria-label") + "'");
+                    SafeHover(driver, picker, 1.0);
+                    reactionEl = FindReactionElementInDock(driver, reaction);
+                    if (reactionEl == null)
+                    {
+                        SafeClick(driver, picker);
+                        Sleep(1.0);
+                        reactionEl = FindReactionElementInDock(driver, reaction);
+                    }
+                }
+                else Commom.Log("PerformReaction: no picker button next to Like");
+            }
+            catch (Exception ex) { Commom.Log("PerformReaction picker error: " + ex.Message); }
+        }
+
         // Reel cards / narrow layouts: hover shows no dock -> try press-and-hold like a touch long-press, then mouse wiggle
         if (reactionEl == null)
         {

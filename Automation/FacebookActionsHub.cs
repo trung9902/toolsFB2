@@ -235,6 +235,16 @@ public static class FacebookActionsHub
                     Commom.Log("ReactionWWW: click went through but the reaction did not show on the post -> fail");
                     return ResultJson(false, "reaction not applied");
                 }
+                // Facebook can silently roll back an optimistic like: look again after a few seconds
+                Sleep(3.5);
+                bool stillThere = PostAlreadyReacted(driver, post);
+                string stateLater = ReactionState(driver, post);
+                Commom.Log("ReactionWWW: recheck after 3.5s stillReacted=" + stillThere + " state=[" + stateLater + "]");
+                if (!stillThere)
+                {
+                    Commom.Log("ReactionWWW: reaction was rolled back by Facebook -> fail");
+                    return ResultJson(false, "reaction rolled back");
+                }
                 Commom.Log("ReactionWWW: reacted '" + reaction + "' on a post, url=" + SafeUrl(driver));
                 return ResultJson(true);
             }

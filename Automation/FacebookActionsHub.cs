@@ -2117,6 +2117,15 @@ if (/^react with like to .+post/i.test(aria) || /^th\u00edch b\u00e0i vi\u1ebft/
                     for (var q = 0; q < labels.length; q++) { if (a === labels[q] || a.indexOf(labels[q] + ' ') === 0) return it; }
                 }
             }
+            // dock may carry no recognizable label: accept an exact-labelled reaction control anywhere visible
+            var all = document.querySelectorAll('[aria-label]');
+            for (var z = 0; z < all.length; z++) {
+                var e2 = all[z];
+                var a2 = (e2.getAttribute('aria-label') || '').normalize('NFC').toLowerCase().trim();
+                var r2 = e2.getBoundingClientRect(); if (r2.width <= 0 || r2.height <= 0) continue;
+                for (var q2 = 0; q2 < labels.length; q2++) { if (a2 === labels[q2]) return e2; }
+                if (/^(like|love|care|haha|wow|sad|angry|thích|yêu thích|thương thương|buồn|phẫn nộ)$/.test(a2) || e2.getAttribute('role') === 'toolbar') seen.push((e2.getAttribute('role') || e2.tagName) + ':' + a2);
+            }
             window.__lushDockSeen = seen.join(' | ');
             return null;";
         IWebElement found = null;

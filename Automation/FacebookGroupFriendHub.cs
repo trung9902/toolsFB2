@@ -404,17 +404,6 @@ public static class FacebookGroupFriendHub
                             return 'clicked';
                         }
                     }
-                    for (var j = 0; j < all.length; j++) {
-                        var el2 = all[j];
-                        var a2 = (el2.getAttribute('aria-label') || '').toLowerCase().trim();
-                        var t2 = (el2.innerText || '').toLowerCase().trim();
-                        if ((a2.includes('bạn bè') || a2.includes('friends') || t2.includes('bạn bè') || t2.includes('friends')) &&
-                            !a2.includes('tìm') && !t2.includes('tìm') && !a2.includes('lời mời') && !t2.includes('lời mời')) {
-                            el2.scrollIntoView({ behavior: 'smooth', block: 'center' });
-                            el2.click();
-                            return 'clicked';
-                        }
-                    }
                     return 'not_found';
                 } catch(e) { return 'error: ' + e.message; }
             ";

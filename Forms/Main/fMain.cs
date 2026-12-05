@@ -3136,6 +3136,12 @@ public partial class fMain : Form
 										Commom.Log("Kịch bản: chạy hành động " + text29 + " (id " + text28 + ")");
 										dataTable2 = Class154.E6AD9687(text28);
 										GClass4 gClass3 = new GClass4(dataTable2.Rows[0]["CauHinh"].ToString(), F79F9AB5: true);
+										if (dataTable2.Rows[0]["CauHinh"].ToString().Contains("THAY_"))
+										{
+											handlerResult = -1;
+											Commom.Log("Kịch bản: hành động " + text29 + " còn giá trị mẫu THAY_... trong cấu hình -> bỏ qua để tránh thao tác sai");
+											throw new InvalidOperationException("Cấu hình còn giá trị mẫu THAY_..., hãy điền dữ liệu thật trước khi chạy");
+										}
 										try
 										{
 											GClass4 gClass4 = new GClass4();
@@ -3323,11 +3329,11 @@ public partial class fMain : Form
 														gClass4 = method_33(int_3, string_3, chrome, gClass3, text29, text28);
 														if (gClass4.method_3("success"))
 														{
-															text6 = "Success";
+															text6 = "Success"; num2 = 1;
 														}
 														else
 														{
-															text6 = "Fail";
+															text6 = "Fail"; num2 = -1;
 															if (gClass4.BDB80B23("error") != "")
 															{
 																text6 = "Fail (" + gClass4.BDB80B23("error") + ")";
@@ -3694,6 +3700,7 @@ public partial class fMain : Form
 										}
 										catch (Exception exception_)
 										{
+											handlerResult = -1;
 											Commom.smethod_58(exception_, text29);
 											method_130(int_3, string_3 + "Lỗi " + text29 + ": " + exception_.Message);
 										}
@@ -7353,7 +7360,13 @@ public partial class fMain : Form
 							B588C8AD = "Enable fail (" + Language.GetValue("Không thể kết nối mail!") + ")";
 							break;
 						}
-						string string_2 = (chrome_0.A1BF36A2 = jObject2["fa2"]!.ToString().Replace(" ", ""));
+						string fa2New = jObject2["fa2"]?.ToString().Replace(" ", "") ?? "";
+						if (fa2New == "")
+						{
+							B588C8AD = "Enable success (đã bật sẵn, giữ nguyên 2FA cũ)";
+							break;
+						}
+						string string_2 = (chrome_0.A1BF36A2 = fa2New);
 						method_134(int_3, "cFa2", string_2, "fa2");
 						B588C8AD = "Enable success";
 						break;
@@ -7708,7 +7721,7 @@ public partial class fMain : Form
 								continue;
 							}
 							string_1 = "Fail (Hết mail)";
-							Base.smethod_6(bool_9: true);
+							Commom.Log("HDAddMail: het mail trong lstHotmail -> chi dung tai khoan nay");
 							goto end_IL_0053;
 						}
 					}
@@ -8334,7 +8347,7 @@ public partial class fMain : Form
 			end_IL_0053:
 			break;
 		}
-		return 1;
+		return (string_1 != null && string_1.StartsWith("Success", StringComparison.OrdinalIgnoreCase)) ? 1 : -1;
 	}
 
 	private string DD3E9B2E(int DA0ACCAB, string EC08F61E, Chrome chrome_0, string string_1)
@@ -9452,7 +9465,7 @@ public partial class fMain : Form
 		method_130(int_3, string_2 + Language.GetValue("Đang") + " " + string_3 + "...");
 		bool flag = method_44(D43AEB9B, int_3);
 		string_1 = (flag ? "Success" : "Fail");
-		return 0;
+		return flag ? 1 : -1;
 	}
 
 	private bool method_44(Chrome chrome_0, int int_3)
@@ -9568,15 +9581,8 @@ public partial class fMain : Form
 	private int D191792B(int F63AC827, string string_1, Chrome chrome_0, GClass4 gclass4_0, string DD18C120)
 	{
 		method_130(F63AC827, string_1 + Language.GetValue("Đang") + " " + DD18C120 + "...");
-		if (gclass4_0.method_2("cbbTuyChon") == 0)
-		{
-			chrome_0.method_95();
-		}
-		else
-		{
-			chrome_0.method_96();
-		}
-		return 0;
+		string unlockRes = (gclass4_0.method_2("cbbTuyChon") == 0) ? chrome_0.method_95() : chrome_0.method_96();
+		return (unlockRes ?? "").Replace(" ", "").Contains("\"success\":true") ? 1 : -1;
 	}
 
 	private int method_45(ref int EE152CA0, int int_3, string string_1, Chrome chrome_0, GClass4 A621ACAB, string string_2)
@@ -9605,7 +9611,7 @@ public partial class fMain : Form
 		method_130(int_3, string_1 + Language.GetValue("Đang") + " " + B0000B04 + "...");
 		bool bool_ = D4A00F82.method_2("cbbTuyChon") == 0;
 		FE912FA1 = BDBFB20C.method_97(bool_).ToString().ToLower();
-		return 0;
+		return (FE912FA1 == "true") ? 1 : -1;
 	}
 
 	private int F59C7BBF(int int_3, string F48C2432, Chrome chrome_0, GClass4 gclass4_0, string string_1)
@@ -12321,7 +12327,6 @@ public partial class fMain : Form
 	public int BF2C451F(int F89CD3AB, string string_1, Chrome FA3D9931, int FB9B83B6, int int_3, int D91C2609, int B98048AE, int D59D20B7, int int_4, bool bool_5, bool bool_6, string string_2, int int_5, int C1A75031, bool bool_7, bool A3894C36, int int_6, int F9349088, bool DC86883A, string string_3, string string_4, ref int int_7, GClass4 FFBA231D)
 	{
 		int_7 = 2;
-		FA3D9931.method_65();
 		FA3D9931.method_49();
 		int num = 0;
 		;
@@ -12447,7 +12452,7 @@ public partial class fMain : Form
 										FA3D9931.method_32(0, i * 1000);
 										FA3D9931.F8091028(2.0);
 									}
-									if (flag3)
+									if (false && flag3) // da tat: GraphQL doi quyen rieng tu mac dinh thanh EVERYONE
 									{
 										flag3 = false;
 										string text2 = FA3D9931.method_14("return require('DTSGInitData').token").ToString();
@@ -14348,10 +14353,10 @@ public partial class fMain : Form
 					int num4 = 60;
 					while (Environment.TickCount - tickCount <= num4 * 1000 && !Base.smethod_5() && !chrome_0.CD930D04())
 					{
-						string text2 = chrome_0.method_15(0.0, new List<string> { "[aria-label=\"More\" i]" });
+						string text2 = chrome_0.method_15(0.0, new List<string> { "[aria-label=\"More\" i], [aria-label=\"Xem thêm\"]" });
 						string text3 = text2;
 						string text4 = text3;
-						if (!(text4 == "[aria-label=\"More\" i]"))
+						if (!(text4 == "[aria-label=\"More\" i], [aria-label=\"Xem thêm\"]"))
 						{
 							if (text != "")
 							{
@@ -14363,17 +14368,17 @@ public partial class fMain : Form
 								break;
 							}
 						}
-						else if (chrome_0.D7A424AE("[aria-labelledby][role=\"dialog\"] [aria-label=\"Close\"]"))
+						else if (chrome_0.D7A424AE("[aria-labelledby][role=\"dialog\"] [aria-label=\"Close\"], [aria-labelledby][role=\"dialog\"] [aria-label=\"Đóng\"]"))
 						{
-							chrome_0.method_19("[aria-labelledby][role=\"dialog\"] [aria-label=\"Close\"]");
+							chrome_0.method_19("[aria-labelledby][role=\"dialog\"] [aria-label=\"Close\"], [aria-labelledby][role=\"dialog\"] [aria-label=\"Đóng\"]");
 						}
-						else if (chrome_0.D7A424AE("[aria-label=\"Leave Group\"]"))
+						else if (chrome_0.D7A424AE("[aria-label=\"Leave Group\"], [aria-label=\"Rời khỏi nhóm\"], [aria-label=\"Rời nhóm\"]"))
 						{
-							chrome_0.method_19("[aria-label=\"Leave Group\"]");
+							chrome_0.method_19("[aria-label=\"Leave Group\"], [aria-label=\"Rời khỏi nhóm\"], [aria-label=\"Rời nhóm\"]");
 						}
-						else if (chrome_0.D7A424AE("//*[contains(translate(text(), 'ABCDEFGHIJKLMNOPQRSTUVWXYZ', 'abcdefghijklmnopqrstuvwxyz'), 'leave group')]"))
+						else if (chrome_0.D7A424AE("//*[contains(translate(text(), 'ABCDEFGHIJKLMNOPQRSTUVWXYZ', 'abcdefghijklmnopqrstuvwxyz'), 'leave group') or contains(text(), 'Rời khỏi nhóm') or contains(text(), 'Rời nhóm')]"))
 						{
-							chrome_0.method_19("//*[contains(translate(text(), 'ABCDEFGHIJKLMNOPQRSTUVWXYZ', 'abcdefghijklmnopqrstuvwxyz'), 'leave group')]");
+							chrome_0.method_19("//*[contains(translate(text(), 'ABCDEFGHIJKLMNOPQRSTUVWXYZ', 'abcdefghijklmnopqrstuvwxyz'), 'leave group') or contains(text(), 'Rời khỏi nhóm') or contains(text(), 'Rời nhóm')]");
 						}
 						else if (chrome_0.D7A424AE("//*[contains(translate(text(), 'ABCDEFGHIJKLMNOPQRSTUVWXYZ', 'abcdefghijklmnopqrstuvwxyz'), 'cancel request')]"))
 						{
@@ -15227,8 +15232,8 @@ public partial class fMain : Form
 			{
 				return -1;
 			}
-			chrome_0.D7A424AE("//*[contains(translate(text(), 'ABCDEFGHIJKLMNOPQRSTUVWXYZ', 'abcdefghijklmnopqrstuvwxyz'), 'sent request')]", 10.0);
-			chrome_0.method_18("//*[contains(translate(text(), 'ABCDEFGHIJKLMNOPQRSTUVWXYZ', 'abcdefghijklmnopqrstuvwxyz'), 'sent request')]");
+			chrome_0.D7A424AE("//*[contains(translate(text(), 'ABCDEFGHIJKLMNOPQRSTUVWXYZ', 'abcdefghijklmnopqrstuvwxyz'), 'sent request') or contains(text(), 'Xem lời mời đã gửi')]", 10.0);
+			chrome_0.method_18("//*[contains(translate(text(), 'ABCDEFGHIJKLMNOPQRSTUVWXYZ', 'abcdefghijklmnopqrstuvwxyz'), 'sent request') or contains(text(), 'Xem lời mời đã gửi')]");
 			chrome_0.F8091028(2.0);
 			method_130(int_3, string_1 + Language.GetValue("Đang") + $" {string_2} ({num2 + 1}/{num})...");
 			int tickCount = Environment.TickCount;
@@ -15239,10 +15244,10 @@ public partial class fMain : Form
 				{
 					if (!Base.smethod_5() && !chrome_0.CD930D04())
 					{
-						string text = chrome_0.method_15(0.0, new List<string> { "[data-visualcompletion=\"ignore-dynamic\"] [aria-label=\"Cancel request\"]" });
+						string text = chrome_0.method_15(0.0, new List<string> { "[data-visualcompletion=\"ignore-dynamic\"] [aria-label=\"Cancel request\"], [data-visualcompletion=\"ignore-dynamic\"] [aria-label=\"Hủy lời mời\"]" });
 						string text2 = text;
 						string text3 = text2;
-						if (text3 == "[data-visualcompletion=\"ignore-dynamic\"] [aria-label=\"Cancel request\"]")
+						if (text3 == "[data-visualcompletion=\"ignore-dynamic\"] [aria-label=\"Cancel request\"], [data-visualcompletion=\"ignore-dynamic\"] [aria-label=\"Hủy lời mời\"]")
 						{
 							chrome_0.method_19(text);
 							method_131(int_3, string_1 + Language.GetValue("Đang") + $" {string_2} ({num2 + 1}/{num}), delay {{time}}s...", int_5, int_6);
@@ -16287,12 +16292,12 @@ public partial class fMain : Form
 							int num13 = 30;
 							while (!Base.smethod_5() && !chrome_0.CD930D04() && Environment.TickCount - tickCount2 <= num13 * 1000)
 							{
-								string text3 = chrome_0.method_15(0.0, new List<string> { "//*[@aria-label=\"Friend Requests\" and @role=\"navigation\"]//div[@data-visualcompletion]/a[@href and @role=\"link\"]", "//*[text()=\"No new requests\"]" });
+								string text3 = chrome_0.method_15(0.0, new List<string> { "//*[(@aria-label=\"Friend Requests\" or @aria-label=\"Lời mời kết bạn\") and @role=\"navigation\"]//div[@data-visualcompletion]/a[@href and @role=\"link\"]", "//*[text()=\"No new requests\" or text()=\"Không có lời mời mới\"]" });
 								string text4 = text3;
 								string text5 = text4;
-								if (!(text5 == "//*[@aria-label=\"Friend Requests\" and @role=\"navigation\"]//div[@data-visualcompletion]/a[@href and @role=\"link\"]"))
+								if (!(text5 == "//*[(@aria-label=\"Friend Requests\" or @aria-label=\"Lời mời kết bạn\") and @role=\"navigation\"]//div[@data-visualcompletion]/a[@href and @role=\"link\"]"))
 								{
-									if (text5 == "//*[text()=\"No new requests\"]")
+									if (text5 == "//*[text()=\"No new requests\" or text()=\"Không có lời mời mới\"]")
 									{
 										break;
 									}
@@ -16755,7 +16760,7 @@ public partial class fMain : Form
 											continue;
 										}
 									}
-									if (chrome_0.method_19(text4 + "|[aria-label*=\"Add Friend\" i]"))
+									if (chrome_0.method_19(text4 + "|[aria-label*=\"Add Friend\" i]") || chrome_0.method_19(text4 + "|[aria-label=\"Thêm bạn bè\"]"))
 									{
 										method_131(EA35FABE, string_1 + $"({num2 + 1}/{num3}), delay {{time}}s...", int_2, int_3);
 										num2++;
@@ -16938,10 +16943,6 @@ public partial class fMain : Form
 						return -1;
 					}
 					int num7 = chrome_0.method_61();
-					if (num7 == 1)
-					{
-						break;
-					}
 					string text = "";
 					lock (dictionary_7)
 					{
@@ -17577,9 +17578,9 @@ public partial class fMain : Form
 							method_131(BD346F81, string_1 + Language.GetValue("Đang") + string.Format(" {0} ({1}), {2} {{time}}s...", string_2, num + 1, Language.GetValue("Xem bài viết")), num5, num6);
 						}
 					}
-					if (flag10 && chrome_0.D7A424AE(text4 + "//div[text()=\"See more\"]"))
+					if (flag10 && chrome_0.D7A424AE(text4 + "//div[text()=\"See more\" or text()=\"Xem thêm\"]"))
 					{
-						chrome_0.method_19(text4 + "//div[text()=\"See more\"]");
+						chrome_0.method_19(text4 + "//div[text()=\"See more\" or text()=\"Xem thêm\"]");
 						chrome_0.method_45(f8079B, f1ADBDB);
 					}
 					if (flag11 && chrome_0.D7A424AE(text4 + "//*[contains(@href,\"/photo/\")]"))
@@ -18428,7 +18429,7 @@ public partial class fMain : Form
 		int num2 = 0;
 		int num3 = 0;
 		int num4 = 0;
-		int num5 = 2;
+		int num5 = 1;
 		for (int i = 0; i < num + 10; i++)
 		{
 			method_130(int_3, EA3537B2 + Language.GetValue("Đang") + $" {string_1} ({num2 + 1}/{num})...");
@@ -18498,7 +18499,7 @@ public partial class fMain : Form
 		{
 			ACB20DA8 = $"{num2}";
 		}
-		return 0;
+		return (num2 > 0) ? num2 : -1;
 	}
 
 	public int method_94(ref string string_1, int int_3, string string_2, Chrome B2AB9EB1, GClass4 gclass4_0, string CA3DA5A1)
@@ -18601,6 +18602,7 @@ public partial class fMain : Form
 
 	public int method_96(int int_3, string E1AE901C, Chrome chrome_0, GClass4 F4AB76AB, string string_1)
 	{
+		int interactTotal = 0;
 		try
 		{
 			int num = F4AB76AB.method_2("nudSoLuongBanBeFrom");
@@ -18617,9 +18619,9 @@ public partial class fMain : Form
 				}
 				string text = list.smethod_8();
 				list.Remove(text);
-				string text2 = "https://www.facebook.com/profile.php?id=" + text;
+				string text2 = Commom.smethod_45(text) ? ("https://www.facebook.com/profile.php?id=" + text) : ("https://www.facebook.com/" + text);
 				F4AB76AB.method_4("link", text2);
-				C1A9CA02(int_3, E1AE901C, chrome_0, F4AB76AB, $"{string_1} ({i + 1}/{num3}):");
+				{ int r_ = C1A9CA02(int_3, E1AE901C, chrome_0, F4AB76AB, $"{string_1} ({i + 1}/{num3}):"); if (r_ > 0) interactTotal += r_; }
 				int item = chrome_0.method_125();
 				if (new List<int> { -3, -2, -1, 2 }.Contains(item))
 				{
@@ -18630,11 +18632,12 @@ public partial class fMain : Form
 		catch (Exception)
 		{
 		}
-		return 0;
+		return interactTotal;
 	}
 
 	public int FC9FC103(int int_3, string string_1, Chrome B7BC5CA9, GClass4 DD17779B, string string_2)
 	{
+		int interactTotal = 0;
 		try
 		{
 			int num = DD17779B.method_2("nudSoLuongNhomFrom");
@@ -18654,7 +18657,7 @@ public partial class fMain : Form
 				source.Remove(text);
 				string text2 = "https://www.facebook.com/groups/" + text + "?sorting_setting=CHRONOLOGICAL";
 				DD17779B.method_4("link", text2);
-				C1A9CA02(int_3, string_1, B7BC5CA9, DD17779B, $"{string_2} ({i + 1}/{num3}):");
+				{ int r_ = C1A9CA02(int_3, string_1, B7BC5CA9, DD17779B, $"{string_2} ({i + 1}/{num3}):"); if (r_ > 0) interactTotal += r_; }
 				int item = B7BC5CA9.method_125();
 				if (new List<int> { -3, -2, -1, 2 }.Contains(item))
 				{
@@ -18665,11 +18668,12 @@ public partial class fMain : Form
 		catch (Exception)
 		{
 		}
-		return 0;
+		return interactTotal;
 	}
 
 	public int method_97(int int_3, string BB8A7AB4, Chrome chrome_0, GClass4 AA2D998D, string F3190211)
 	{
+		int interactTotal = 0;
 		try
 		{
 			int num = AA2D998D.method_2("nudSoLuongPageFrom");
@@ -18689,7 +18693,7 @@ public partial class fMain : Form
 				list.Remove(text);
 				string text2 = "https://www.facebook.com/" + text;
 				AA2D998D.method_4("link", text2);
-				C1A9CA02(int_3, BB8A7AB4, chrome_0, AA2D998D, $"{F3190211} ({i + 1}/{num3}):");
+				{ int r_ = C1A9CA02(int_3, BB8A7AB4, chrome_0, AA2D998D, $"{F3190211} ({i + 1}/{num3}):"); if (r_ > 0) interactTotal += r_; }
 				int item = chrome_0.method_125();
 				if (!new List<int> { -3, -2, -1, 2 }.Contains(item))
 				{
@@ -18710,7 +18714,7 @@ public partial class fMain : Form
 		catch (Exception)
 		{
 		}
-		return 0;
+		return interactTotal;
 	}
 
 	public int method_98(int int_3, string C89E33A7, Chrome chrome_0, GClass4 gclass4_0, string string_1, string string_2 = "")
@@ -20035,7 +20039,7 @@ public partial class fMain : Form
 					}
 					break;
 				}
-				while (true)
+				while (!Base.smethod_5() && !B22AE883.CD930D04())
 				{
 					if (num6 != 0)
 					{
@@ -20059,10 +20063,6 @@ public partial class fMain : Form
 							case 1:
 							{
 								B22AE883.GetURL();
-								if (B22AE883.method_49() != 2)
-								{
-									continue;
-								}
 								string string_ = "[aria-label^=\"Add \"], [aria-label^=\"Thêm bạn bè\"]";
 								if (!B22AE883.D7A424AE(string_))
 								{
@@ -20865,10 +20865,10 @@ public partial class fMain : Form
 				if (!chrome_0.D7A424AE("//*[text()=\"This content isn't available right now\"]") && !chrome_0.D7A424AE("//*[text()=\"This Page Isn't Available\"]"))
 				{
 					method_131(int_3, A3248B14 + Language.GetValue("Đang") + text3 + " View reel, delay {time}s...", int_7, int_8);
-					if (flag2 && !chrome_0.D7A424AE("[aria-label=\"Like\"][aria-pressed=\"true\"]"))
+					if (flag2 && !chrome_0.D7A424AE("[aria-label=\"Like\"][aria-pressed=\"true\"], [aria-label=\"Thích\"][aria-pressed=\"true\"], [aria-label^=\"Gỡ thích\"]"))
 					{
 						method_130(int_3, text3 + " Like...");
-						chrome_0.method_18("[aria-label=\"Like\"]");
+						chrome_0.method_18("[aria-label=\"Like\"]:not([aria-pressed=\"true\"]), [aria-label=\"Thích\"]:not([aria-pressed=\"true\"])");
 					}
 					if (flag3 || flag5)
 					{

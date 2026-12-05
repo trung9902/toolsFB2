@@ -323,7 +323,16 @@ public static class AccountsCenterHub
             }
         }
 
-        // If OTP is provided, finish the 2FA enrollment
+        // Without a confirmed OTP the key is NOT active on Facebook -> generate it from the secret
+        if (string.IsNullOrEmpty(otp) && !string.IsNullOrEmpty(secretKey))
+        {
+            try { otp = Commom.smethod_62(secretKey); } catch { otp = ""; }
+        }
+        if (string.IsNullOrEmpty(otp))
+        {
+            return "fail (2fa otp not available, enrollment not confirmed)";
+        }
+        // Finish the 2FA enrollment
         if (!string.IsNullOrEmpty(otp))
         {
             var nextBtns = driver.FindElements(By.XPath("//div[@role='button'][.//*[contains(text(), 'Tiếp') or contains(text(), 'Next') or contains(text(), 'Continue')]]"));
@@ -346,6 +355,14 @@ public static class AccountsCenterHub
                 return "fail (2fa otp confirm button not found)";
             }
             Sleep(3.0);
+            string after = "";
+            try { after = driver.FindElement(By.TagName("body")).Text; } catch { }
+            string al = after.ToLower();
+            bool wrongCode = al.Contains("mã không đúng") || al.Contains("incorrect") || al.Contains("không hợp lệ") || al.Contains("invalid code");
+            if (wrongCode || otpInputsStillThere(driver))
+            {
+                return "fail (2fa otp not accepted)";
+            }
         }
 
         if (!string.IsNullOrEmpty(secretKey))
@@ -354,6 +371,19 @@ public static class AccountsCenterHub
         }
 
         return "fail (2fa secret key not found)";
+    }
+
+    private static bool otpInputsStillThere(IWebDriver driver)
+    {
+        try
+        {
+            foreach (var e in driver.FindElements(By.CssSelector("input[inputmode='numeric']")))
+            {
+                if (e.Displayed) return true;
+            }
+        }
+        catch { }
+        return false;
     }
 
     private static string ExecuteTurnOff2FA(Chrome chrome, string paramJson)

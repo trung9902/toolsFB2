@@ -7892,8 +7892,8 @@ public class Chrome
 
 			if (!composerOpened)
 			{
-				method_18(@"[role=""main""] [role=""button""]|0");
-				F8091028(2.0);
+				Commom.Log("ExecuteDangBaiWWW: khong mo duoc o soan bai -> dung (khong bam bua nut khac)");
+				return "";
 			}
 
 			// 3. Upload Images if any

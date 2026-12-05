@@ -193,8 +193,8 @@ public static class FacebookActionsHub
             if (likeBtn == null && PostAlreadyReacted(driver, post))
             {
                 MarkPost(driver, post, "data-lush-reacted");
-                Commom.Log("ReactionWWW: post already has a reaction -> counted as done");
-                return ResultJson(true);
+                Commom.Log("ReactionWWW: post already has a reaction -> skipped (not counted)");
+                return ResultJson(false, "already_reacted");
             }
 
             if (likeBtn == null)
@@ -217,9 +217,22 @@ public static class FacebookActionsHub
             {
                 Sleep(0.8);
                 string stateAfter = ReactionState(driver, post);
-                Commom.Log("ReactionWWW: buttons before=[" + stateBefore + "] after=[" + stateAfter + "]");
+                bool applied = stateAfter != stateBefore || PostAlreadyReacted(driver, post);
+                if (!applied)
+                {
+                    Sleep(1.5);
+                    stateAfter = ReactionState(driver, post);
+                    applied = stateAfter != stateBefore || PostAlreadyReacted(driver, post);
+                }
+                Commom.Log("ReactionWWW: buttons before=[" + stateBefore + "] after=[" + stateAfter + "] applied=" + applied);
+                try { ((IJavaScriptExecutor)driver).ExecuteScript("arguments[0].scrollIntoView({block:'start'});", post); Sleep(0.4); } catch { }
                 SaveCommentScreenshot(driver, "reaction_" + reaction);
                 MarkPost(driver, post, "data-lush-reacted");
+                if (!applied)
+                {
+                    Commom.Log("ReactionWWW: click went through but the reaction did not show on the post -> fail");
+                    return ResultJson(false, "reaction not applied");
+                }
                 Commom.Log("ReactionWWW: reacted '" + reaction + "' on a post, url=" + SafeUrl(driver));
                 return ResultJson(true);
             }
@@ -1801,6 +1814,11 @@ public static class FacebookActionsHub
             }
             if (posts.indexOf(node) === -1 && node.getBoundingClientRect().height > 80) posts.push(node);
         }
+        posts = posts.filter(function(p) {
+            if (p.querySelector('a[href*=""/ads/about""],a[attributionsrc*=""privacy_sandbox""],[aria-label=""Được tài trợ""],[aria-label=""Sponsored""]')) return false;
+            var tx = ((p.innerText || '') + '').slice(0, 400).normalize('NFC');
+            return !/Được tài trợ|Sponsored/.test(tx);
+        });
         var marks = window.__lushMarks || {};
         var skip = marks[skipKey] || [], pref = preferKey ? (marks[preferKey] || []) : [];
         var fresh = [];

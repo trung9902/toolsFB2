@@ -2162,12 +2162,13 @@ if (/^react with like to .+post/i.test(aria) || /^th\u00edch b\u00e0i vi\u1ebft/
                 var dk = docks[d];
                 var da = (dk.getAttribute('aria-label') || '').normalize('NFC').toLowerCase();
                 if (!(da === 'reactions' || da === 'cảm xúc' || da === 'reaction' || da === 'bày tỏ cảm xúc')) continue;
-                var r0 = dk.getBoundingClientRect(); if (r0.width <= 0 || r0.height <= 0) continue;
+                var r0 = dk.getBoundingClientRect(); if (r0.width <= 0 || r0.height <= 0) { seen.push('dock0size:' + da); continue; }
+                seen.push('dock:' + da + ' ' + Math.round(r0.width) + 'x' + Math.round(r0.height) + ' kids=' + dk.querySelectorAll('[aria-label],[role=""button""]').length);
                 var items = dk.querySelectorAll('[aria-label],[role=""button""],[role=""menuitem""]');
                 for (var k = 0; k < items.length; k++) {
                     var it = items[k];
                     var a = (it.getAttribute('aria-label') || '').normalize('NFC').toLowerCase().trim();
-                    var rr = it.getBoundingClientRect(); if (rr.width <= 0 || rr.height <= 0) continue;
+                    var rr = it.getBoundingClientRect(); if (rr.width <= 0 || rr.height <= 0) { seen.push('0size:' + a); continue; }
                     seen.push(a);
                     for (var q = 0; q < labels.length; q++) { if (a === labels[q] || a.indexOf(labels[q] + ' ') === 0) return it; }
                 }

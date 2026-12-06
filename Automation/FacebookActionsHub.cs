@@ -2791,6 +2791,9 @@ if (/^react with like to .+post/i.test(aria) || /^th\u00edch b\u00e0i vi\u1ebft/
                         mv(cx + d, cy + d / 2);
                         Sleep(0.35);
                     }
+                    Sleep(0.6);
+                    object diag = ((IJavaScriptExecutor)driver).ExecuteScript("var o=[];document.querySelectorAll('[role=toolbar],[role=dialog]').forEach(function(d){var r=d.getBoundingClientRect();if(r.width>0&&r.height<120)o.push((d.getAttribute('aria-label')||'')+'@'+Math.round(r.x)+','+Math.round(r.y))});return 'vp='+innerWidth+'x'+innerHeight+' hasFocus='+document.hasFocus()+' vis='+document.visibilityState+' docks=['+o.join(';')+']';");
+                    Commom.Log("SafeHover CDP: moved to " + Math.Round(cx) + "," + Math.Round(cy) + " -> " + diag);
                 }
             }
         }

@@ -211,6 +211,38 @@ public class fQuanLyTinNhan : Form
 	[DllImport("user32.dll", SetLastError = true)]
 	public static extern bool MoveWindow(IntPtr intptr_0, int int_0, int int_1, int D6885B20, int B926E9BC, bool bool_0);
 
+	// Every Chrome opened by this form is tracked so it can be quit when the tab/form closes (was leaking processes + profile locks)
+	private readonly Dictionary<string, Chrome> openedChromes = new Dictionary<string, Chrome>();
+
+	private void CloseTrackedChrome(string uid)
+	{
+		Chrome c = null;
+		lock (openedChromes)
+		{
+			if (uid != null && openedChromes.TryGetValue(uid, out c))
+			{
+				openedChromes.Remove(uid);
+			}
+		}
+		if (c != null)
+		{
+			try { c.A4B307B3(10); } catch (Exception ex) { Commom.Log("fQuanLyTinNhan: close chrome " + uid + " failed: " + ex.Message); }
+		}
+	}
+
+	private void CloseAllTrackedChromes()
+	{
+		List<string> ids;
+		lock (openedChromes) { ids = new List<string>(openedChromes.Keys); }
+		foreach (string id in ids) CloseTrackedChrome(id);
+	}
+
+	protected override void OnFormClosing(FormClosingEventArgs e)
+	{
+		base.OnFormClosing(e);
+		CloseAllTrackedChromes();
+	}
+
 	public fQuanLyTinNhan(List<string> list_1)
 	{
 		InitializeComponent();
@@ -359,6 +391,7 @@ public class fQuanLyTinNhan : Form
 					num++;
 					continue;
 				}
+				lock (openedChromes) { openedChromes[string_0] = chrome; }
 				method_3(chrome, F1A5F02A);
 				if (!(flag = chrome.FE31BD92("https://m.facebook.com/") == 1))
 				{
@@ -373,6 +406,8 @@ public class fQuanLyTinNhan : Form
 				}
 				if (!flag)
 				{
+					Commom.Log("fQuanLyTinNhan: dang nhap that bai cho " + string_0 + " -> dong Chrome va go tab");
+					CloseTrackedChrome(string_0);
 					method_5(int_0, 1);
 					string BC34CE2C = dgvTaiKhoan.Rows[int_0].Cells[3].Value.ToString();
 					tabMain.Invoke((MethodInvoker)delegate
@@ -392,8 +427,10 @@ public class fQuanLyTinNhan : Form
 			}
 			while (num < 3);
 		}
-		catch (Exception)
+		catch (Exception ex)
 		{
+			Commom.Log("fQuanLyTinNhan.method_4 loi: " + ex.Message);
+			CloseTrackedChrome(string_0);
 		}
 		return result;
 	}
@@ -540,6 +577,7 @@ public class fQuanLyTinNhan : Form
 					{
 						tabMain.TabPages.Remove(tabMain.TabPages[string_0]);
 					});
+					CloseTrackedChrome(string_0);
 					method_5(dgvTaiKhoan.SelectedRows[i].Index, 3);
 				}
 			}
@@ -551,6 +589,10 @@ public class fQuanLyTinNhan : Form
 
 	private void A7A5E131(object sender, DataGridViewCellEventArgs e)
 	{
+		if (dgvTaiKhoan.SelectedRows.Count == 0)
+		{
+			return;
+		}
 		string text = dgvTaiKhoan.SelectedRows[0].Cells[3].Value.ToString();
 		int num = 0;
 		while (true)

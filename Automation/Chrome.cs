@@ -1296,10 +1296,13 @@ public class Chrome
 				Commom.B2B23807(B4208531);
 				goto end_IL_11f4;
 				IL_125e:
-				if (!PreserveSession && ex3.ToString().Contains("session timed out after"))
+				if (ex3 is ThreadAbortException || (!PreserveSession && ex3.ToString().Contains("session timed out after")))
 				{
+					// user pressed Stop (or the session never came up): do not leave a blank 'data:,' Chrome / chromedriver behind
+					try { if (class59_0 != null) class59_0.method_3(); } catch {}
 					try { if (Process_0 != null && !Process_0.HasExited) Process_0.Kill(); } catch {}
 					try { if (Process_1 != null && !Process_1.HasExited) Process_1.Kill(); } catch {}
+					try { if (chromeDriverService != null) chromeDriverService.Dispose(); } catch {}
 				}
 				method_46(ex3, "chrome.Open()");
 				break;

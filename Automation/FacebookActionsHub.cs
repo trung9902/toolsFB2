@@ -285,10 +285,10 @@ public static class FacebookActionsHub
         }
 
         // Emotion other than Like: hover for 1.2 - 1.5s to display reaction dock
-        SafeHover(driver, likeBtn, 1.3);
+        SafeHover(driver, likeBtn, 1.3, reaction);
 
-        IWebElement reactionEl = null;
-        for (int retry = 0; retry < 5; retry++)
+        IWebElement reactionEl = hoverDockEl;
+        for (int retry = 0; retry < 5 && reactionEl == null; retry++)
         {
             reactionEl = FindReactionElementInDock(driver, reaction);
             if (reactionEl != null) break;
@@ -349,8 +349,8 @@ public static class FacebookActionsHub
                 if (changeBtn != null)
                 {
                     Commom.Log("PerformReaction: change-reaction button '" + changeBtn.GetAttribute("aria-label") + "' found");
-                    SafeHover(driver, changeBtn, 1.2);
-                    reactionEl = FindReactionElementInDock(driver, reaction);
+                    SafeHover(driver, changeBtn, 1.2, reaction);
+                    reactionEl = hoverDockEl ?? FindReactionElementInDock(driver, reaction);
                     if (reactionEl == null)
                     {
                         SafeClick(driver, changeBtn);
@@ -2759,9 +2759,12 @@ if (/^react with like to .+post/i.test(aria) || /^th\u00edch b\u00e0i vi\u1ebft/
     /// <summary>
     /// Safely hovers over an element using Actions and dispatches JS mouseover/pointer events.
     /// </summary>
-    private static bool SafeHover(IWebDriver driver, IWebElement element, double hoverSeconds = 1.2)
+    private static IWebElement hoverDockEl;
+
+    private static bool SafeHover(IWebDriver driver, IWebElement element, double hoverSeconds = 1.2, string wantReaction = null)
     {
         if (element == null) return false;
+        hoverDockEl = null;
         try
         {
             ((IJavaScriptExecutor)driver).ExecuteScript("arguments[0].scrollIntoView({behavior: 'instant', block: 'center'});", element);
@@ -2802,6 +2805,12 @@ if (/^react with like to .+post/i.test(aria) || /^th\u00edch b\u00e0i vi\u1ebft/
                     Sleep(0.6);
                     object diag = ((IJavaScriptExecutor)driver).ExecuteScript("var o=[];document.querySelectorAll('[role=toolbar],[role=dialog]').forEach(function(d){var r=d.getBoundingClientRect();if(r.width>0&&r.height<120)o.push((d.getAttribute('aria-label')||'')+'@'+Math.round(r.x)+','+Math.round(r.y))});return 'vp='+innerWidth+'x'+innerHeight+' hasFocus='+document.hasFocus()+' vis='+document.visibilityState+' docks=['+o.join(';')+']';");
                     Commom.Log("SafeHover CDP: moved to " + Math.Round(cx) + "," + Math.Round(cy) + " -> " + diag);
+                    if (wantReaction != null)
+                    {
+                        // the dock is only open while the mouse stays on the button: grab the wanted reaction right now
+                        hoverDockEl = FindReactionElementInDock(driver, wantReaction);
+                        if (hoverDockEl != null) return true;
+                    }
                 }
             }
         }

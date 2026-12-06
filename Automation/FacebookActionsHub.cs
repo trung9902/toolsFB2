@@ -2772,6 +2772,30 @@ if (/^react with like to .+post/i.test(aria) || /^th\u00edch b\u00e0i vi\u1ebft/
         }
         catch { }
 
+        // Probe on the real page: trusted CDP mouse moves (from outside, then a small jiggle over the button) open the reaction dock
+        // even in the narrow window; synthetic/Selenium hover did not.
+        try
+        {
+            var cdpDriver = driver as OpenQA.Selenium.Chrome.ChromeDriver;
+            if (cdpDriver != null)
+            {
+                var pos = ((IJavaScriptExecutor)driver).ExecuteScript("var r=arguments[0].getBoundingClientRect();return [r.left+r.width/2, r.top+r.height/2];", element) as System.Collections.Generic.IList<object>;
+                if (pos != null && pos.Count == 2)
+                {
+                    double cx = Convert.ToDouble(pos[0]), cy = Convert.ToDouble(pos[1]);
+                    Action<double, double> mv = (mx, my) => cdpDriver.ExecuteChromeCommand("Input.dispatchMouseEvent", new System.Collections.Generic.Dictionary<string, object> { { "type", "mouseMoved" }, { "x", mx }, { "y", my } });
+                    mv(5, 5);
+                    Sleep(0.3);
+                    foreach (double d in new[] { -6.0, -3.0, 0.0, 2.0, 0.0 })
+                    {
+                        mv(cx + d, cy + d / 2);
+                        Sleep(0.35);
+                    }
+                }
+            }
+        }
+        catch (Exception ex) { Commom.Log("SafeHover CDP: " + ex.Message); }
+
         try
         {
             ((IJavaScriptExecutor)driver).ExecuteScript(@"

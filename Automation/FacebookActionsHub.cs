@@ -191,11 +191,19 @@ public static class FacebookActionsHub
             }
             if (post == null) return ResultJson(false, "No unprocessed post found");
             IWebElement likeBtn = FindLikeButtonInPost(driver, post);
-            if (likeBtn == null && PostAlreadyReacted(driver, post))
+            for (int skipN = 0; skipN < 8 && likeBtn == null && PostAlreadyReacted(driver, post); skipN++)
             {
                 MarkPost(driver, post, "data-lush-reacted");
-                Commom.Log("ReactionWWW: post already has a reaction -> skipped (not counted)");
-                return ResultJson(false, "already_reacted");
+                Commom.Log("ReactionWWW: post already has a reaction -> trying the next post (" + (skipN + 1) + "/8)");
+                post = GetPostElementWWW(driver, indexPost, "data-lush-reacted", null, allowAdsR, !reaction.Equals("Like", StringComparison.OrdinalIgnoreCase));
+                if (post == null)
+                {
+                    ScrollDown(driver, 900);
+                    Sleep(2.0);
+                    post = GetPostElementWWW(driver, indexPost, "data-lush-reacted", null, allowAdsR, !reaction.Equals("Like", StringComparison.OrdinalIgnoreCase));
+                }
+                if (post == null) return ResultJson(false, "already_reacted");
+                likeBtn = FindLikeButtonInPost(driver, post);
             }
 
             if (likeBtn == null)

@@ -24738,7 +24738,14 @@ public partial class fMain : Form
 				list.Add(F6061E95(i, "cUid") + "|" + F6061E95(i, "cPassword") + "|" + F6061E95(i, "cFa2") + "|" + F6061E95(i, "cCookies") + "|" + F6061E95(i, "cProxy") + "|" + F6061E95(i, "cName") + "|" + F6061E95(i, "cGhiChu") + "|" + F6061E95(i, "cId"));
 			}
 		}
-		new fQuanLyTinNhan(list).ShowDialog();
+		if (MessageBox.Show("Mở HỘP THƯ GỘP kiểu Pancake (một danh sách hội thoại của tất cả tài khoản đã chọn)?\n\nChọn 'No' để dùng chế độ cũ: mỗi tài khoản một tab Chrome.", "Quản lý tin nhắn", MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes)
+		{
+			new fHopThuGop(list).ShowDialog();
+		}
+		else
+		{
+			new fQuanLyTinNhan(list).ShowDialog();
+		}
 		E48D7F88(null, null);
 	}
 

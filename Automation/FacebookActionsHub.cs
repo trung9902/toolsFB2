@@ -2185,7 +2185,7 @@ if (/^react with like to .+post/i.test(aria) || /^th\u00edch b\u00e0i vi\u1ebft/
             window.__lushDockSeen = seen.join(' | ');
             return null;";
         IWebElement found = null;
-        try { found = ((IJavaScriptExecutor)driver).ExecuteScript(jsDock, enViLabels) as IWebElement; } catch { }
+        try { found = ((IJavaScriptExecutor)driver).ExecuteScript(jsDock, enViLabels) as IWebElement; } catch (Exception exDock) { Commom.Log("FindReactionElementInDock JS error: " + exDock.Message); }
         if (found == null)
         {
             string seenLbl = "";

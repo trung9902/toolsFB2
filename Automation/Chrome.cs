@@ -1302,7 +1302,6 @@ public class Chrome
 					try { if (class59_0 != null) class59_0.method_3(); } catch {}
 					try { if (Process_0 != null && !Process_0.HasExited) Process_0.Kill(); } catch {}
 					try { if (Process_1 != null && !Process_1.HasExited) Process_1.Kill(); } catch {}
-					try { if (chromeDriverService != null) chromeDriverService.Dispose(); } catch {}
 				}
 				method_46(ex3, "chrome.Open()");
 				break;

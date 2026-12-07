@@ -12399,7 +12399,9 @@ public partial class fMain : Form
 					{
 						chrome_0.method_12("https://www.facebook.com/" + text3);
 					}
+					Commom.Log("[PhanHoiBinhLuan] bước 1 sau method_12: " + (chrome_0.GetURL() ?? ""));
 					int num5 = chrome_0.method_125();
+					Commom.Log("[PhanHoiBinhLuan] bước 2 sau method_125 (mã " + num5 + "): " + (chrome_0.GetURL() ?? ""));
 					if (num5 == 1)
 					{
 						continue;
@@ -12407,6 +12409,7 @@ public partial class fMain : Form
 					if (!new List<int> { -3, -2, -1, 2 }.Contains(num5))
 					{
 						num6 = chrome_0.method_61();
+						Commom.Log("[PhanHoiBinhLuan] bước 3 sau method_61 (mã " + num6 + "): " + (chrome_0.GetURL() ?? ""));
 						if (num6 == 3 && !flag6)
 						{
 							string text4 = chrome_0.GetURL();

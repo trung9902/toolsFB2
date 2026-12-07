@@ -2257,6 +2257,13 @@ public partial class fMain : Form
 				string text = list_5[Base.rd.Next(0, list_5.Count)];
 				list_5.Remove(text);
 				string string_3 = text.Split('|')[0].Trim();
+				if (text.Split('|').Length < 2 || text.Split('|')[1].Trim() == "")
+				{
+					Commom.Log("HDTimKiemGoogle: dòng từ khóa '" + text + "' thiếu tên miền. Định dạng đúng: từ khóa|tên miền (ví dụ: karaoke royal|tenmien.com) -> bỏ qua dòng này");
+					method_130(int_3, string_1 + "Từ khóa thiếu |tên miền: " + text);
+					result = -1;
+					continue;
+				}
 				string text2 = text.Split('|')[1].Trim();
 				if (!chrome_0.CD930D04())
 				{

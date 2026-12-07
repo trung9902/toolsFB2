@@ -12432,6 +12432,19 @@ public partial class fMain : Form
 					}
 					return -1;
 				}
+				try
+				{
+					string urlNow = chrome_0.GetURL() ?? "";
+					Commom.Log("[PhanHoiBinhLuan] sau khi mở link, trang hiện tại: " + urlNow);
+					if (!flag6 && text2.StartsWith("http") && urlNow.IndexOf(text3, StringComparison.Ordinal) < 0)
+					{
+						Commom.Log("[PhanHoiBinhLuan] trang không còn là bài chỉ định (bị chuyển hướng) -> mở lại link một lần");
+						chrome_0.method_12(text2);
+						chrome_0.F8091028(3.0);
+						Commom.Log("[PhanHoiBinhLuan] sau khi mở lại: " + (chrome_0.GetURL() ?? ""));
+					}
+				}
+				catch (Exception exNav) { Commom.Log("[PhanHoiBinhLuan] kiểm tra trang lỗi: " + exNav.Message); }
 				if (!flag)
 				{
 					text = "";

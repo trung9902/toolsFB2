@@ -1848,11 +1848,20 @@ public class Chrome
 		try
 		{
 			IWebElement webElement = A022661F(string_10);
-			webElement.Click();
+			try
+			{
+				webElement.Click();
+			}
+			catch (Exception clickEx)
+			{
+				Commom.Log("method_18 Click lỗi (" + clickEx.GetType().Name + "): " + (clickEx.Message.Length > 220 ? clickEx.Message.Substring(0, 220) : clickEx.Message) + " -> thử bấm bằng JS");
+				ChromeDriver_0.ExecuteScript("arguments[0].scrollIntoView({block:'center'});arguments[0].click();", webElement);
+			}
 			return true;
 		}
 		catch (Exception exception_)
 		{
+			Commom.Log("method_18 lỗi: " + exception_.Message);
 			method_46(exception_);
 		}
 		return false;
@@ -8746,6 +8755,15 @@ public class Chrome
 				{
 					string boxes = "";
 					try { boxes = Convert.ToString(ChromeDriver_0.ExecuteScript("var o=[];document.querySelectorAll('[role=textbox],[contenteditable=true]').forEach(function(t){var r=t.getBoundingClientRect();o.push((t.getAttribute('aria-label')||'')+'@'+Math.round(r.width)+'x'+Math.round(r.height))});return o.join(' ; ')")); } catch { }
+					try
+					{
+						string shotDir = System.IO.Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "log", "comment");
+						System.IO.Directory.CreateDirectory(shotDir);
+						string shot = System.IO.Path.Combine(shotDir, DateTime.Now.ToString("HHmmss") + "_phanhoi_fail.png");
+						((OpenQA.Selenium.ITakesScreenshot)ChromeDriver_0).GetScreenshot().SaveAsFile(shot, OpenQA.Selenium.ScreenshotImageFormat.Png);
+						Commom.Log("[PhanHoiBinhLuan] ảnh trang lúc lỗi: " + shot + " | url=" + ChromeDriver_0.Url + " | title=" + ChromeDriver_0.Title);
+					}
+					catch (Exception exShot) { Commom.Log("[PhanHoiBinhLuan] không chụp được ảnh: " + exShot.Message); }
 					Commom.Log("[PhanHoiBinhLuan] bấm Phản hồi=" + replyClicked + ", chưa thấy ô nhập; các ô nhập trên trang: [" + boxes + "] -> thử bấm lại bằng JS");
 					method_21(text3);
 					F8091028(2.0);

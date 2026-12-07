@@ -1547,7 +1547,7 @@ public static class FacebookActionsHub
         {
             string js = @"
                 var root = document.querySelector('div[role=""main""]') || document;
-                var labels = (arguments[0] || []).map(function(x) { return String(x).trim().toLowerCase(); });
+                var labels = String(arguments[0] || '').split('|').map(function(x) { return String(x).trim().toLowerCase(); });
                 var els = root.querySelectorAll('[role=""button""]');
                 for (var i = 0; i < els.length; i++) {
                     var el = els[i];
@@ -1560,7 +1560,7 @@ public static class FacebookActionsHub
                 }
                 return null;
             ";
-            return ((IJavaScriptExecutor)driver).ExecuteScript(js, labels) as IWebElement;
+            return ((IJavaScriptExecutor)driver).ExecuteScript(js, string.Join("|", labels)) as IWebElement;
         }
         catch
         {
@@ -1588,7 +1588,7 @@ public static class FacebookActionsHub
         try
         {
             string js = @"
-                var labels = (arguments[0] || []).map(function(x) { return String(x).trim().toLowerCase(); });
+                var labels = String(arguments[0] || '').split('|').map(function(x) { return String(x).trim().toLowerCase(); });
                 var els = document.querySelectorAll('[role=""menu""] [role=""menuitem""], [role=""menu""] [role=""menuitemradio""]');
                 for (var i = 0; i < els.length; i++) {
                     var el = els[i];
@@ -1600,7 +1600,7 @@ public static class FacebookActionsHub
                 }
                 return null;
             ";
-            return ((IJavaScriptExecutor)driver).ExecuteScript(js, labels) as IWebElement;
+            return ((IJavaScriptExecutor)driver).ExecuteScript(js, string.Join("|", labels)) as IWebElement;
         }
         catch
         {
@@ -2155,7 +2155,7 @@ if (/^react with like to .+post/i.test(aria) || /^th\u00edch b\u00e0i vi\u1ebft/
         }
 
         string jsDock = @"
-            var labels = (arguments[0] || []).map(function(x){ return String(x).normalize('NFC').toLowerCase(); });
+            var labels = String(arguments[0] || '').split('|').map(function(x){ return String(x).normalize('NFC').toLowerCase(); });
             var docks = document.querySelectorAll('[role=""toolbar""],[role=""dialog""],[role=""menu""],div[aria-label]');
             var seen = [];
             for (var d = 0; d < docks.length; d++) {
@@ -2185,7 +2185,7 @@ if (/^react with like to .+post/i.test(aria) || /^th\u00edch b\u00e0i vi\u1ebft/
             window.__lushDockSeen = seen.join(' | ');
             return null;";
         IWebElement found = null;
-        try { found = ((IJavaScriptExecutor)driver).ExecuteScript(jsDock, enViLabels) as IWebElement; } catch (Exception exDock) { Commom.Log("FindReactionElementInDock JS error: " + exDock.Message); }
+        try { found = ((IJavaScriptExecutor)driver).ExecuteScript(jsDock, string.Join("|", enViLabels)) as IWebElement; } catch (Exception exDock) { Commom.Log("FindReactionElementInDock JS error: " + exDock.Message); }
         if (found == null)
         {
             string seenLbl = "";

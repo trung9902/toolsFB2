@@ -1908,7 +1908,7 @@ public static class FacebookActionsHub
             for (var i = 0; i < links.length; i++) {
                 var h = links[i].getAttribute('href') || '';
                 if (h.indexOf('comment_id') !== -1) continue;
-                href = h.split('?')[0]; break;
+                var qq = h.split('?'); var keepQ = []; if (qq[1]) { qq[1].split('&').forEach(function(pp) { var kk = pp.split('=')[0]; if (kk === 'fbid' || kk === 'story_fbid' || kk === 'id' || kk === 'v' || kk === 'multi_permalinks') keepQ.push(pp); }); } href = qq[0] + (keepQ.length ? '?' + keepQ.join('&') : ''); break;
             }
             var txt = '';
             var tbs = el.querySelectorAll('div[dir=""auto""]');
@@ -2426,7 +2426,7 @@ if (/^react with like to .+post/i.test(aria) || /^th\u00edch b\u00e0i vi\u1ebft/
             for (var i = 0; i < links.length; i++) {
                 var h = links[i].getAttribute('href') || '';
                 if (h.indexOf('comment_id') !== -1) continue;
-                href = h.split('?')[0]; break;
+                var qq = h.split('?'); var keepQ = []; if (qq[1]) { qq[1].split('&').forEach(function(pp) { var kk = pp.split('=')[0]; if (kk === 'fbid' || kk === 'story_fbid' || kk === 'id' || kk === 'v' || kk === 'multi_permalinks') keepQ.push(pp); }); } href = qq[0] + (keepQ.length ? '?' + keepQ.join('&') : ''); break;
             }
             var txt = '';
             var tbs = el.querySelectorAll('div[dir=""auto""]');

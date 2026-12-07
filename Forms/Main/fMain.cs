@@ -19125,6 +19125,13 @@ public partial class fMain : Form
 			DD17779B.method_4("nudSoLuongTo", DD17779B.method_2("nudSoLuongBaiVietTo"));
 			List<string> source = B7BC5CA9.method_56(bool_9: false);
 			source = source.Select((string C6BB7302) => C6BB7302.Split('|')[0]).ToList();
+			if (source.Count == 0)
+			{
+				Commom.Log("HDBaiVietNhom: tài khoản chưa tham gia nhóm nào (danh sách nhóm trống) -> không có bài để tương tác");
+				method_130(int_3, string_1 + "Tài khoản chưa tham gia nhóm nào");
+				return -1;
+			}
+			Commom.Log("HDBaiVietNhom: tìm thấy " + source.Count + " nhóm, sẽ chạy " + num3);
 			for (int i = 0; i < num3; i++)
 			{
 				if (source.Count == 0)

@@ -17662,7 +17662,7 @@ public partial class fMain : Form
 	public int B8B090B3(int int_3, string string_1, Chrome chrome_0, GClass4 gclass4_0, string E105C011 = "")
 	{
 		int typeBrowserLogin = C5034B95.smethod_0("configInteractGeneral").method_2("typeBrowserLogin");
-		string text = "https://www.facebook.com/";
+		string text = "https://www.facebook.com/?filter=all&sk=h_chr";
 		gclass4_0.method_4("link", text);
 		return C1A9CA02(int_3, string_1, chrome_0, gclass4_0, E105C011);
 	}

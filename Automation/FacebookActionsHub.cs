@@ -28,6 +28,7 @@ public static class FacebookActionsHub
 
         try
         {
+            seenAccount = chrome.B4208531 ?? "";
             JObject param = new JObject();
             if (!string.IsNullOrWhiteSpace(paramJson))
             {
@@ -1967,9 +1968,102 @@ public static class FacebookActionsHub
         fresh[0].scrollIntoView({ behavior: 'instant', block: 'start' });
         return fresh[0];";
 
+    // ---- Persistent "already handled" posts per account (survives page reloads and app restarts) ----
+    [ThreadStatic] private static string seenAccount;
+    private static readonly object seenLock = new object();
+    private static Dictionary<string, List<string>> seenStore;
+    private const int SeenMaxPerKey = 1500;
+
+    private static string SeenPath
+    {
+        get { return Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "settings", "seenPosts.json"); }
+    }
+
+    private static void SeenLoad()
+    {
+        if (seenStore != null) return;
+        seenStore = new Dictionary<string, List<string>>();
+        try
+        {
+            if (File.Exists(SeenPath))
+            {
+                var o = JObject.Parse(File.ReadAllText(SeenPath));
+                foreach (var kv in o)
+                {
+                    var l = new List<string>();
+                    foreach (var s in (JArray)kv.Value) l.Add((string)s);
+                    seenStore[kv.Key] = l;
+                }
+            }
+        }
+        catch (Exception ex) { Commom.Log("SeenPosts load error: " + ex.Message); }
+    }
+
+    private static string SeenKey(string attr)
+    {
+        return (string.IsNullOrEmpty(seenAccount) ? "_" : seenAccount) + "|" + attr;
+    }
+
+    private static string SeenGet(string attr)
+    {
+        lock (seenLock)
+        {
+            SeenLoad();
+            List<string> l;
+            return seenStore.TryGetValue(SeenKey(attr), out l) ? string.Join("\u0001", l) : "";
+        }
+    }
+
+    private static void SeenAdd(string attr, string sig)
+    {
+        if (string.IsNullOrEmpty(sig) || sig == "|") return;
+        lock (seenLock)
+        {
+            SeenLoad();
+            List<string> l;
+            string k = SeenKey(attr);
+            if (!seenStore.TryGetValue(k, out l)) { l = new List<string>(); seenStore[k] = l; }
+            if (l.Contains(sig)) return;
+            l.Add(sig);
+            if (l.Count > SeenMaxPerKey) l.RemoveRange(0, l.Count - SeenMaxPerKey);
+            try
+            {
+                Directory.CreateDirectory(Path.GetDirectoryName(SeenPath));
+                var o = new JObject();
+                foreach (var kv in seenStore) o[kv.Key] = new JArray(kv.Value);
+                File.WriteAllText(SeenPath, o.ToString(Newtonsoft.Json.Formatting.None));
+            }
+            catch (Exception ex) { Commom.Log("SeenPosts save error: " + ex.Message); }
+        }
+    }
+
+    /// <summary>Pushes the persisted signatures into window.__lushMarks so the page picker skips posts handled in earlier runs.</summary>
+    private static void SeenSeed(IWebDriver driver, params string[] attrs)
+    {
+        try
+        {
+            int total = 0;
+            foreach (string a in attrs)
+            {
+                if (string.IsNullOrEmpty(a)) continue;
+                string data = SeenGet(a);
+                if (data == "") continue;
+                ((IJavaScriptExecutor)driver).ExecuteScript(@"
+                    window.__lushMarks = window.__lushMarks || {};
+                    var l = (window.__lushMarks[arguments[0]] = window.__lushMarks[arguments[0]] || []);
+                    var parts = String(arguments[1]).split('\u0001');
+                    for (var i = 0; i < parts.length; i++) { if (parts[i] && l.indexOf(parts[i]) === -1) l.push(parts[i]); }", a, data);
+                total += data.Split('\u0001').Length;
+            }
+            if (total > 0) Commom.Log("SeenPosts: seeded " + total + " previously handled post(s) for account " + (seenAccount ?? ""));
+        }
+        catch (Exception ex) { Commom.Log("SeenPosts seed error: " + ex.Message); }
+    }
+
     private static IWebElement GetPostElementWWW(IWebDriver driver, int indexPost, string skipAttr = null, string preferAttr = null, bool allowAds = false, bool noReel = false)
     {
         if (driver == null) return null;
+        if (skipAttr != null) SeenSeed(driver, skipAttr, preferAttr);
         if (skipAttr != null)
         {
             try
@@ -2361,10 +2455,12 @@ if (/^react with like to .+post/i.test(aria) || /^th\u00edch b\u00e0i vi\u1ebft/
         if (post == null) return;
         try
         {
-            ((IJavaScriptExecutor)driver).ExecuteScript(PostSigJs + @"
+            object sigObj = ((IJavaScriptExecutor)driver).ExecuteScript(PostSigJs + @"
                 window.__lushMarks = window.__lushMarks || {}; var l = (window.__lushMarks[arguments[1]] = window.__lushMarks[arguments[1]] || []);
                 var sg = lushSig(arguments[0]); if (l.indexOf(sg) === -1) l.push(sg);
-                arguments[0].setAttribute(arguments[1], '1');", post, key);
+                arguments[0].setAttribute(arguments[1], '1');
+                return sg;", post, key);
+            SeenAdd(key, sigObj as string);
         }
         catch (Exception ex) { Commom.Log("MarkPost error: " + ex.Message); }
     }

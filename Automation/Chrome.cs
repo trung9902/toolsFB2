@@ -1987,8 +1987,21 @@ public class Chrome
 					F8091028(0.3);
 					pasted = true;
 				}
-				catch { }
+				catch (Exception pasteEx) { Commom.Log("method_22 paste lỗi: " + pasteEx.Message); }
 
+				if (pasted)
+				{
+					try
+					{
+						string typedNow = (Convert.ToString(ChromeDriver_0.ExecuteScript("return (arguments[0].innerText||arguments[0].value||'').trim();", webElement)) ?? "");
+						if (typedNow == "")
+						{
+							Commom.Log("method_22: dán không có chữ -> nhập bằng JS");
+							pasted = false;
+						}
+					}
+					catch { }
+				}
 				if (!pasted && ChromeDriver_0 != null)
 				{
 					ChromeDriver_0.ExecuteScript(@"

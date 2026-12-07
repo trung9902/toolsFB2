@@ -12400,6 +12400,12 @@ public partial class fMain : Form
 						chrome_0.method_12("https://www.facebook.com/" + text3);
 					}
 					Commom.Log("[PhanHoiBinhLuan] bước 1 sau method_12: " + (chrome_0.GetURL() ?? ""));
+					if (!flag6 && text2.StartsWith("http") && (chrome_0.GetURL() ?? "").IndexOf(text3, StringComparison.Ordinal) < 0)
+					{
+						try { chrome_0.ChromeDriver_0.ExecuteScript("window.location.href = arguments[0];", text2); } catch { }
+						chrome_0.F8091028(5.0);
+						Commom.Log("[PhanHoiBinhLuan] bước 1b sau location.href: " + (chrome_0.GetURL() ?? ""));
+					}
 					int num5 = chrome_0.method_125();
 					Commom.Log("[PhanHoiBinhLuan] bước 2 sau method_125 (mã " + num5 + "): " + (chrome_0.GetURL() ?? ""));
 					if (num5 == 1)

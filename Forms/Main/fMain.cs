@@ -12444,7 +12444,18 @@ public partial class fMain : Form
 						Commom.Log("[PhanHoiBinhLuan] trang không còn là bài chỉ định (bị chuyển hướng) -> mở lại link một lần");
 						chrome_0.method_12(text2);
 						chrome_0.F8091028(3.0);
-						Commom.Log("[PhanHoiBinhLuan] sau khi mở lại: " + (chrome_0.GetURL() ?? ""));
+						for (int pollN = 0; pollN < 6; pollN++)
+						{
+							Commom.Log("[PhanHoiBinhLuan] theo dõi sau khi mở lại +" + pollN + "s: " + (chrome_0.GetURL() ?? ""));
+							chrome_0.F8091028(1.0);
+						}
+						if ((chrome_0.GetURL() ?? "").IndexOf(text3, StringComparison.Ordinal) < 0)
+						{
+							Commom.Log("[PhanHoiBinhLuan] vẫn bị chuyển -> mở bằng location.href");
+							try { chrome_0.ChromeDriver_0.ExecuteScript("window.location.href = arguments[0];", text2); } catch { }
+							chrome_0.F8091028(6.0);
+							Commom.Log("[PhanHoiBinhLuan] sau location.href: " + (chrome_0.GetURL() ?? ""));
+						}
 					}
 				}
 				catch (Exception exNav) { Commom.Log("[PhanHoiBinhLuan] kiểm tra trang lỗi: " + exNav.Message); }

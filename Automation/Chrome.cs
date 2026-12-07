@@ -8702,15 +8702,16 @@ public class Chrome
 				else
 				{
 					method_20(text2, 2);
-					method_148(text2);
 					string xTray = "(" + ReactionTrayXPath(reactName) + ")[last()]";
-					if (D7A424AE(xTray, 4.0))
+					if (reactName == "Like")
+					{
+						// live probe: a plain click on the comment's 'Thích' button toggles to 'Gỡ Thích'; hovering first only gets in the way
+						bool likeClicked = method_18(text2);
+						Commom.Log("[PhanHoiBinhLuan] bấm nút Thích của bình luận: " + likeClicked);
+					}
+					else if (method_148(text2) == 0 && D7A424AE(xTray, 4.0))
 					{
 						method_19(xTray);
-					}
-					else if (reactName == "Like")
-					{
-						method_18(text2);
 					}
 					else
 					{
@@ -8738,9 +8739,18 @@ public class Chrome
 			else
 			{
 				int num = method_30(text6);
-				method_19(text3);
+				bool replyClicked = method_19(text3);
 				F8091028(2.0);
 				string xBox = method_15(5.0, new List<string> { xBoxReply, xBoxWrite });
+				if (xBox == "")
+				{
+					string boxes = "";
+					try { boxes = Convert.ToString(ChromeDriver_0.ExecuteScript("var o=[];document.querySelectorAll('[role=textbox],[contenteditable=true]').forEach(function(t){var r=t.getBoundingClientRect();o.push((t.getAttribute('aria-label')||'')+'@'+Math.round(r.width)+'x'+Math.round(r.height))});return o.join(' ; ')")); } catch { }
+					Commom.Log("[PhanHoiBinhLuan] bấm Phản hồi=" + replyClicked + ", chưa thấy ô nhập; các ô nhập trên trang: [" + boxes + "] -> thử bấm lại bằng JS");
+					method_21(text3);
+					F8091028(2.0);
+					xBox = method_15(5.0, new List<string> { xBoxReply, xBoxWrite });
+				}
 				bool ready = xBox != "";
 				if (!ready)
 				{
@@ -11603,7 +11613,7 @@ public class Chrome
 		method_19("(//*[contains(@aria-label,\" questions\") and @role=\"dialog\"]//*[@aria-label=\"Submit\"])[last()]");
 	}
 
-	internal void method_148(string string_10)
+	internal int method_148(string string_10)
 	{
 		try
 		{
@@ -11614,6 +11624,7 @@ public class Chrome
 		catch (Exception)
 		{
 		}
+		return 0;
 	}
 
 	internal void method_149(string BC3D5230)

@@ -17758,6 +17758,18 @@ public partial class fMain : Form
 				{
 					chrome_0.method_12(text);
 					chrome_0.F8091028(2.0);
+					try
+					{
+						string notMember = ((OpenQA.Selenium.IJavaScriptExecutor)chrome_0.ChromeDriver_0).ExecuteScript("if (location.pathname.indexOf('/groups/') !== 0) return ''; var art = document.querySelectorAll('[role=\"article\"]').length; var bs = document.querySelectorAll('[role=\"button\"],a[role=\"button\"]'); for (var i = 0; i < bs.length; i++) { var t = ((bs[i].innerText || bs[i].getAttribute('aria-label') || '') + '').normalize('NFC').trim().toLowerCase(); if ((t === 'tham gia nhóm' || t === 'join group' || t === 'tham gia' || t === 'gửi yêu cầu tham gia' || t === 'cancel request' || t === 'hủy yêu cầu') && art < 2) return t; } return '';") as string;
+						if (!string.IsNullOrEmpty(notMember))
+						{
+							Commom.Log("Bài viết nhóm: tài khoản CHƯA là thành viên nhóm (" + text + ", nút '" + notMember + "') -> bỏ qua, không có bài để tương tác");
+							method_130(BD346F81, string_1 + "Tài khoản chưa tham gia nhóm này");
+							num = -1;
+							break;
+						}
+					}
+					catch { }
 				}
 				int num8 = chrome_0.method_125();
 				if (num8 == 1)
@@ -17766,6 +17778,7 @@ public partial class fMain : Form
 				}
 				if (new List<int> { -3, -2, -1, 2 }.Contains(num8))
 				{
+					Commom.Log("Kịch bản: kiểm tra tài khoản trả về mã " + num8 + " -> dừng hành động (url=" + (chrome_0.ChromeDriver_0 != null ? chrome_0.ChromeDriver_0.Url : "") + ")");
 					break;
 				}
 				int num9 = chrome_0.method_61();

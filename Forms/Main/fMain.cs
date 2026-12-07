@@ -2284,6 +2284,7 @@ public partial class fMain : Form
 					chrome_0.F217FA96(string_4);
 					chrome_0.method_45(2, 3);
 					string text3 = "(//a[contains(@href, \"" + text2 + "\")])";
+					Commom.Log("HDTimKiemGoogle: đã tìm '" + string_3 + "', trang hiện tại: " + (chrome_0.GetURL() ?? "") + " | thấy link tới " + text2 + ": " + chrome_0.D7A424AE(text3));
 					if (!chrome_0.D7A424AE(text3))
 					{
 						int num2 = Base.rd.Next(int_6, int_7 + 1);
@@ -2316,10 +2317,13 @@ public partial class fMain : Form
 						chrome_0.method_35(text3 + "[1]");
 						chrome_0.method_45(2, 3);
 						chrome_0.method_17(text3 + "[1]");
+						Commom.Log("HDTimKiemGoogle: đã bấm kết quả, trang: " + (chrome_0.GetURL() ?? ""));
 					}
 					else
 					{
-						chrome_0.method_12(text2);
+						Commom.Log("HDTimKiemGoogle: không thấy " + text2 + " trong kết quả -> mở thẳng trang web");
+						chrome_0.method_12(text2.StartsWith("http") ? text2 : ("https://" + text2));
+						Commom.Log("HDTimKiemGoogle: đã mở web, trang: " + (chrome_0.GetURL() ?? ""));
 					}
 					int num3 = Base.rd.Next(C416DE80, int_8 + 1);
 					int num4 = SafeInt(chrome_0.method_14("var count=0; document.querySelectorAll('a').forEach(e=>{if(e.getAttribute('href')!=null && e.getAttribute('href')!='') count++}); return count+''").ToString());

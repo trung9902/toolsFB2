@@ -3717,6 +3717,7 @@ public partial class fMain : Form
 									}
 									else if (handlerResult < 0)
 									{
+										scriptFailedActions++;
 										Commom.Log("Kịch bản: hành động " + text29 + " trả về mã " + handlerResult);
 										method_130(int_3, string_3 + text29 + ": không hoàn thành (mã " + handlerResult + ")");
 									}
@@ -4370,7 +4371,9 @@ public partial class fMain : Form
 				{
 					text40 = text40 + " -Follow: " + F00C45B;
 				}
-				method_130(int_3, string_3 + Language.GetValue("Đã tương tác xong!") + (flag3 ? "- Facebook spam!" : "") + text40 + ((text3 != "") ? ("- " + text3) : "") + text37 + " [" + gClass.method_0() + "(s)]");
+				string failNote = scriptFailedActions > 0 ? (" (" + scriptFailedActions + " hành động KHÔNG hoàn thành - xem log)") : "";
+				scriptFailedActions = 0;
+				method_130(int_3, string_3 + Language.GetValue("Đã tương tác xong!") + failNote + (flag3 ? "- Facebook spam!" : "") + text40 + ((text3 != "") ? ("- " + text3) : "") + text37 + " [" + gClass.method_0() + "(s)]");
 				method_134(int_3, "cInteractEnd", DateTime.Now.ToString("dd/MM/yyyy HH:mm:ss"), "interactEnd");
 				if (BA8BE803(int_3) != "Changed pass")
 				{
@@ -17694,6 +17697,8 @@ public partial class fMain : Form
 		gclass4_0.method_4("link", text);
 		return C1A9CA02(int_3, F931630D, chrome_0, gclass4_0, ECB4DF17);
 	}
+
+	[ThreadStatic] private static int scriptFailedActions;
 
 	private int C1A9CA02(int BD346F81, string string_1, Chrome chrome_0, GClass4 B02F271D, string string_2)
 	{
